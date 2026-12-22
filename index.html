@@ -1062,3 +1062,59 @@
         col.appendChild(card);
       });
     }
+    function localNote(text, node = null) {
+      const box = document.createElement('div');
+      box.className = 'm priv';
+      if (node) box.appendChild(node);
+      else box.textContent = text;
+      feed.appendChild(box);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function postSys(text) {
+      const ref = chatRef.push({ sys: true, t: text, ts: Date.now() });
+      if (sysTtl > 0) setTimeout(() => ref.remove(), sysTtl);
+    }
+
+    function startReply(nick, text) {
+      editKey = null; replyObj = { n: nick, t: text };
+      el('reply-txt').textContent = `Ответ ${nick}: ${text.slice(0, 35)}${text.length > 35 ? '...' : ''}`;
+      el('reply-bar').style.display = 'flex';
+      inputBox.focus();
+    }
+
+    function startEdit(key, text) {
+      replyObj = null; editKey = key;
+      el('reply-txt').textContent = `Редактирование: ${text.slice(0, 35)}...`;
+      el('reply-bar').style.display = 'flex';
+      inputBox.value = text; inputBox.focus();
+    }
+
+    el('reply-cancel').onclick = () => {
+      replyObj = null;
+            if (editKey) {
+        chatRef.child(editKey).update({ t: raw, edited: true });
+        editKey = null;
+        el('reply-bar').style.display = 'none';
+        inputBox.value = '';
+        return;
+      }
+
+      const item = { n: myNick, t: raw, ts: Date.now(), uid: dev.uid, fp: dev.fp, mob: dev.mob, av: myAv };
+      if (replyObj) { item.rep = replyObj; replyObj = null; el('reply-bar').style.display = 'none'; }
+      if (adminMode) {
+        if (myStyle.nick.hex) item.ns = myStyle.nick;
+        if (myStyle.text.hex || myStyle.text.b || myStyle.text.i || myStyle.text.u || myStyle.text.w !== '400') {
+          item.tsStyle = myStyle.text;
+        }
+      }
+      chatRef.push(item);
+      inputBox.value = '';
+      if (el('cmd-help')) el('cmd-help').style.display = 'none';
+    }
+
+    el('send').onclick = send;
+    inputBox.onkeypress = e => { if (e.key === 'Enter') send(); };
+  </script>
+</body>
+</html>
