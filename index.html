@@ -89,21 +89,29 @@
   </style>
 </head>
 <body>
-  <div id="login">
-    <h2 style="font-size:26px;color:#74c0fc;">Talkroom</h2>
-    <div class="av-box">
-      <div id="av-preview"></div>
-      <div class="av-ctrls">
-        <div class="av-row"><button id="c-prev">&lt;</button><span>Цвет</span><button id="c-next">&gt;</button></div>
-        <div class="av-row"><button id="e-prev">&lt;</button><span>Глаза</span><button id="e-next">&gt;</button></div>
-        <div class="av-row"><button id="m-prev">&lt;</button><span>Рот</span><button id="m-next">&gt;</button></div>
-        <button id="av-rnd" style="padding:5px;font-size:13px;background:#364fc7;">🎲 Рандом</button>
+    <div id="login">
+    <h2 style="font-size:28px;color:#74c0fc;">Talkroom</h2>
+    <div style="background:#1d2238;padding:16px;border-radius:16px;border:1px solid #2e3659;display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px;">
+      <input id="nick" placeholder="Введи ник (пусто = случайный)..." maxlength="45" style="max-width:100%;">
+      <div style="position:relative;background:#141726;border:1px solid #2e3659;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:center;gap:14px;">
+        <button id="av-rnd" style="position:absolute;top:8px;right:8px;padding:4px 8px;font-size:15px;background:#2c3558;border-radius:8px;">🎲</button>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="e-prev" style="padding:3px 10px;background:#2c3558;">&lt;</button>
+          <button id="m-prev" style="padding:3px 10px;background:#2c3558;">&lt;</button>
+          <button id="c-prev" style="padding:3px 10px;background:#2c3558;">&lt;</button>
+        </div>
+        <div id="av-preview" style="width:84px;height:84px;display:flex;align-items:center;justify-content:center;"></div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="e-next" style="padding:3px 10px;background:#2c3558;">&gt;</button>
+          <button id="m-next" style="padding:3px 10px;background:#2c3558;">&gt;</button>
+          <button id="c-next" style="padding:3px 10px;background:#2c3558;">&gt;</button>
+        </div>
       </div>
+      <button id="go" style="width:100%;background:#2f9e44;font-size:18px;">Играть!</button>
+      <div id="err"></div>
     </div>
-    <input id="nick" placeholder="Ник (пусто = случайный)..." maxlength="45">
-    <button id="go" style="width:100%;max-width:310px;background:#2f9e44;">Войти в игру</button>
-    <div id="err"></div>
   </div>
+
 
   <div id="top-bar">
     <div style="display:flex;align-items:center;gap:10px;">
@@ -444,7 +452,7 @@
     // Движок холста и инструментов
     const cvs = el('board'), ctx2d = cvs.getContext('2d');
     const PALETTE = ["#000000","#7f7f7f","#ffffff","#880015","#ed1c24","#ff7f27","#fff200","#22b14c","#00a2e8","#3f48cc","#a349a4","#b97a57","#ffaec9","#ffc90e","#efe4b0","#b5e61d","#99d9ea","#7092be","#c8bfe7","#5c3317"];
-    const BRUSHES =;
+            const BRUSHES = new Array(2, 5, 10, 18, 30);
     let curCol = "#000000", curSize = 7, isEraser = false, drawing = false, lastPt = null;
     let strokeHist = [], redoHist = [], curStroke = null;
     let gameState = null, botsList = [], botCount = 0, localRoundTimer = null, botThinkTimer = null, rainbowTimer = null;
