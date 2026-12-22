@@ -4,42 +4,47 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Talkroom</title>
-    <style>
+  <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { background: radial-gradient(circle at 20% 10%, #241b4b 0%, #0d0f1a 55%, #090a12 100%); color: #f4f6ff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; user-select: none; }
-    #login { position: fixed; inset: 0; background: radial-gradient(circle at 50% 30%, #2a1f5c 0%, #0b0d17 75%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px; z-index: 60; }
-    .login-card { background: rgba(24, 27, 48, 0.85); backdrop-filter: blur(16px); padding: 32px; border-radius: 28px; border: 1px solid rgba(139, 92, 246, 0.35); display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; max-width: 420px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75); }
+    #login { position: fixed; inset: 0; background: radial-gradient(circle at 50% 30%, #2a1f5c 0%, #0b0d17 75%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px; z-index: 60; }
+    .login-card { background: rgba(24, 27, 48, 0.88); backdrop-filter: blur(16px); padding: 30px; border-radius: 28px; border: 1px solid rgba(139, 92, 246, 0.38); display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; max-width: 420px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75); }
     .av-pick { width: 96px; height: 96px; border-radius: 50%; background: #090a12; border: 3px solid #8b5cf6; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; font-size: 32px; box-shadow: 0 0 24px rgba(139, 92, 246, 0.45); transition: transform 0.15s; }
     .av-pick:hover { transform: scale(1.05); border-color: #38bdf8; }
     .av-pick img { width: 100%; height: 100%; object-fit: cover; }
-    input, select { padding: 15px 18px; font-size: 18px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(11, 13, 24, 0.8); color: #fff; outline: none; width: 100%; }
+    input, select { padding: 14px 16px; font-size: 17px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(11, 13, 24, 0.85); color: #fff; outline: none; width: 100%; }
     input:focus { border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25); }
-    button { padding: 15px 24px; font-size: 18px; border-radius: 14px; border: none; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; cursor: pointer; font-weight: 700; box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35); }
+    button { padding: 14px 22px; font-size: 17px; border-radius: 14px; border: none; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; cursor: pointer; font-weight: 700; box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35); }
     button:active { transform: scale(0.96); }
     #go { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4); font-size: 20px; }
-    #top-bar { background: rgba(18, 21, 38, 0.9); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding: 12px 22px; display: flex; align-items: center; justify-content: space-between; font-size: 17px; z-index: 20; gap: 14px; }
-    .clock-pill { display: flex; align-items: center; gap: 8px; background: rgba(139, 92, 246, 0.18); padding: 6px 16px; border-radius: 99px; border: 1px solid #8b5cf6; font-weight: 800; color: #c4b5fd; font-size: 18px; }
-    #word-hint { font-size: 26px; font-weight: 900; letter-spacing: 5px; color: #fde047; text-align: center; flex: 1; text-shadow: 0 0 18px rgba(253, 224, 71, 0.45); }
-    #pin-bar { display: none; background: rgba(99, 102, 241, 0.22); border-bottom: 1px solid #6366f1; padding: 10px 18px; font-size: 15px; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; z-index: 19; }
-    #sel-bar { display: none; background: #6366f1; padding: 10px 18px; font-size: 16px; align-items: center; justify-content: space-between; gap: 10px; z-index: 25; }
+    #top-bar { background: rgba(18, 21, 38, 0.92); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding: 11px 20px; display: flex; align-items: center; justify-content: space-between; font-size: 16px; z-index: 20; gap: 12px; }
+    .clock-pill { display: flex; align-items: center; gap: 8px; background: rgba(139, 92, 246, 0.18); padding: 5px 14px; border-radius: 99px; border: 1px solid #8b5cf6; font-weight: 800; color: #c4b5fd; font-size: 17px; }
+    #word-hint { font-size: 24px; font-weight: 900; letter-spacing: 5px; color: #fde047; text-align: center; flex: 1; text-shadow: 0 0 18px rgba(253, 224, 71, 0.45); }
+    #pin-bar { display: none; background: rgba(99, 102, 241, 0.22); border-bottom: 1px solid #6366f1; padding: 9px 18px; font-size: 15px; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; z-index: 19; }
+    #sel-bar { display: none; background: #6366f1; padding: 9px 18px; font-size: 16px; align-items: center; justify-content: space-between; gap: 10px; z-index: 25; }
     #main-wrap { flex: 1; display: flex; overflow: hidden; position: relative; }
-    #players-col { width: 260px; background: rgba(15, 18, 34, 0.75); border-right: 1px solid rgba(255, 255, 255, 0.08); overflow-y: auto; padding: 14px; display: none; flex-direction: column; gap: 10px; }
-    .p-card { display: flex; align-items: center; gap: 12px; background: rgba(30, 35, 62, 0.8); padding: 10px 14px; border-radius: 16px; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.06); }
+    #players-col { width: 265px; background: rgba(15, 18, 34, 0.78); border-right: 1px solid rgba(255, 255, 255, 0.08); overflow-y: auto; padding: 12px; display: none; flex-direction: column; gap: 10px; }
+    .p-card { display: flex; align-items: center; gap: 11px; background: rgba(30, 35, 62, 0.85); padding: 10px 12px; border-radius: 16px; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.06); position: relative; }
     .p-card.guessed { border-color: #10b981; background: rgba(16, 185, 129, 0.18); }
     .p-card.drawing { border-color: #f59e0b; background: rgba(245, 158, 11, 0.15); }
-    .av-dot { width: 44px; height: 44px; border-radius: 50%; background: #090a12; flex-shrink: 0; overflow: hidden; border: 2px solid #6366f1; }
+    .av-wrap { position: relative; width: 44px; height: 44px; flex-shrink: 0; }
+    .av-dot { width: 100%; height: 100%; border-radius: 50%; background: #090a12; overflow: hidden; border: 2px solid #6366f1; }
     .av-dot.bot { background: #64748b; border-color: #94a3b8; }
+    .av-dot.adm-glow { border-color: #ff2a55; box-shadow: 0 0 14px #ff2a55, 0 0 26px rgba(255, 42, 85, 0.75); }
     .av-dot img { width: 100%; height: 100%; object-fit: cover; }
-    .p-info { flex: 1; min-width: 0; font-size: 15px; }
+    .av-crown { position: absolute; top: -13px; left: 50%; transform: translateX(-50%) rotate(-6deg); font-size: 18px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.9)); pointer-events: none; z-index: 2; }
+    .adm-name-glow { text-shadow: 0 0 10px #ff2a55, 0 0 18px rgba(255, 42, 85, 0.8); }
+    .kick-bot-btn { padding: 3px 7px; font-size: 12px; background: #e11d48; border-radius: 8px; box-shadow: none; flex-shrink: 0; }
+    .p-info { flex: 1; min-width: 0; font-size: 14px; }
     .p-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    #canvas-col { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 14px; position: relative; }
+    #canvas-col { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 14px; gap: 12px; position: relative; }
     #board-wrap { position: relative; background: #fff; border-radius: 20px; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75), 0 0 0 3px rgba(139, 92, 246, 0.45); overflow: hidden; touch-action: none; }
     #board { display: block; cursor: crosshair; }
     #pick-word-ov { position: absolute; inset: 0; background: rgba(11, 13, 24, 0.94); backdrop-filter: blur(8px); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 20px; z-index: 10; }
     .w-choices { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
     .w-btn { padding: 13px 20px; background: linear-gradient(135deg, #6366f1, #8b5cf6); border-radius: 14px; font-size: 18px; }
-    #tools-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; background: rgba(22, 26, 48, 0.9); padding: 12px 16px; border-radius: 18px; width: 100%; max-width: 740px; border: 1px solid rgba(255, 255, 255, 0.1); }
-    .pal-sq { width: 34px; height: 34px; border-radius: 9px; cursor: pointer; border: 2px solid rgba(255,255,255,0.2); }
+    #tools-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; background: rgba(22, 26, 48, 0.92); padding: 12px 16px; border-radius: 18px; width: 100%; max-width: 740px; border: 1px solid rgba(255, 255, 255, 0.1); }
+    .pal-sq { width: 34px; height: 34px; border-radius: 9px; cursor: pointer; border: 2px solid rgba(255,255,255,0.2); transition: transform 0.1s; }
     .pal-sq.act { border: 3px solid #fff; transform: scale(1.16); box-shadow: 0 0 12px rgba(255, 255, 255, 0.75); }
     .tool-btn { padding: 9px 14px; font-size: 16px; background: #262c52; border-radius: 11px; box-shadow: none; }
     .tool-btn.act { background: #8b5cf6; box-shadow: 0 0 14px rgba(139, 92, 246, 0.6); }
@@ -48,22 +53,28 @@
     #shop-btn { background: linear-gradient(135deg, #d946ef, #9333ea); box-shadow: 0 6px 18px rgba(192, 38, 211, 0.4); }
     #chat-col { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; background: rgba(13, 15, 28, 0.55); }
     #main-wrap.game-on #chat-col { flex: 0 0 370px; border-left: 1px solid rgba(255, 255, 255, 0.08); }
-    #chat-col.locked { pointer-events: none; opacity: 0.65; }
+    #chat-col.locked { pointer-events: none; opacity: 0.62; }
     #msgs { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
     .m { background: rgba(30, 35, 64, 0.9); padding: 13px 16px; border-radius: 18px; max-width: 85%; align-self: flex-start; word-wrap: break-word; font-size: 17px; border: 1px solid rgba(255, 255, 255, 0.07); display: flex; gap: 12px; align-items: flex-start; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); }
     .m.me { background: linear-gradient(135deg, #3730a3, #4f46e5); align-self: flex-end; border-color: rgba(165, 180, 252, 0.25); }
+    .m.pm { background: linear-gradient(135deg, rgba(139, 92, 246, 0.26), rgba(217, 70, 239, 0.2)); border: 1px solid #e879f9; box-shadow: 0 0 18px rgba(217, 70, 239, 0.22); }
     .m.sys { align-self: center; background: rgba(139, 92, 246, 0.16); border: 1px solid rgba(139, 92, 246, 0.35); color: #ddd6fe; font-size: 15px; text-align: center; max-width: 96%; display: block; padding: 8px 16px; border-radius: 99px; }
     .m.priv { align-self: center; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4); color: #bae6fd; font-size: 15px; max-width: 96%; display: block; padding: 8px 16px; border-radius: 14px; }
     #main-wrap.game-on .m { background: transparent; padding: 6px 8px; border-radius: 10px; max-width: 100%; align-self: stretch; font-size: 16px; box-shadow: none; border: none; }
     #main-wrap.game-on .m.me { background: rgba(99, 102, 241, 0.18); align-self: stretch; }
+    #main-wrap.game-on .m.pm { background: rgba(217, 70, 239, 0.2); border-left: 3px solid #e879f9; }
     #main-wrap.game-on .m.sys { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; text-align: left; border-radius: 10px; }
     .m.picked { border-color: #38bdf8 !important; background: rgba(56, 189, 248, 0.25) !important; }
     .sp-item { padding: 8px 10px; margin-top: 6px; background: rgba(30, 41, 59, 0.9); border-radius: 8px; cursor: pointer; }
     .n { font-size: 15px; color: #a5b4fc; margin-bottom: 3px; font-weight: 700; display: inline-block; }
     .edited { font-size: 12px; color: #94a3b8; margin-left: 6px; }
     .rep-box { border-left: 3px solid #38bdf8; background: rgba(0, 0, 0, 0.3); padding: 4px 10px; border-radius: 6px; font-size: 14px; margin-bottom: 5px; color: #e2e8f0; }
+    .quiz-card { align-self: center; width: 100%; max-width: 460px; background: rgba(24, 29, 56, 0.96); border: 2px solid #8b5cf6; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    .quiz-opt { width: 100%; text-align: left; padding: 10px 14px; font-size: 15px; background: rgba(51, 65, 115, 0.7); border-radius: 12px; box-shadow: none; display: flex; justify-content: space-between; align-items: center; }
+    .quiz-opt:hover { background: rgba(99, 102, 241, 0.65); }
+    .quiz-opt.win { background: rgba(16, 185, 129, 0.35); border: 1px solid #10b981; }
     .grad { background-size: 300% 300%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: flow var(--spd, 4s) linear infinite; }
-        @keyframes flow { 0% { background-position: 0% 50%; } 100% { background-position: 150% 50%; } }
+    @keyframes flow { 0% { background-position: 0% 50%; } 100% { background-position: 150% 50%; } }
     @keyframes q1 { 0%,100%{transform:translate(0,0)} 25%{transform:translate(-4px,3px)} 50%{transform:translate(4px,-3px)} 75%{transform:translate(-3px,-4px)} }
     @keyframes q2 { 0%,100%{transform:translate(0,0)} 25%{transform:translate(-9px,7px)} 50%{transform:translate(9px,-7px)} 75%{transform:translate(-7px,-9px)} }
     @keyframes q3 { 0%,100%{transform:translate(0,0) rotate(0deg)} 25%{transform:translate(-15px,12px) rotate(-1deg)} 50%{transform:translate(15px,-12px) rotate(1deg)} 75%{transform:translate(-12px,-15px) rotate(-1deg)} }
@@ -74,6 +85,7 @@
     @keyframes fall { to { transform: translateY(108dvh) rotate(720deg); opacity: 0.85; } }
     #disco-overlay { position: fixed; top: 0; left: 0; right: 0; height: 55dvh; pointer-events: none; z-index: 80; display: none; background: linear-gradient(180deg, rgba(255,0,100,0.45) 0%, rgba(0,220,255,0.2) 50%, transparent 100%); animation: discoHue 1.2s linear infinite; mix-blend-mode: screen; }
     @keyframes discoHue { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
+    #typing-bar { display: none; padding: 4px 16px; font-size: 13px; color: #a5b4fc; font-style: italic; background: rgba(18, 21, 38, 0.7); }
     #reply-bar { display: none; background: rgba(30, 41, 59, 0.95); padding: 8px 14px; font-size: 14px; align-items: center; justify-content: space-between; border-top: 1px solid #6366f1; }
     #bar { display: flex; padding: 14px; background: rgba(18, 21, 38, 0.95); border-top: 1px solid rgba(255, 255, 255, 0.08); gap: 10px; }
     #txt { flex: 1; min-width: 0; padding: 13px 16px; font-size: 17px; }
@@ -82,6 +94,8 @@
     .ctx-btn { background: none; box-shadow: none; text-align: left; padding: 9px 12px; font-size: 15px; border-radius: 10px; font-weight: 500; }
     .ctx-btn:hover { background: rgba(139, 92, 246, 0.25); }
     .ctx-adm { color: #fda4af; }
+    #tab-ov { position: fixed; inset: 0; background: rgba(9, 10, 18, 0.78); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 70; padding: 20px; }
+    .tab-box { background: rgba(22, 26, 48, 0.95); border: 1px solid rgba(139, 92, 246, 0.5); border-radius: 22px; padding: 20px; width: 100%; max-width: 480px; max-height: 80dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
     #adm-panel { position: fixed; top: 62px; right: 18px; width: 280px; background: rgba(22, 26, 48, 0.95); backdrop-filter: blur(14px); border: 1px solid rgba(139, 92, 246, 0.5); border-radius: 16px; z-index: 45; display: none; flex-direction: column; box-shadow: 0 10px 32px rgba(0, 0, 0, 0.8); }
     #adm-head { padding: 10px 14px; background: linear-gradient(135deg, #6366f1, #8b5cf6); border-radius: 15px 15px 0 0; display: flex; justify-content: space-between; align-items: center; cursor: move; font-size: 15px; font-weight: bold; touch-action: none; }
     #adm-body { padding: 12px; display: flex; flex-direction: column; gap: 9px; }
@@ -91,41 +105,69 @@
     #preview-box { width: 38px; height: 38px; border-radius: 9px; border: 1px solid #555; flex-shrink: 0; background-size: 300% 300%; animation: flow var(--spd, 4s) linear infinite; }
     .st-btn { flex: 1; padding: 7px; font-size: 15px; background: #262c52; border-radius: 9px; box-shadow: none; }
     .st-btn.act { background: #8b5cf6; }
+    #mg-modal { position: fixed; inset: 0; background: rgba(8, 10, 18, 0.82); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 65; padding: 16px; }
+    .mg-win { width: 100%; max-width: 460px; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 14px; align-items: center; box-shadow: 0 24px 60px rgba(0,0,0,0.85); border: 2px solid; }
+    .mg-win.theme-ttt { background: linear-gradient(160deg, #06281e, #0c1824); border-color: #10b981; }
+    .mg-win.theme-checkers { background: linear-gradient(160deg, #2d1b0e, #18121e); border-color: #f59e0b; }
+    .mg-win.theme-battleship { background: linear-gradient(160deg, #08293b, #0d1526); border-color: #06b6d4; }
+    .mg-win.theme-duel { background: linear-gradient(160deg, #360b14, #170d1c); border-color: #f43f5e; }
+    .mg-win.theme-coin { background: linear-gradient(160deg, #2c163b, #171226); border-color: #eab308; }
+    .ttt-grid { display: grid; grid-template-columns: repeat(3, 88px); gap: 8px; }
+    .ttt-cell { width: 88px; height: 88px; background: rgba(16, 185, 129, 0.14); border: 2px solid rgba(16, 185, 129, 0.45); border-radius: 16px; font-size: 38px; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .chk-grid { display: grid; grid-template-columns: repeat(8, 38px); border: 3px solid #d97706; border-radius: 8px; overflow: hidden; }
+    .chk-cell { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 24px; }
+    .bs-grid { display: grid; grid-template-columns: repeat(6, 42px); gap: 4px; }
+    .bs-cell { width: 42px; height: 42px; background: rgba(6, 182, 212, 0.16); border: 1px solid rgba(6, 182, 212, 0.45); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; }
     #err { color: #fda4af; font-size: 15px; text-align: center; }
     @media (max-width: 768px) {
-      #main-wrap.game-on { flex-direction: column; }
-      #players-col { width: 100%; height: 74px; flex-direction: row; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); }
-      .p-card { min-width: 150px; }
-      #main-wrap.game-on #chat-col { flex: 1; border-left: none; border-top: 1px solid rgba(255,255,255,0.1); }
+      #top-bar { padding: 8px 12px; font-size: 14px; }
+      #word-hint { font-size: 17px; letter-spacing: 2px; }
+      #main-wrap.game-on { flex-direction: column; overflow: hidden; }
+      #players-col { width: 100%; height: 66px; flex-shrink: 0; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 6px 8px; gap: 8px; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); }
+      .p-card { min-width: 145px; padding: 5px 8px; border-radius: 12px; gap: 8px; }
+      .av-wrap { width: 34px; height: 34px; }
+      .p-info { font-size: 12px; }
+      #canvas-col { flex: 0 0 auto; width: 100%; padding: 6px 8px; gap: 6px; }
+      #board-wrap { width: 100%; max-width: 100%; border-radius: 12px; }
+      #board { width: 100%; height: auto; max-height: 30dvh; }
+      #tools-bar { padding: 6px 8px; gap: 5px; max-height: 76px; overflow-y: auto; }
+      .pal-sq { width: 24px; height: 24px; border-radius: 6px; }
+      .tool-btn { padding: 6px 9px; font-size: 13px; }
+      #canvas-foot button { padding: 7px 11px; font-size: 13px; }
+      #my-pts-lbl { font-size: 14px; }
+      #main-wrap.game-on #chat-col { flex: 1 1 auto; min-height: 140px; width: 100%; border-left: none; border-top: 1px solid rgba(255,255,255,0.1); }
+      #msgs { padding: 8px 10px; gap: 6px; }
+      #bar { padding: 8px; gap: 6px; }
+      #txt { padding: 10px 12px; font-size: 16px; }
+      #send { padding: 10px 16px; font-size: 16px; }
     }
   </style>
-
 </head>
 <body>
   <div id="disco-overlay"></div>
   <div id="login">
-    <h2 style="font-size:34px;color:#74c0fc;letter-spacing:1px;">Talkroom</h2>
+    <h2 style="font-size:34px;color:#c4b5fd;letter-spacing:1px;">Talkroom</h2>
     <div class="login-card">
-      <div class="av-pick" id="av-pick-btn" title="Нажми, чтобы выбрать фото из галереи">📷</div>
+      <div class="av-pick" id="av-pick-btn" title="Выбрать фото из галереи">📷</div>
       <input type="file" id="av-file" accept="image/*" style="display:none;">
-      <div style="font-size:13px;color:#9aa6cc;margin-top:-8px;">Нажми на круг, чтобы поставить аватар</div>
+      <div style="font-size:13px;color:#94a3b8;margin-top:-8px;">Нажми на круг, чтобы поставить аватар</div>
       <input id="nick" placeholder="Введи ник (пусто = случайный)..." maxlength="45">
-      <button id="go" style="width:100%;background:#2f9e44;font-size:20px;">Играть!</button>
+      <button id="go" style="width:100%;">Играть!</button>
       <div id="err"></div>
     </div>
   </div>
   <div id="top-bar">
-    <div style="display:flex;align-items:center;gap:12px;"><div class="clock-pill" id="clock-box" style="display:none;">⏳ <span id="timer-val">60</span></div><span id="round-info" style="font-weight:bold;color:#bac8ff;">Talkroom</span></div>
+    <div style="display:flex;align-items:center;gap:10px;"><div class="clock-pill" id="clock-box" style="display:none;">⏳ <span id="timer-val">60</span></div><span id="round-info" style="font-weight:bold;color:#c4b5fd;">Talkroom</span></div>
     <div id="word-hint"></div>
-    <span id="online-cnt" style="color:#9aa6cc;font-weight:bold;">В сети: 0</span>
+    <div style="display:flex;align-items:center;gap:12px;"><span id="global-pts" style="color:#fde047;font-weight:bold;">💰 0</span><span id="online-cnt" style="color:#94a3b8;font-weight:bold;cursor:pointer;" title="Нажми или зажми Tab">В сети: 0</span></div>
   </div>
-  <div id="pin-bar"><span id="pin-text" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span><button id="pin-unpin" style="display:none;padding:3px 10px;font-size:13px;background:#3b5bdb;">✕</button></div>
-  <div id="sel-bar"><span id="sel-cnt">Выбрано: 0</span><div style="display:flex;gap:8px;"><button id="sel-copy" style="padding:5px 12px;font-size:14px;background:#1e3a57;">📋</button><button id="sel-del" style="padding:5px 12px;font-size:14px;background:#c92a2a;">🗑</button><button id="sel-cancel" style="padding:5px 12px;font-size:14px;background:#333;">✕</button></div></div>
+  <div id="pin-bar"><span id="pin-text" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span><button id="pin-unpin" style="display:none;padding:3px 10px;font-size:13px;">✕</button></div>
+  <div id="sel-bar"><span id="sel-cnt">Выбрано: 0</span><div style="display:flex;gap:8px;"><button id="sel-copy" style="padding:5px 12px;font-size:14px;background:#1e3a57;">📋</button><button id="sel-del" style="padding:5px 12px;font-size:14px;background:#e11d48;">🗑</button><button id="sel-cancel" style="padding:5px 12px;font-size:14px;background:#333;">✕</button></div></div>
   <div id="adm-panel">
     <div id="adm-head"><span>👑 Стиль админа</span><button id="adm-min" style="padding:3px 10px;font-size:15px;">—</button></div>
     <div id="adm-body">
       <div class="row"><button class="tab-btn act" id="tab-nick">Ник</button><button class="tab-btn" id="tab-text">Текст</button></div>
-      <div class="row"><input id="hex-in" placeholder="#ff0055, #00ffaa или rgb" style="flex:1;padding:8px;font-size:14px;min-width:0;"><div id="preview-box"></div></div>
+      <div class="row"><input id="hex-in" placeholder="красный, светло синий или rgb" style="flex:1;padding:8px;font-size:14px;min-width:0;"><div id="preview-box"></div></div>
       <div class="row"><span style="font-size:13px;color:#aaa;">Циклов/мин:</span><input id="spd-in" type="number" value="15" min="1" max="300" style="width:70px;padding:6px;font-size:14px;"></div>
       <div id="text-opts" style="display:none;flex-direction:column;gap:8px;">
         <div class="row"><button class="st-btn" id="st-b"><b>Ж</b></button><button class="st-btn" id="st-i"><i>К</i></button><button class="st-btn" id="st-u"><u>Ч</u></button></div>
@@ -140,24 +182,27 @@
       <div id="board-wrap">
         <canvas id="board" width="600" height="390"></canvas>
         <div id="pick-word-ov">
-          <div style="font-size:20px;font-weight:bold;color:#ffe066;">Выбери слово (7с):</div>
+          <div style="font-size:20px;font-weight:bold;color:#fde047;">Выбери слово (7с):</div>
           <div class="w-choices" id="w-choices"></div>
-          <div style="display:flex;gap:10px;margin-top:8px;"><button id="reroll-btn" style="padding:10px 15px;font-size:15px;background:#f08c00;">🔄 Перекрутить (-200)</button><button id="skip-turn-btn" style="padding:10px 15px;font-size:15px;background:#495057;">⏭ Пропустить (-30)</button></div>
+          <div style="display:flex;gap:10px;margin-top:8px;"><button id="reroll-btn" style="padding:10px 15px;font-size:15px;background:#f59e0b;">🔄 Перекрутить (-200)</button><button id="skip-turn-btn" style="padding:10px 15px;font-size:15px;background:#475569;">⏭ Пропустить (-30)</button></div>
         </div>
       </div>
       <div id="tools-bar" style="display:none;"></div>
       <div id="canvas-foot">
-        <button id="votekick-btn" style="padding:10px 16px;font-size:16px;background:#e67700;">👎 В бан (0/0)</button>
-        <span id="my-pts-lbl" style="font-size:17px;font-weight:bold;color:#ffe066;">Очки: 0</span>
-        <button id="shop-btn" style="padding:10px 16px;font-size:16px;background:#ae3ec9;">🎁 Магазин</button>
+        <button id="votekick-btn" style="padding:10px 16px;font-size:16px;">👎 В бан (0/0)</button>
+        <span id="my-pts-lbl" style="font-size:17px;font-weight:bold;color:#fde047;">Очки: 0</span>
+        <button id="shop-btn" style="padding:10px 16px;font-size:16px;">🎁 Магазин</button>
       </div>
     </div>
     <div id="chat-col">
       <div id="msgs"></div>
+      <div id="typing-bar"></div>
       <div id="reply-bar"><span id="reply-txt"></span><button id="reply-cancel" style="padding:3px 9px;font-size:13px;background:#333;">✕</button></div>
       <div id="bar"><input id="txt" placeholder="Сообщение / догадка..." autocomplete="off"><button id="send">➤</button></div>
     </div>
   </div>
+  <div id="tab-ov"><div class="tab-box" id="tab-list"></div></div>
+  <div id="mg-modal"><div class="mg-win" id="mg-win"></div></div>
   <div id="ctx"></div>
   <div id="shop-pop"></div>
 
@@ -269,15 +314,20 @@
       "сарказм,ирония,скука,лень,азарт,вдохновение,талант,опыт,ошибка,победа,поражение,ничья,рекорд,финиш,старт,прогресс," +
       "кризис,вирус,иммунитет,аллергия,гипноз,телепатия,иллюзия,парадокс,абсурд,суета"
     ).split(",");
-    let myNick = "", myAvData = "", adminMode = false, vanishMode = false, hasCrown = false;
+    let myNick = localStorage.getItem('tr_nick') || "", myAvData = localStorage.getItem('tr_av') || "";
+    let myGlobalPts = parseInt(localStorage.getItem('tr_pts') || "0");
+    let adminMode = false, baseAdmin = false, vanishMode = false, hasCrown = false, giftTimer = null;
     let hiTemplate = "👋 {nick} зашёл в комнату", byeTemplate = "🚪 {nick} вышел из комнаты";
-    let chatRef, bansRef, mutesRef, kicksRef, onlineRef, pinRef, cfgRef, gameRef, strokesRef;
-    let bans = {}, mutes = {}, msgCache = {}, picked = new Set(), mutedUsers = new Set();
-    let replyObj = null, editKey = null, admTab = "nick", joinTs = Date.now(), sysTtl = -1, myPresRef = null;
+    let chatRef, bansRef, mutesRef, kicksRef, onlineRef, pinRef, cfgRef, gameRef, strokesRef, giftsRef, scoresRef, typingRef, quizRef, mgRef;
+    let bans = {}, mutes = {}, gifts = {}, globalScores = {}, msgCache = {}, picked = new Set(), mutedUsers = new Set();
+    let replyObj = null, editKey = null, pmTarget = null, admTab = "nick", joinTs = Date.now(), sysTtl = -1, myPresRef = null;
     let myStyle = { nick: { hex: "", spd: 15 }, text: { hex: "", spd: 15, b: false, i: false, u: false, w: "400" } };
 
     const el = id => document.getElementById(id);
     const nickBox = el('nick'), inputBox = el('txt'), feed = el('msgs'), menu = el('ctx'), shopPop = el('shop-pop');
+
+    if (myNick) nickBox.value = myNick;
+    if (myAvData) el('av-pick-btn').innerHTML = '<img src="' + myAvData + '">';
 
     el('av-pick-btn').onclick = () => el('av-file').click();
     el('av-file').onchange = e => {
@@ -293,6 +343,7 @@
           const s = Math.min(img.width, img.height);
           cx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 64, 64);
           myAvData = c.toDataURL('image/jpeg', 0.72);
+          localStorage.setItem('tr_av', myAvData);
           el('av-pick-btn').innerHTML = '<img src="' + myAvData + '">';
         };
         img.src = ev.target.result;
@@ -313,9 +364,39 @@
       return { uid: uid, fp: 'fp_' + Math.abs(h).toString(36), mob: isMob };
     }
     const dev = getDevInfo();
+    const devKey = dev.uid + '_' + dev.fp;
+
+    function getPointsFor(nick, dKey) {
+      if (dKey && globalScores[dKey] !== undefined) return globalScores[dKey];
+      if (nick === myNick) return myGlobalPts;
+      if (gameState && gameState.scores && gameState.scores[nick] !== undefined) return gameState.scores[nick];
+      return 0;
+    }
+
+    function setMyPoints(val) {
+      myGlobalPts = Math.max(0, Math.round(val));
+      localStorage.setItem('tr_pts', String(myGlobalPts));
+      el('global-pts').textContent = '💰 ' + myGlobalPts;
+      el('my-pts-lbl').textContent = 'Очки: ' + myGlobalPts;
+      if (scoresRef) scoresRef.child(devKey).set(myGlobalPts);
+      if (gameState && gameState.active && gameRef) gameRef.child('scores').child(myNick).set(myGlobalPts);
+    }
+
+    function addPointsToTarget(nick, delta) {
+      if (low(nick) === low(myNick)) { setMyPoints(myGlobalPts + delta); return; }
+      const u = onlineList.find(x => low(x.n) === low(nick));
+      if (u && scoresRef) {
+        const k = u.uid + '_' + u.fp;
+        const next = Math.max(0, (globalScores[k] || 0) + delta);
+        scoresRef.child(k).set(next);
+      }
+      if (gameState && gameState.active && gameRef) {
+        const cur = (gameState.scores && gameState.scores[nick]) || 0;
+        gameRef.child('scores').child(nick).set(Math.max(0, cur + delta));
+      }
+    }
 
     function low(s) { return s.trim().toLowerCase(); }
-
     function parseTime(str) {
       if (!str) return null;
       str = str.trim().toLowerCase();
@@ -340,7 +421,9 @@
     }
 
     const RU_COLORS = {
-      "красный": "#ff1e42", "синий": "#2563eb", "зеленый": "#16a34a", "зелёный": "#16a34a",
+      "красный": "#ff0000", "ярко-красный": "#ff0800", "сильно-красный": "#e60000",
+      "кроваво-красный": "#8a0000", "кровавый": "#7a0000", "алый": "#ff2400",
+      "синий": "#2563eb", "зеленый": "#16a34a", "зелёный": "#16a34a",
       "желтый": "#facc15", "жёлтый": "#facc15", "оранжевый": "#f97316", "фиолетовый": "#9333ea",
       "розовый": "#ec4899", "голубой": "#38bdf8", "бирюзовый": "#14b8a6", "белый": "#ffffff",
       "черный": "#111827", "чёрный": "#111827", "серый": "#9ca3af", "коричневый": "#92400e",
@@ -361,11 +444,10 @@
     function resolveColorToken(raw) {
       let s = raw.trim().toLowerCase();
       if (!s) return "";
+      if (RU_COLORS[s]) return RU_COLORS[s];
       let shade = 0;
-      if (s.startsWith("темно-") || s.startsWith("тёмно-")) { shade = -65; s = s.slice(6).trim(); }
-      else if (s.startsWith("темно ") || s.startsWith("тёмно ")) { shade = -65; s = s.slice(6).trim(); }
-      else if (s.startsWith("светло-")) { shade = 65; s = s.slice(7).trim(); }
-      else if (s.startsWith("светло ")) { shade = 65; s = s.slice(7).trim(); }
+      if (s.startsWith("темно-") || s.startsWith("тёмно-") || s.startsWith("темно ") || s.startsWith("тёмно ")) { shade = -65; s = s.slice(6).trim(); }
+      else if (s.startsWith("светло-") || s.startsWith("светло ")) { shade = 65; s = s.slice(7).trim(); }
       if (RU_COLORS[s]) return shade ? shadeHex(RU_COLORS[s], shade) : RU_COLORS[s];
       return s.startsWith('#') ? s : '#' + s;
     }
@@ -384,9 +466,7 @@
           node.classList.add('grad');
           node.style.backgroundImage = 'linear-gradient(90deg, ' + list.join(', ') + ', ' + list.at(0) + ')';
         }
-      } else {
-        node.style.color = resolveColorToken(v);
-      }
+      } else node.style.color = resolveColorToken(v);
     }
 
     function refreshPreview() {
@@ -403,7 +483,6 @@
     }
     el('hex-in').oninput = refreshPreview;
     el('spd-in').oninput = refreshPreview;
-;
 
     function openStyleTab(t) {
       admTab = t;
@@ -452,7 +531,31 @@
     bar.ontouchstart = e => grab(e.touches.item(0).clientX, e.touches.item(0).clientY);
     window.addEventListener('touchmove', e => { if (dragging) dragMove(e.touches.item(0).clientX, e.touches.item(0).clientY); });
     window.addEventListener('touchend', () => dragging = false);
-             const cvs = el('board'), ctx2d = cvs.getContext('2d');
+
+    function renderTabOverlay() {
+      const box = el('tab-list');
+      box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:18px;color:#c4b5fd;">👥 Участники (' + onlineList.length + ')</b><button onclick="el(\'tab-ov\').style.display=\'none\'" style="padding:4px 10px;font-size:13px;background:#333;">✕</button></div>';
+      const all = onlineList.concat((gameState && gameState.bots) || new Array());
+      all.forEach(p => {
+        const isCrown = (gameState && gameState.crownOwner === p.n) || (p.n === myNick && hasCrown);
+        const pts = p.isBot ? ((gameState && gameState.scores && gameState.scores[p.n]) || 0) : getPointsFor(p.n, p.uid + '_' + p.fp);
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:center;gap:12px;background:rgba(30,35,64,0.9);padding:8px 12px;border-radius:14px;';
+        row.innerHTML = '<div class="av-wrap" style="width:38px;height:38px;">' + (isCrown ? '<div class="av-crown">👑</div>' : '') + '<div class="av-dot' + (p.isBot ? ' bot' : '') + (p.adm ? ' adm-glow' : '') + '">' + (p.av ? '<img src="' + p.av + '">' : '') + '</div></div><div style="flex:1;font-weight:bold;" class="' + (p.adm ? 'adm-name-glow' : '') + '">' + p.n + ' ' + (p.mob ? '📱' : '💻') + '</div><div style="color:#fde047;font-weight:bold;">💰 ' + pts + '</div>';
+        box.appendChild(row);
+      });
+    }
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Tab' && myNick) {
+        e.preventDefault();
+        renderTabOverlay();
+        el('tab-ov').style.display = 'flex';
+      }
+    });
+    window.addEventListener('keyup', e => { if (e.key === 'Tab') el('tab-ov').style.display = 'none'; });
+    el('online-cnt').onclick = () => { renderTabOverlay(); el('tab-ov').style.display = 'flex'; };
+    el('tab-ov').onclick = e => { if (e.target === el('tab-ov')) el('tab-ov').style.display = 'none'; };
+    const cvs = el('board'), ctx2d = cvs.getContext('2d');
     const PALETTE = "#000000,#7f7f7f,#ffffff,#880015,#ed1c24,#ff7f27,#fff200,#22b14c,#00a2e8,#3f48cc,#a349a4,#b97a57,#ffaec9,#ffc90e,#efe4b0,#b5e61d,#99d9ea,#7092be,#c8bfe7,#5c3317".split(",");
     const BRUSHES = new Array(2, 5, 10, 18, 30);
     let curCol = "#000000", curSize = 5, toolMode = "pen", drawing = false, lastPt = null;
@@ -537,7 +640,6 @@
       }
       ctx2d.putImageData(img, 0, 0);
     }
-
     function redrawCanvas(list) {
       ctx2d.fillStyle = "#ffffff";
       ctx2d.fillRect(0, 0, cvs.width, cvs.height);
@@ -591,6 +693,7 @@
     }
     cvs.onmousedown = startStroke; cvs.onmousemove = moveStroke; window.addEventListener('mouseup', endStroke);
     cvs.ontouchstart = startStroke; cvs.ontouchmove = moveStroke; window.addEventListener('touchend', endStroke);
+
     function updateBoardFilter() {
       const f = new Array();
       if (fxFlags.blur > 0) f.push('blur(7px)');
@@ -639,11 +742,9 @@
       }
     }
 
-    function getMyPoints() { return (gameState && gameState.scores && gameState.scores[myNick]) || 0; }
     function spendPoints(cost) {
-      const cur = getMyPoints();
-      if (cur < cost) { localNote('⚠️ Не хватает очков (нужно ' + cost + ')'); return false; }
-      gameRef.child('scores').child(myNick).set(cur - cost);
+      if (myGlobalPts < cost) { localNote('⚠️ Не хватает очков (нужно ' + cost + ')'); return false; }
+      setMyPoints(myGlobalPts - cost);
       return true;
     }
 
@@ -664,14 +765,11 @@
       addItem('🙃 Инверсия мыши (5с)', 800, () => { gameRef.child('fx').push({ type: 'inv', ts: Date.now() }); postSys('🙃 ' + myNick + ' перевернул управление художнику!'); });
       addItem('👑 Забрать корону', 800, () => { gameRef.child('crownOwner').set(myNick); postSys('👑 ' + myNick + ' выкупил корону!'); });
       addItem('🎰 Риск x2 (30% шанс)', 1000, () => {
-        const left = (gameState.scores[myNick] || 0);
         if (Math.random() < 0.30) {
-          const dbl = (left + 1000) * 2;
-          gameRef.child('scores').child(myNick).set(dbl);
+          const dbl = (myGlobalPts + 1000) * 2;
+          setMyPoints(dbl);
           postSys('🍀 ' + myNick + ' УДВОИЛ баланс до ' + dbl + '!');
-        } else {
-          postSys('💸 ' + myNick + ' рискнул 1000 очков и проиграл...');
-        }
+        } else postSys('💸 ' + myNick + ' рискнул 1000 очков и проиграл...');
       });
       shopPop.style.display = 'flex';
       const r = el('shop-btn').getBoundingClientRect();
@@ -697,9 +795,25 @@
       return 25;
     }
 
+    function kickBotFromGame(botNick) {
+      if (!adminMode || !gameState || !gameState.active) return;
+      const newOrder = (gameState.order || new Array()).filter(p => low(p.n) !== low(botNick));
+      const newBots = (gameState.bots || new Array()).filter(b => low(b.n) !== low(botNick));
+      const sc = Object.assign({}, gameState.scores || {});
+      delete sc[botNick];
+      const wasDrawer = low(gameState.drawerNick) === low(botNick);
+      let nextIdx = (gameState.turnIdx ?? 0);
+      if (wasDrawer) nextIdx--;
+      gameRef.update({ order: newOrder, bots: newBots, scores: sc, turnIdx: nextIdx }).then(() => {
+        postSys('🤖❌ Администратор удалил бота ' + botNick + ' из игры');
+        if (wasDrawer) startNextTurn();
+      });
+    }
+
     function startNextTurn() {
       if (!adminMode || !gameState || !gameState.active) return;
       const order = gameState.order || new Array();
+      if (order.length < 2) { finishGame(); return; }
       let idx = (gameState.turnIdx ?? -1) + 1;
       let round = gameState.round || 1;
       if (idx >= order.length) {
@@ -734,7 +848,7 @@
         if (!guessedMap[b.n]) {
           setTimeout(() => {
             const phrase = BOT_FAIL_PHRASES.at(Math.floor(Math.random() * BOT_FAIL_PHRASES.length));
-            chatRef.push({ n: b.n, t: phrase, ts: Date.now(), mob: b.mob });
+            chatRef.push({ n: b.n, t: phrase, ts: Date.now(), mob: b.mob, bot: true });
           }, 600 + i * 700);
         }
       });
@@ -758,14 +872,14 @@
 
     el('skip-turn-btn').onclick = () => {
       if (!amIDrawer() || gameState.phase !== 'pick') return;
-      gameRef.child('scores').child(myNick).set(Math.max(0, getMyPoints() - 30));
+      setMyPoints(myGlobalPts - 30);
       postSys('⏭ ' + myNick + ' пропустил ход (-30 очков)');
       if (adminMode) startNextTurn(); else gameRef.update({ skipReq: Date.now() });
     };
 
     el('votekick-btn').onclick = () => {
       if (!gameState || !gameState.active || amIDrawer()) return;
-      gameRef.child('votes').child(dev.uid + '_' + dev.fp).set(true);
+      gameRef.child('votes').child(devKey).set(true);
     };
 
     function runHostLoop() {
@@ -825,8 +939,6 @@
       }, 500);
     }
 
-    let giftsRef, gifts = {}, baseAdmin = false, giftTimer = null;
-
     function syncAdminUi() {
       const g = myNick ? gifts[low(myNick)] : null;
       const hasGift = g && (g.until === -1 || g.until > Date.now());
@@ -838,6 +950,7 @@
       if (!baseAdmin && hasGift && g.until !== -1) {
         giftTimer = setTimeout(() => { syncAdminUi(); localNote('⏳ Срок подаренной админки истёк'); }, g.until - Date.now());
       }
+      if (adminMode) el('chat-col').classList.remove('locked');
     }
 
     function loadLib(src, done) {
@@ -861,7 +974,29 @@
         chatRef = db.ref('messages'); bansRef = db.ref('bans'); mutesRef = db.ref('mutes');
         kicksRef = db.ref('kicks'); onlineRef = db.ref('online'); pinRef = db.ref('pinned');
         cfgRef = db.ref('config'); gameRef = db.ref('game'); strokesRef = db.ref('strokes');
-        giftsRef = db.ref('gifts');
+        giftsRef = db.ref('gifts'); scoresRef = db.ref('scores'); typingRef = db.ref('typing');
+        quizRef = db.ref('quizzes'); mgRef = db.ref('minigames');
+
+        scoresRef.on('value', s => {
+          globalScores = s.val() || {};
+          if (globalScores[devKey] !== undefined) {
+            myGlobalPts = globalScores[devKey];
+            localStorage.setItem('tr_pts', String(myGlobalPts));
+          }
+          el('global-pts').textContent = '💰 ' + myGlobalPts;
+          el('my-pts-lbl').textContent = 'Очки: ' + myGlobalPts;
+          renderPlayersList(onlineList);
+        });
+
+        typingRef.on('value', s => {
+          const tObj = s.val() || {};
+          const now = Date.now();
+          const active = Object.values(tObj).filter(x => x && x.n !== myNick && (now - x.ts) < 3000).map(x => x.n);
+          const tb = el('typing-bar');
+          if (active.length === 1) { tb.textContent = '✍️ ' + active.at(0) + ' печатает...'; tb.style.display = 'block'; }
+          else if (active.length > 1) { tb.textContent = '✍️ Несколько человек печатают...'; tb.style.display = 'block'; }
+          else tb.style.display = 'none';
+        });
 
         cfgRef.on('value', s => {
           const c = s.val() || {};
@@ -902,7 +1037,6 @@
             redrawCanvas(strokeHist);
           }
         });
-
         gameRef.on('value', s => {
           const prev = gameState;
           gameState = s.val() || { active: false };
@@ -910,9 +1044,9 @@
           const chatCol = el('chat-col');
           if (gameState.active) {
             wrap.classList.add('game-on'); el('players-col').style.display = 'flex'; el('canvas-col').style.display = 'flex';
-            el('my-pts-lbl').textContent = 'Очки: ' + ((gameState.scores && gameState.scores[myNick]) || 0);
+            el('my-pts-lbl').textContent = 'Очки: ' + myGlobalPts;
             el('tools-bar').style.display = (amIDrawer() && gameState.phase === 'draw') ? 'flex' : 'none';
-            if (amIDrawer() && gameState.phase === 'draw') { chatCol.classList.add('locked'); inputBox.blur(); }
+            if (amIDrawer() && gameState.phase === 'draw' && !adminMode) { chatCol.classList.add('locked'); inputBox.blur(); }
             else chatCol.classList.remove('locked');
 
             if (amIDrawer() && gameState.phase === 'pick') {
@@ -959,6 +1093,8 @@
         chatRef.limitToLast(100).on('child_added', snap => drawMsg(snap.key, snap.val()));
         chatRef.on('child_changed', snap => { msgCache[snap.key] = snap.val(); const old = document.querySelector('[data-key="' + snap.key + '"]'); if (old) old.replaceWith(buildMsgNode(snap.key, snap.val())); });
         chatRef.on('child_removed', snap => { delete msgCache[snap.key]; picked.delete(snap.key); const node = document.querySelector('[data-key="' + snap.key + '"]'); if (node) node.remove(); });
+        quizRef.on('child_changed', snap => { const node = document.querySelector('[data-quiz="' + snap.key + '"]'); if (node) node.replaceWith(buildQuizNode(snap.key, snap.val())); });
+        mgRef.on('value', s => renderActiveMinigames(s.val() || {}));
         runHostLoop();
       });
     });
@@ -978,7 +1114,7 @@
             const pts = calcSpeedPts(Math.floor((Date.now() - gameState.drawStart) / 1000));
             gameRef.child('guessed').child(b.n).set(true);
             gameRef.child('scores').child(b.n).set(((gameState.scores && gameState.scores[b.n]) || 0) + pts);
-            gameRef.child('scores').child(gameState.drawerNick).set(((gameState.scores && gameState.scores[gameState.drawerNick]) || 0) + 20);
+            addPointsToTarget(gameState.drawerNick, 20);
             postSys('🎉 ' + b.n + ' угадал слово! (+' + pts + ' очков)');
           }, 12000 + Math.random() * 38000);
         }
@@ -997,9 +1133,15 @@
       all.forEach((p, idx) => {
         const card = document.createElement('div');
         card.className = 'p-card' + ((gameState.guessed || {})[p.n] ? ' guessed' : '') + (gameState.drawerNick === p.n ? ' drawing' : '');
-        const crown = (gameState.crownOwner === p.n) ? '👑 ' : '';
-        const avHtml = p.av ? '<img src="' + p.av + '">' : '';
-        card.innerHTML = '<div class="av-dot' + (p.isBot ? ' bot' : '') + '">' + avHtml + '</div><div class="p-info"><div class="p-name">#' + (idx + 1) + ' ' + crown + p.n + (mutedUsers.has(low(p.n)) ? ' 🔇' : '') + ' ' + (p.mob ? '📱' : '💻') + '</div><div style="color:#ffe066;">Очки: ' + (sc[p.n] || 0) + '</div></div>';
+        const isCrown = (gameState.crownOwner === p.n) || (p.n === myNick && hasCrown);
+        const pts = p.isBot ? (sc[p.n] || 0) : getPointsFor(p.n, p.uid + '_' + p.fp);
+        card.innerHTML = '<div class="av-wrap">' + (isCrown ? '<div class="av-crown">👑</div>' : '') + '<div class="av-dot' + (p.isBot ? ' bot' : '') + (p.adm ? ' adm-glow' : '') + '">' + (p.av ? '<img src="' + p.av + '">' : '') + '</div></div><div class="p-info"><div class="p-name ' + (p.adm ? 'adm-name-glow' : '') + '">#' + (idx + 1) + ' ' + p.n + (mutedUsers.has(low(p.n)) ? ' 🔇' : '') + ' ' + (p.mob ? '📱' : '💻') + '</div><div style="color:#fde047;">Очки: ' + pts + '</div></div>';
+        if (p.isBot && adminMode) {
+          const kb = document.createElement('button');
+          kb.className = 'kick-bot-btn'; kb.textContent = '❌'; kb.title = 'Кикнуть бота';
+          kb.onclick = e => { e.stopPropagation(); kickBotFromGame(p.n); };
+          card.appendChild(kb);
+        }
         card.onclick = () => {
           if (p.n === myNick) return;
           const k = low(p.n);
@@ -1010,7 +1152,6 @@
         col.appendChild(card);
       });
     }
-
     function localNote(text, node = null) {
       const box = document.createElement('div');
       box.className = 'm priv';
@@ -1027,21 +1168,28 @@
     }
 
     function startReply(nick, text) {
-      editKey = null; replyObj = { n: nick, t: text };
+      editKey = null; pmTarget = null; replyObj = { n: nick, t: text };
       el('reply-txt').textContent = 'Ответ ' + nick + ': ' + text.slice(0, 35) + (text.length > 35 ? '...' : '');
       el('reply-bar').style.display = 'flex';
       inputBox.focus();
     }
 
+    function startPm(nick) {
+      editKey = null; replyObj = null; pmTarget = nick;
+      el('reply-txt').textContent = '🔒 Лично для ' + nick;
+      el('reply-bar').style.display = 'flex';
+      inputBox.focus();
+    }
+
     function startEdit(key, text) {
-      replyObj = null; editKey = key;
+      replyObj = null; pmTarget = null; editKey = key;
       el('reply-txt').textContent = 'Редактирование: ' + text.slice(0, 35) + '...';
       el('reply-bar').style.display = 'flex';
       inputBox.value = text; inputBox.focus();
     }
 
     el('reply-cancel').onclick = () => {
-      replyObj = null;
+      replyObj = null; pmTarget = null;
       if (editKey) { editKey = null; inputBox.value = ''; }
       el('reply-bar').style.display = 'none';
     };
@@ -1085,16 +1233,17 @@
         menu.appendChild(b);
       };
       add('☑️ Выбрать', () => togglePick(key));
-      if (!d.sys) {
+      if (!d.sys && !d.quizId) {
         add('↩ Ответить', () => startReply(d.n, d.t));
+        if (d.n !== myNick) add('✉️ Личное сообщение', () => startPm(d.n));
         add('📋 Копировать текст', () => navigator.clipboard.writeText(d.t));
         if (d.n === myNick && d.uid === dev.uid) add('✏️ Изменить', () => startEdit(key, d.t));
-      } else add('📋 Копировать', () => navigator.clipboard.writeText(d.t));
+      } else if (d.t) add('📋 Копировать', () => navigator.clipboard.writeText(d.t));
 
       if (adminMode) {
-        add('📌 Закрепить', () => pinRef.set({ key: key, n: d.n || 'Система', t: d.t }), true);
+        if (d.t) add('📌 Закрепить', () => pinRef.set({ key: key, n: d.n || 'Система', t: d.t }), true);
         add('🗑 Удалить', () => chatRef.child(key).remove(), true);
-        if (!d.sys) {
+        if (!d.sys && d.n) {
           add('👤 Копировать ник', () => navigator.clipboard.writeText(d.n), true);
           add('👢 Кик', () => { kicksRef.child(low(d.n)).set(Date.now()); postSys('👢 Администратор кикнул ' + d.n); }, true);
           add('🔇 Мут', () => { inputBox.value = '.mute ' + d.n + ' '; inputBox.focus(); }, true);
@@ -1133,6 +1282,16 @@
     }
 
     function buildMsgNode(key, d) {
+      if (d.quizId) {
+        const wrap = document.createElement('div');
+        wrap.dataset.key = key; wrap.dataset.quiz = d.quizId;
+        wrap.className = 'quiz-card';
+        wrap.innerHTML = '<div style="color:#a5b4fc;font-size:14px;">Загрузка опроса...</div>';
+        quizRef.child(d.quizId).once('value', s => {
+          if (s.exists()) wrap.replaceWith(buildQuizNode(d.quizId, s.val(), key));
+        });
+        return wrap;
+      }
       const card = document.createElement('div');
       card.dataset.key = key;
       if (picked.has(key)) card.classList.add('picked');
@@ -1141,18 +1300,23 @@
         card.textContent = d.t;
       } else {
         const mine = d.n === myNick;
-        card.className += ' m' + (mine ? ' me' : '');
+        card.className += ' m' + (mine ? ' me' : '') + (d.to ? ' pm' : '');
+        const isCrown = (gameState && gameState.crownOwner === d.n) || (d.n === myNick && hasCrown);
+        const avWrap = document.createElement('div');
+        avWrap.className = 'av-wrap';
+        if (isCrown) avWrap.innerHTML += '<div class="av-crown">👑</div>';
         const av = document.createElement('div');
-        av.className = 'av-dot' + (d.bot ? ' bot' : '');
+        av.className = 'av-dot' + (d.bot ? ' bot' : '') + (d.adm ? ' adm-glow' : '');
         if (d.av) av.innerHTML = '<img src="' + d.av + '">';
-        card.appendChild(av);
+        avWrap.appendChild(av);
+        card.appendChild(avWrap);
 
         const col = document.createElement('div');
         col.style.flex = '1'; col.style.minWidth = '0';
         const author = document.createElement('div');
-        author.className = 'n';
-        const crown = (gameState && gameState.crownOwner === d.n) ? '👑 ' : '';
-        author.textContent = crown + d.n + ' ' + (d.mob ? '📱' : '💻');
+        author.className = 'n' + (d.adm ? ' adm-name-glow' : '');
+        const pmTag = d.to ? (' 🔒 [Лично ' + (mine ? 'для ' + d.to : 'от ' + d.n) + ']') : '';
+        author.textContent = d.n + ' ' + (d.mob ? '📱' : '💻') + pmTag;
         if (d.ns) paintText(author, d.ns);
         col.appendChild(author);
 
@@ -1203,9 +1367,56 @@
       return card;
     }
 
+    function buildQuizNode(qid, q, msgKey) {
+      const box = document.createElement('div');
+      box.className = 'quiz-card'; box.dataset.quiz = qid;
+      if (msgKey) box.dataset.key = msgKey;
+      const modeName = q.mode === 'vote' ? '📊 Голосование' : (q.mode === 'tf' ? '⚖️ Факт или Ложь' : '🧠 Викторина');
+      const head = document.createElement('div');
+      head.innerHTML = '<div style="font-size:13px;color:#c4b5fd;font-weight:bold;">' + modeName + ' • Награда: +' + q.pts + ' 💰</div><div style="font-size:17px;font-weight:bold;margin-top:4px;">' + q.q + '</div>';
+      box.appendChild(head);
+
+      const ansMap = q.answers || {};
+      const myAns = ansMap[devKey];
+      const totalAns = Object.keys(ansMap).length;
+
+      (q.opts || new Array()).forEach((opt, idx) => {
+        const b = document.createElement('button');
+        b.className = 'quiz-opt';
+        const cnt = Object.values(ansMap).filter(x => x === idx).length;
+        const pct = totalAns ? Math.round((cnt / totalAns) * 100) : 0;
+        if (myAns !== undefined && q.correct === idx) b.classList.add('win');
+        const statTxt = (q.mode === 'vote' && totalAns > 0) ? ('<span>' + cnt + ' (' + pct + '%)</span>') : (myAns === idx ? '<span>✔</span>' : '');
+        b.innerHTML = '<span>' + opt + '</span>' + statTxt;
+        b.onclick = () => {
+          if (myAns !== undefined || q.closed) return;
+          quizRef.child(qid).child('answers').child(devKey).set(idx);
+          if (q.mode === 'vote') {
+            addPointsToTarget(myNick, q.pts);
+            localNote('📊 Голос учтён! +' + q.pts + ' очков');
+          } else if (idx === q.correct) {
+            quizRef.child(qid).update({ closed: true, winner: myNick });
+            addPointsToTarget(myNick, q.pts);
+            postSys('🏆 ' + myNick + ' первым правильно ответил на квиз и забрал +' + q.pts + ' очков!');
+          } else {
+            localNote('❌ Неверно!');
+          }
+        };
+        box.appendChild(b);
+      });
+      if (q.winner) {
+        const foot = document.createElement('div');
+        foot.style.cssText = 'font-size:13px;color:#6ee7b7;font-weight:bold;';
+        foot.textContent = 'Победитель: ' + q.winner;
+        box.appendChild(foot);
+      }
+      return box;
+    }
+
     function drawMsg(key, d) {
       msgCache[key] = d;
-      if (!d.sys && mutedUsers.has(low(d.n))) return;
+      if (!d.sys && !d.quizId && mutedUsers.has(low(d.n))) return;
+      if (d.to && low(d.to) !== low(myNick) && low(d.n) !== low(myNick)) return;
       if (d.sys && sysTtl > 0 && d.ts) {
         const left = (d.ts + sysTtl) - Date.now();
         if (left <= 0) { chatRef.child(key).remove(); return; }
@@ -1232,14 +1443,22 @@
       if (!adm && b) return (el('err').textContent = 'Вы забанены!');
 
       myNick = raw; baseAdmin = adm; joinTs = Date.now();
+      localStorage.setItem('tr_nick', myNick);
       el('login').style.display = 'none';
       syncAdminUi();
 
       if (onlineRef) {
         myPresRef = onlineRef.push({ n: myNick, av: myAvData, uid: dev.uid, fp: dev.fp, mob: dev.mob, adm: adminMode, vanish: false });
         myPresRef.onDisconnect().remove();
+        if (scoresRef) {
+          scoresRef.child(devKey).once('value', s => {
+            if (s.exists()) setMyPoints(s.val());
+            else scoresRef.child(devKey).set(myGlobalPts);
+          });
+        }
         if (!vanishMode) postSys(hiTemplate.replace(/\{nick\}/gi, myNick));
         window.addEventListener('beforeunload', () => {
+          if (typingRef) typingRef.child(devKey).remove();
           if (myNick && !vanishMode && chatRef) postSys(byeTemplate.replace(/\{nick\}/gi, myNick));
         });
       }
@@ -1247,23 +1466,73 @@
     };
     nickBox.onkeypress = e => { if (e.key === 'Enter') el('go').click(); };
 
+    function renderNickBar(cmdPrefix, includeBots) {
+      let box = el('cmd-help');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'cmd-help';
+        box.style.cssText = 'background:#1c2836;border-top:2px solid #8b5cf6;padding:8px 12px;font-size:14px;color:#e2e8f0;display:flex;flex-wrap:wrap;gap:6px;';
+        el('chat-col').insertBefore(box, el('reply-bar'));
+      }
+      box.innerHTML = '';
+      const list = includeBots ? onlineList.concat((gameState && gameState.bots) || new Array()) : onlineList;
+      if (!list.length) { box.style.display = 'none'; return; }
+      list.forEach(u => {
+        const chip = document.createElement('span');
+        chip.textContent = (u.isBot ? '🤖 ' : '👤 ') + u.n;
+        chip.style.cssText = 'background:#2b365e;padding:5px 10px;border-radius:8px;cursor:pointer;font-weight:bold;';
+        chip.onclick = () => { inputBox.value = cmdPrefix + u.n + ' '; inputBox.focus(); box.style.display = 'none'; };
+        box.appendChild(chip);
+      });
+      box.style.display = 'flex';
+    }
+
+    function renderGamePickerBar() {
+      let box = el('cmd-help');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'cmd-help';
+        box.style.cssText = 'background:#1c2836;border-top:2px solid #8b5cf6;padding:8px 12px;font-size:14px;color:#e2e8f0;display:flex;flex-wrap:wrap;gap:6px;';
+        el('chat-col').insertBefore(box, el('reply-bar'));
+      }
+      box.innerHTML = '';
+      const games = new Array(
+        new Array('❌⭕ Крестики-нолики', '.game ttt bot 100'),
+        new Array('♟ Шашки', '.game checkers bot 150'),
+        new Array('🚢 Морской бой', '.game battleship bot 200'),
+        new Array('🔫 Дуэль на реакцию', '.game duel bot 100'),
+        new Array('🪙 50/50', '.game coin bot 100')
+      );
+      games.forEach(g => {
+        const chip = document.createElement('span');
+        chip.textContent = g.at(0);
+        chip.style.cssText = 'background:#2b365e;padding:5px 10px;border-radius:8px;cursor:pointer;font-weight:bold;';
+        chip.onclick = () => { inputBox.value = g.at(1); inputBox.focus(); };
+        box.appendChild(chip);
+      });
+      box.style.display = 'flex';
+    }
+
     function renderCmdList() {
       let box = el('cmd-help');
       if (!box) {
         box = document.createElement('div');
         box.id = 'cmd-help';
-        box.style.cssText = 'background:#1c2836;border-top:2px solid #3a608f;padding:8px 12px;font-size:13px;color:#d0e4ff;display:flex;flex-wrap:wrap;gap:6px;';
+        box.style.cssText = 'background:#1c2836;border-top:2px solid #8b5cf6;padding:8px 12px;font-size:13px;color:#d0e4ff;display:flex;flex-wrap:wrap;gap:6px;';
         el('chat-col').insertBefore(box, el('reply-bar'));
       }
       const list = new Array(
+        new Array('.game игра соперник ставка', '.game '), new Array('.m ник текст', '.m '), new Array('.renick новыйник', '.renick '),
+        new Array('.quiz варианты | ...', '.quiz варианты | Вопрос? | Ответ 1 | *Правильный | 150'),
+        new Array('.quiz голосование | ...', '.quiz голосование | За что? | Вариант 1 | Вариант 2 | 100'),
+        new Array('.quiz факт/ложь | ...', '.quiz факт | Утверждение | 200'),
         new Array('.draw [раундов]', '.draw 3'), new Array('.stopdraw', '.stopdraw'), new Array('.bots N', '.bots 3'),
-        new Array('.king', '.king'), new Array('.disco', '.disco'), new Array('.add ник очки', '.add '),
-        new Array('.gift ник время', '.gift '), new Array('.ungift ник', '.ungift '), new Array('.clearav ник', '.clearav '),
-        new Array('.hi текст', '.hi 👋 {nick} зашёл!'), new Array('.bye текст', '.bye 🚪 {nick} вышел!'),
-        new Array('.mute ник время [причина]', '.mute '), new Array('.ban ник время [причина]', '.ban '),
+        new Array('.kickbot бот', '.kickbot '), new Array('.king', '.king'), new Array('.disco', '.disco'),
+        new Array('.add ник очки', '.add '), new Array('.gift ник время', '.gift '), new Array('.ungift ник', '.ungift '),
+        new Array('.clearav ник', '.clearav '), new Array('.hi текст', '.hi 👋 {nick} зашёл!'), new Array('.bye текст', '.bye 🚪 {nick} вышел!'),
+        new Array('.mute ник время', '.mute '), new Array('.ban ник время', '.ban '),
         new Array('.unmute', '.unmute '), new Array('.unban', '.unban '), new Array('.spisok', '.spisok'),
-        new Array('.clear all', '.clear all'), new Array('.clear ник', '.clear '),
-        new Array('.clear system время', '.clear system '), new Array('.vanish', '.vanish')
+        new Array('.clear all', '.clear all'), new Array('.clear ник', '.clear '), new Array('.vanish', '.vanish')
       );
       box.innerHTML = '';
       list.forEach(it => {
@@ -1275,10 +1544,153 @@
       });
       box.style.display = 'flex';
     }
+    let typingTimeout = null;
     inputBox.oninput = () => {
-      if (adminMode && inputBox.value.startsWith('.')) renderCmdList();
+      const v = inputBox.value;
+      if (typingRef && myNick && v.trim() && !v.startsWith('.')) {
+        typingRef.child(devKey).set({ n: myNick, ts: Date.now() });
+        clearTimeout(typingTimeout);
+        typingTimeout = setTimeout(() => typingRef.child(devKey).remove(), 2200);
+      } else if (typingRef) typingRef.child(devKey).remove();
+
+      const lowV = v.toLowerCase();
+      if (lowV === '.game ') { renderGamePickerBar(); return; }
+      const nickCmds = new Array('.m ', '.ban ', '.mute ', '.gift ', '.ungift ', '.add ', '.clear ', '.clearav ');
+      for (const c of nickCmds) {
+        if (lowV === c && (c === '.m ' || adminMode)) { renderNickBar(c, c === '.add '); return; }
+      }
+      if (lowV === '.kickbot ' && adminMode) {
+        const botsOnly = (gameState && gameState.bots) || new Array();
+        let box = el('cmd-help');
+        if (box && botsOnly.length) {
+          box.innerHTML = '';
+          botsOnly.forEach(b => {
+            const chip = document.createElement('span');
+            chip.textContent = '🤖❌ ' + b.n;
+            chip.style.cssText = 'background:#7f1d1d;padding:5px 10px;border-radius:8px;cursor:pointer;font-weight:bold;';
+            chip.onclick = () => { inputBox.value = '.kickbot ' + b.n; inputBox.focus(); box.style.display = 'none'; };
+            box.appendChild(chip);
+          });
+          box.style.display = 'flex';
+          return;
+        }
+      }
+      if (adminMode && v.startsWith('.')) renderCmdList();
       else if (el('cmd-help')) el('cmd-help').style.display = 'none';
     };
+
+    function launchMinigame(type, oppNick, bet) {
+      const modal = el('mg-modal'), box = el('mg-win');
+      const isBot = low(oppNick) === 'bot';
+      const titleMap = { ttt: '❌⭕ Крестики-нолики', checkers: '♟ Шашки', battleship: '🚢 Морской бой', duel: '🔫 Дуэль на реакцию', coin: '🪙 50/50' };
+      box.className = 'mg-win theme-' + type;
+      modal.style.display = 'flex';
+
+      const finishMg = (won, msg) => {
+        if (bet > 0) {
+          if (won) { setMyPoints(myGlobalPts + bet); if (!isBot) addPointsToTarget(oppNick, -bet); }
+          else { setMyPoints(myGlobalPts - bet); if (!isBot) addPointsToTarget(oppNick, bet); }
+        }
+        postSys('🎮 ' + titleMap[type] + ': ' + msg + (bet > 0 ? (' (ставка ' + bet + ' 💰)') : ''));
+        setTimeout(() => { modal.style.display = 'none'; }, 1600);
+      };
+
+      if (type === 'coin') {
+        box.innerHTML = '<h3>🪙 50/50 против ' + oppNick + '</h3><div>Ставка: ' + bet + ' 💰</div><button id="coin-flip" style="background:#eab308;color:#000;">Подбросить монету!</button>';
+        el('coin-flip').onclick = () => {
+          const won = Math.random() < 0.5;
+          box.innerHTML = '<h2>' + (won ? '🎉 ПОБЕДА!' : '💸 ПРОИГРЫШ') + '</h2>';
+          finishMg(won, won ? (myNick + ' обыграл ' + oppNick) : (oppNick + ' обыграл ' + myNick));
+        };
+      } else if (type === 'duel') {
+        let ready = false, done = false;
+        box.innerHTML = '<h3>🔫 Дуэль против ' + oppNick + '</h3><div id="duel-st" style="font-size:22px;font-weight:bold;color:#fda4af;">Жди сигнал...</div><button id="duel-fire" style="width:100%;padding:24px;font-size:24px;background:#e11d48;">ЖДАТЬ</button>';
+        const waitMs = 1500 + Math.random() * 3000;
+        const t1 = setTimeout(() => {
+          ready = true; el('duel-st').textContent = '🔥 ОГОНЬ! ЖМИ!'; el('duel-fire').textContent = 'ВЫСТРЕЛ!'; el('duel-fire').style.background = '#10b981';
+          setTimeout(() => { if (!done) { done = true; finishMg(false, oppNick + ' выстрелил быстрее ' + myNick); } }, isBot ? (380 + Math.random() * 280) : 1200);
+        }, waitMs);
+        el('duel-fire').onclick = () => {
+          if (done) return; done = true; clearTimeout(t1);
+          if (!ready) finishMg(false, myNick + ' выстрелил раньше команды и проиграл!');
+          else finishMg(true, myNick + ' победил в дуэли на реакцию!');
+        };
+      }
+      else if (type === 'ttt') {
+        const board = new Array(9).fill('');
+        const wins = new Array(new Array(0,1,2), new Array(3,4,5), new Array(6,7,8), new Array(0,3,6), new Array(1,4,7), new Array(2,5,8), new Array(0,4,8), new Array(2,4,6));
+        const checkW = s => wins.some(w => w.every(i => board.at(i) === s));
+        const drawTtt = () => {
+          box.innerHTML = '<h3>❌⭕ Крестики-нолики vs ' + oppNick + '</h3><div class="ttt-grid" id="ttt-g"></div><button onclick="el(\'mg-modal\').style.display=\'none\'" style="padding:8px 14px;font-size:14px;background:#333;">Сдаться</button>';
+          const g = el('ttt-g');
+          board.forEach((v, i) => {
+            const c = document.createElement('div'); c.className = 'ttt-cell'; c.textContent = v;
+            c.onclick = () => {
+              if (v) return;
+              board[i] = '❌';
+              if (checkW('❌')) { drawTtt(); finishMg(true, myNick + ' победил в крестики-нолики!'); return; }
+              const free = board.map((x, idx) => x ? -1 : idx).filter(x => x >= 0);
+              if (!free.length) { drawTtt(); finishMg(false, 'Ничья в крестики-нолики!'); return; }
+              const botMove = free.at(Math.floor(Math.random() * free.length));
+              board[botMove] = '⭕';
+              drawTtt();
+              if (checkW('⭕')) finishMg(false, oppNick + ' победил в крестики-нолики!');
+            };
+            g.appendChild(c);
+          });
+        };
+        drawTtt();
+      } else if (type === 'checkers') {
+        let myLeft = 6, botLeft = 6;
+        const drawChk = () => {
+          box.innerHTML = '<h3>♟ Шашки vs ' + oppNick + '</h3><div>Твои шашки: ' + myLeft + ' | Соперник: ' + botLeft + '</div><div class="chk-grid" id="chk-g"></div><button onclick="el(\'mg-modal\').style.display=\'none\'" style="padding:8px 14px;font-size:14px;background:#333;">Закрыть</button>';
+          const g = el('chk-g');
+          for (let i = 0; i < 64; i++) {
+            const r = Math.floor(i / 8), col = i % 8;
+            const c = document.createElement('div'); c.className = 'chk-cell';
+            c.style.background = (r + col) % 2 ? '#78350f' : '#fef3c7';
+            if ((r + col) % 2 && r < 2 && botLeft > 0) c.textContent = '⚫';
+            if ((r + col) % 2 && r > 5 && myLeft > 0) {
+              c.textContent = '🔴';
+              c.onclick = () => {
+                if (Math.random() < 0.65) botLeft--; else myLeft--;
+                if (botLeft <= 0) { finishMg(true, myNick + ' выиграл партию в шашки!'); return; }
+                if (myLeft <= 0) { finishMg(false, oppNick + ' выиграл партию в шашки!'); return; }
+                drawChk();
+              };
+            }
+            g.appendChild(c);
+          }
+        };
+        drawChk();
+      } else if (type === 'battleship') {
+        const ships = new Set();
+        while (ships.size < 6) ships.add(Math.floor(Math.random() * 36));
+        const hits = new Set(), miss = new Set();
+        let shots = 14;
+        const drawBs = () => {
+          box.innerHTML = '<h3>🚢 Морской бой vs ' + oppNick + '</h3><div>Выстрелов осталось: ' + shots + ' | Потоплено: ' + hits.size + '/6</div><div class="bs-grid" id="bs-g"></div>';
+          const g = el('bs-g');
+          for (let i = 0; i < 36; i++) {
+            const c = document.createElement('div'); c.className = 'bs-cell';
+            if (hits.has(i)) { c.textContent = '💥'; c.style.background = '#e11d48'; }
+            else if (miss.has(i)) { c.textContent = '•'; c.style.opacity = '0.4'; }
+            c.onclick = () => {
+              if (hits.has(i) || miss.has(i) || shots <= 0) return;
+              shots--;
+              if (ships.has(i)) hits.add(i); else miss.add(i);
+              drawBs();
+              if (hits.size >= 6) finishMg(true, myNick + ' потопил весь флот ' + oppNick + '!');
+              else if (shots <= 0) finishMg(false, myNick + ' израсходовал снаряды против ' + oppNick);
+            };
+            g.appendChild(c);
+          }
+        };
+        drawBs();
+      }
+    }
+
+    function renderActiveMinigames() {}
 
     function makeBotsArray(cnt) {
       const used = new Set(new Array(myNick));
@@ -1305,6 +1717,8 @@
         localNote(next ? '🪩 Диско-свет включён!' : '🪩 Диско-свет выключен');
         return true;
       }
+      const mKickBot = raw.match(/^\.kickbot\s+(.+)$/i);
+      if (mKickBot) { kickBotFromGame(mKickBot.at(1).trim()); return true; }
       const mHi = raw.match(/^\.hi\s+(.+)$/i);
       if (mHi) { cfgRef.child('hi').set(mHi.at(1).trim()); localNote('👋 Текст входа обновлён'); return true; }
       const mBye = raw.match(/^\.bye\s+(.+)$/i);
@@ -1317,6 +1731,7 @@
         postSys('🎁 ' + t + ' получил права администратора (' + dur.label + ')!');
         return true;
       }
+
       const mUngift = raw.match(/^\.ungift\s+(.+)$/i);
       if (mUngift) { const t = mUngift.at(1).trim(); giftsRef.child(low(t)).remove(); postSys('📉 С ' + t + ' снята подаренная админка'); return true; }
       const mClearAv = raw.match(/^\.clearav\s+(.+)$/i);
@@ -1325,6 +1740,21 @@
         Object.entries(msgCache).forEach(([k, v]) => { if (v && !v.sys && low(v.n) === low(t) && v.av) chatRef.child(k).update({ av: '' }); });
         onlineRef.once('value', s => Object.entries(s.val() || {}).forEach(([k, u]) => { if (u && low(u.n) === low(t)) onlineRef.child(k).update({ av: '' }); }));
         postSys('🖼 Аватарка ' + t + ' сброшена');
+        return true;
+      }
+      const mQuiz = raw.match(/^\.quiz\s+(.+)$/i);
+      if (mQuiz) {
+        const parts = mQuiz.at(1).split('|').map(x => x.trim()).filter(Boolean);
+        if (parts.length < 3) return false;
+        const head = parts.at(0).toLowerCase();
+        const pts = Math.max(10, parseInt(parts.at(parts.length - 1)) || 100);
+        const qText = parts.at(1);
+        let mode = 'opts', opts = new Array(), correct = 0;
+        if (head === 'факт' || head === 'ложь') { mode = 'tf'; opts = new Array('✅ ФАКТ', '❌ ЛОЖЬ'); correct = head === 'факт' ? 0 : 1; }
+        else if (head === 'голосование') { mode = 'vote'; opts = parts.slice(2, parts.length - 1); }
+        else { mode = 'opts'; parts.slice(2, parts.length - 1).forEach((o, i) => { if (o.startsWith('*')) { correct = i; opts.push(o.slice(1).trim()); } else opts.push(o); }); }
+        const qRef = quizRef.push({ mode: mode, q: qText, opts: opts, correct: correct, pts: pts });
+        chatRef.push({ quizId: qRef.key, ts: Date.now() });
         return true;
       }
       const mBots = raw.match(/^\.bots\s+(\d+)$/i);
@@ -1336,21 +1766,14 @@
           const live = Object.values(s.val() || {}).filter(u => u && !u.vanish);
           const order = live.concat(makeBotsArray(botCount));
           if (order.length < 2) { localNote('⚠️ Нужно минимум 2 участника (добавь ботов: .bots 2)'); return; }
-          const scores = {}; order.forEach(p => scores[p.n] = 0);
+          const scores = {}; order.forEach(p => scores[p.n] = getPointsFor(p.n, p.uid + '_' + p.fp));
           gameRef.set({ active: true, round: 1, maxRounds: rounds, turnIdx: -1, order: order, bots: order.filter(x => x.isBot), scores: scores, crownOwner: hasCrown ? myNick : '' }).then(() => { postSys('🎨 Ивент «Рисовалка» начался! Раундов: ' + rounds); startNextTurn(); });
         });
         return true;
       }
       if (raw === '.stopdraw') { finishGame(); return true; }
       const mAdd = raw.match(/^\.add\s+(.+?)\s+(-?\d+)$/i);
-      if (mAdd) {
-        const target = mAdd.at(1).trim(), delta = parseInt(mAdd.at(2));
-        if (!gameState || !gameState.active) { localNote('⚠️ Ивент не запущен'); return true; }
-        const cur = (gameState.scores && gameState.scores[target]) || 0;
-        gameRef.child('scores').child(target).set(Math.max(0, cur + delta));
-        localNote('💰 Очки ' + target + ': ' + cur + ' -> ' + Math.max(0, cur + delta));
-        return true;
-      }
+      if (mAdd) { const target = mAdd.at(1).trim(), delta = parseInt(mAdd.at(2)); addPointsToTarget(target, delta); localNote('💰 Очки ' + target + ': ' + (delta > 0 ? '+' + delta : delta)); return true; }
       if (raw === '.vanish') { vanishMode = !vanishMode; if (myPresRef) myPresRef.update({ vanish: vanishMode }); localNote(vanishMode ? '👻 Невидимка включена' : '👁 Невидимка выключена'); return true; }
       if (raw === '.clear all') { chatRef.remove(); postSys('🧹 Администратор очистил весь чат'); return true; }
       const mClearSys = raw.match(/^\.clear\s+system\s+(\d+[smhdn]|f)$/i);
@@ -1378,29 +1801,42 @@
       }
       return false;
     }
-
     function send() {
       const raw = inputBox.value.trim();
       if (!raw || !myNick || !chatRef) return;
-      if (amIDrawer() && gameState && gameState.phase === 'draw') return;
-      if (adminMode && raw.startsWith('.') && raw.length > 1) {
-        if (!runAdminCmd(raw)) localNote('⚠️ Неизвестная команда!');
-        inputBox.value = ''; if (el('cmd-help')) el('cmd-help').style.display = 'none'; return;
+      if (typingRef) typingRef.child(devKey).remove();
+      if (amIDrawer() && gameState && gameState.phase === 'draw' && !adminMode) return;
+      const mRenick = raw.match(/^\.renick\s+(.+)$/i);
+      if (mRenick) {
+        const nextNick = mRenick.at(1).trim();
+        if (nextNick.length > 30) { localNote('⚠️ Ник не длиннее 30 символов!'); return; }
+        if (!adminMode && findActiveBan(nextNick)) { localNote('⚠️ Этот ник забанен!'); return; }
+        const oldNick = myNick; myNick = nextNick; localStorage.setItem('tr_nick', myNick);
+        if (myPresRef) myPresRef.update({ n: myNick });
+        postSys('✏️ ' + oldNick + ' сменил ник на ' + myNick); inputBox.value = ''; return;
       }
+      const mGame = raw.match(/^\.game\s+(ttt|checkers|battleship|duel|coin)\s+(\S+)(?:\s+(\d+))?$/i);
+      if (mGame) {
+        const gType = mGame.at(1).toLowerCase(), opp = mGame.at(2), bet = Math.max(0, parseInt(mGame.at(3) || '0'));
+        if (bet > myGlobalPts) { localNote('⚠️ Не хватает очков для ставки!'); return; }
+        launchMinigame(gType, opp, bet); inputBox.value = ''; if (el('cmd-help')) el('cmd-help').style.display = 'none'; return;
+      }
+      const mPm = raw.match(/^\.m\s+(\S+)\s+(.+)$/i);
+      if (mPm) { chatRef.push({ n: myNick, to: mPm.at(1), av: myAvData, adm: adminMode, t: mPm.at(2), ts: Date.now(), uid: dev.uid, fp: dev.fp, mob: dev.mob }); inputBox.value = ''; if (el('cmd-help')) el('cmd-help').style.display = 'none'; return; }
+      if (adminMode && raw.startsWith('.') && raw.length > 1) { if (!runAdminCmd(raw)) localNote('⚠️ Неизвестная команда!'); inputBox.value = ''; if (el('cmd-help')) el('cmd-help').style.display = 'none'; return; }
       if (!adminMode && findActiveMute(myNick)) { localNote('🔇 У вас мут!'); return; }
       if (gameState && gameState.active && gameState.phase === 'draw' && gameState.word && low(raw) === low(gameState.word)) {
         if (!(gameState.guessed && gameState.guessed[myNick])) {
           const pts = calcSpeedPts(Math.floor((Date.now() - gameState.drawStart) / 1000));
-          gameRef.child('guessed').child(myNick).set(true);
-          gameRef.child('scores').child(myNick).set(((gameState.scores && gameState.scores[myNick]) || 0) + pts);
-          gameRef.child('scores').child(gameState.drawerNick).set(((gameState.scores && gameState.scores[gameState.drawerNick]) || 0) + 50);
+          gameRef.child('guessed').child(myNick).set(true); setMyPoints(myGlobalPts + pts); addPointsToTarget(gameState.drawerNick, 50);
           postSys('🎉 ' + myNick + ' угадал слово! (+' + pts + ' очков)');
         }
         inputBox.value = ''; return;
       }
       if (raw.length > 75) { localNote('⚠️ Лимит 75 символов!'); return; }
       if (editKey) { chatRef.child(editKey).update({ t: raw, edited: true }); editKey = null; el('reply-bar').style.display = 'none'; inputBox.value = ''; return; }
-      const item = { n: myNick, av: myAvData, t: raw, ts: Date.now(), uid: dev.uid, fp: dev.fp, mob: dev.mob };
+      const item = { n: myNick, av: myAvData, adm: adminMode, t: raw, ts: Date.now(), uid: dev.uid, fp: dev.fp, mob: dev.mob };
+      if (pmTarget) { item.to = pmTarget; pmTarget = null; el('reply-bar').style.display = 'none'; }
       if (replyObj) { item.rep = replyObj; replyObj = null; el('reply-bar').style.display = 'none'; }
       if (adminMode) {
         if (myStyle.nick.hex) item.ns = myStyle.nick;
