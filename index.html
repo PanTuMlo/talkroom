@@ -83,8 +83,11 @@
     .quake-1 { animation: q1 0.14s infinite; } .quake-2 { animation: q2 0.12s infinite; } .quake-3 { animation: q3 0.1s infinite; } .quake-4 { animation: q4 0.08s infinite; } .quake-5 { animation: q5 0.06s infinite; }
     .confetti { position: fixed; top: -16px; width: 11px; height: 11px; z-index: 90; pointer-events: none; animation: fall 9s linear forwards; }
     @keyframes fall { to { transform: translateY(108dvh) rotate(720deg); opacity: 0.85; } }
-    #disco-overlay { position: fixed; top: 0; left: 0; right: 0; height: 55dvh; pointer-events: none; z-index: 80; display: none; background: linear-gradient(180deg, rgba(255,0,100,0.45) 0%, rgba(0,220,255,0.2) 50%, transparent 100%); animation: discoHue 1.2s linear infinite; mix-blend-mode: screen; }
+        #disco-overlay { position: fixed; top: 0; left: 0; right: 0; height: 65dvh; pointer-events: none; z-index: 80; display: none; background: radial-gradient(ellipse at 50% 0%, rgba(255,0,100,0.85) 0%, rgba(0,220,255,0.45) 45%, transparent 80%); animation: discoHue 1.2s linear infinite; mix-blend-mode: screen; }
     @keyframes discoHue { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
+    #mg-toast { position: fixed; top: 34%; left: 50%; transform: translate(-50%, -50%); background: #e11d48; color: #fff; padding: 10px 20px; border-radius: 14px; font-size: 16px; font-weight: bold; z-index: 95; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.7); pointer-events: none; }
+    .chk-cell.sel { box-shadow: inset 0 0 0 3px #fde047; }
+    .chk-cell.hint { box-shadow: inset 0 0 0 3px #10b981; }
     #typing-bar { display: none; padding: 4px 16px; font-size: 13px; color: #a5b4fc; font-style: italic; background: rgba(18, 21, 38, 0.7); }
     #reply-bar { display: none; background: rgba(30, 41, 59, 0.95); padding: 8px 14px; font-size: 14px; align-items: center; justify-content: space-between; border-top: 1px solid #6366f1; }
     #bar { display: flex; padding: 14px; background: rgba(18, 21, 38, 0.95); border-top: 1px solid rgba(255, 255, 255, 0.08); gap: 10px; }
@@ -140,6 +143,12 @@
       #bar { padding: 8px; gap: 6px; }
       #txt { padding: 10px 12px; font-size: 16px; }
       #send { padding: 10px 16px; font-size: 16px; }
+      #cmd-help { max-height: 110px; overflow-y: auto; font-size: 12px !important; padding: 6px 8px !important; }
+      .mg-win { padding: 14px; border-radius: 18px; }
+      .ttt-grid { grid-template-columns: repeat(3, 74px); }
+      .ttt-cell { width: 74px; height: 74px; font-size: 32px; }
+      .chk-grid { grid-template-columns: repeat(8, 34px); }
+      .chk-cell { width: 34px; height: 34px; font-size: 20px; }
     }
   </style>
 </head>
@@ -198,7 +207,8 @@
       <div id="msgs"></div>
       <div id="typing-bar"></div>
       <div id="reply-bar"><span id="reply-txt"></span><button id="reply-cancel" style="padding:3px 9px;font-size:13px;background:#333;">✕</button></div>
-      <div id="bar"><input id="txt" placeholder="Сообщение / догадка..." autocomplete="off"><button id="send">➤</button></div>
+            <div id="bar"><button id="dot-btn" style="padding:10px 14px;font-size:18px;background:#262c52;box-shadow:none;" title="Команды">.</button><input id="txt" placeholder="Сообщение / догадка..." autocomplete="off"><button id="send">➤</button></div>
+      <div id="mg-toast"></div>
     </div>
   </div>
   <div id="tab-ov"><div class="tab-box" id="tab-list"></div></div>
@@ -1003,7 +1013,15 @@
           sysTtl = c.sysTtl || -1;
           if (c.hi) hiTemplate = c.hi;
           if (c.bye) byeTemplate = c.bye;
-          el('disco-overlay').style.display = c.disco ? 'block' : 'none';
+                    const dLvl = Number(c.disco) || 0;
+          const dOv = el('disco-overlay');
+          if (dLvl > 0) {
+            const ops = new Array(0, 0.22, 0.45, 0.68, 0.86, 1.0);
+            const spds = new Array('1.2s', '1.8s', '1.2s', '0.8s', '0.5s', '0.28s');
+            dOv.style.display = 'block';
+            dOv.style.opacity = ops.at(Math.min(5, dLvl));
+            dOv.style.animationDuration = spds.at(Math.min(5, dLvl));
+          } else dOv.style.display = 'none';
         });
 
         giftsRef.on('value', s => { gifts = s.val() || {}; syncAdminUi(); });
@@ -1367,13 +1385,95 @@
       return card;
     }
 
+        function buildMsgNode(key, d) {
+      if (d.quizData) {
+        return buildQuizNode(d.quizId, d.quizData, key);
+      }
+      if (d.mgInvite) {
+        return buildMgInviteNode(d.mgId, d.mgInvite, key);
+      }
+      const card = document.createElement('div');
+      card.dataset.key = key;
+      if (picked.has(key)) card.classList.add('picked');
+      if (d.sys) {
+        card.className += ' m sys';
+        card.textContent = d.t;
+      } else {
+        const mine = d.n === myNick;
+        card.className += ' m' + (mine ? ' me' : '') + (d.to ? ' pm' : '');
+        const isCrown = (gameState && gameState.crownOwner === d.n) || (d.n === myNick && hasCrown);
+        const avWrap = document.createElement('div');
+        avWrap.className = 'av-wrap';
+        if (isCrown) avWrap.innerHTML += '<div class="av-crown">👑</div>';
+        const av = document.createElement('div');
+        av.className = 'av-dot' + (d.bot ? ' bot' : '') + (d.adm ? ' adm-glow' : '');
+        if (d.av) av.innerHTML = '<img src="' + d.av + '">';
+        avWrap.appendChild(av);
+        card.appendChild(avWrap);
+
+        const col = document.createElement('div');
+        col.style.flex = '1'; col.style.minWidth = '0';
+        const author = document.createElement('div');
+        author.className = 'n' + (d.adm ? ' adm-name-glow' : '');
+        const pmTag = d.to ? (' 🔒 [Лично ' + (mine ? 'для ' + d.to : 'от ' + d.n) + ']') : '';
+        author.textContent = d.n + ' ' + (d.mob ? '📱' : '💻') + pmTag;
+        if (d.ns) paintText(author, d.ns);
+        col.appendChild(author);
+
+        if (d.rep) {
+          const quote = document.createElement('div');
+          quote.className = 'rep-box';
+          quote.textContent = d.rep.n + ': ' + d.rep.t;
+          col.appendChild(quote);
+        }
+
+        const body = document.createElement('div');
+        body.textContent = d.t;
+        if (d.tsStyle) {
+          const st = d.tsStyle;
+          if (st.b) body.style.fontWeight = 'bold';
+          else if (st.w) body.style.fontWeight = st.w;
+          if (st.i) body.style.fontStyle = 'italic';
+          if (st.u) body.style.textDecoration = 'underline';
+          paintText(body, st);
+        }
+        if (d.edited) {
+          const mark = document.createElement('span');
+          mark.className = 'edited'; mark.textContent = '(изм.)';
+          body.appendChild(mark);
+        }
+        col.appendChild(body);
+        card.appendChild(col);
+      }
+
+      card.onclick = e => { if (picked.size > 0) { e.stopPropagation(); togglePick(key); } };
+      card.oncontextmenu = e => { e.preventDefault(); if (picked.size > 0) togglePick(key); else showMenu(e.clientX, e.clientY, key, d); };
+      let sx = 0, sy = 0, hold = null;
+      card.ontouchstart = e => { sx = e.touches.item(0).clientX; sy = e.touches.item(0).clientY; hold = setTimeout(() => { if (picked.size > 0) togglePick(key); else showMenu(sx, sy, key, d); }, 500); };
+      card.ontouchmove = e => {
+        const dx = e.touches.item(0).clientX - sx, dy = e.touches.item(0).clientY - sy;
+        if (Math.abs(dx) > 10 || Math.abs(dy) > 10) clearTimeout(hold);
+        if (!d.sys && picked.size === 0 && Math.abs(dx) > Math.abs(dy)) {
+          const mine = d.n === myNick;
+          if ((mine && dx > 0) || (!mine && dx < 0)) card.style.transform = 'translateX(' + Math.max(-60, Math.min(60, dx)) + 'px)';
+        }
+      };
+      card.ontouchend = e => {
+        clearTimeout(hold);
+        const dx = e.changedTouches.item(0).clientX - sx;
+        card.style.transform = '';
+        if (!d.sys && picked.size === 0) { const mine = d.n === myNick; if ((mine && dx > 55) || (!mine && dx < -55)) startReply(d.n, d.t); }
+      };
+      return card;
+    }
+
     function buildQuizNode(qid, q, msgKey) {
       const box = document.createElement('div');
       box.className = 'quiz-card'; box.dataset.quiz = qid;
       if (msgKey) box.dataset.key = msgKey;
       const modeName = q.mode === 'vote' ? '📊 Голосование' : (q.mode === 'tf' ? '⚖️ Факт или Ложь' : '🧠 Викторина');
       const head = document.createElement('div');
-      head.innerHTML = '<div style="font-size:13px;color:#c4b5fd;font-weight:bold;">' + modeName + ' • Награда: +' + q.pts + ' 💰</div><div style="font-size:17px;font-weight:bold;margin-top:4px;">' + q.q + '</div>';
+      head.innerHTML = '<div style="font-size:13px;color:#c4b5fd;font-weight:bold;">' + modeName + ' • Награда каждому: +' + q.pts + ' 💰</div><div style="font-size:17px;font-weight:bold;margin-top:4px;">' + q.q + '</div>';
       box.appendChild(head);
 
       const ansMap = q.answers || {};
@@ -1385,33 +1485,65 @@
         b.className = 'quiz-opt';
         const cnt = Object.values(ansMap).filter(x => x === idx).length;
         const pct = totalAns ? Math.round((cnt / totalAns) * 100) : 0;
-        if (myAns !== undefined && q.correct === idx) b.classList.add('win');
+        if (myAns !== undefined && q.mode !== 'vote' && q.correct === idx) b.classList.add('win');
         const statTxt = (q.mode === 'vote' && totalAns > 0) ? ('<span>' + cnt + ' (' + pct + '%)</span>') : (myAns === idx ? '<span>✔</span>' : '');
         b.innerHTML = '<span>' + opt + '</span>' + statTxt;
         b.onclick = () => {
-          if (myAns !== undefined || q.closed) return;
+          if (myAns !== undefined) return;
           quizRef.child(qid).child('answers').child(devKey).set(idx);
+          const nextAns = Object.assign({}, ansMap);
+          nextAns[devKey] = idx;
+          const nextQ = Object.assign({}, q, { answers: nextAns });
+          box.replaceWith(buildQuizNode(qid, nextQ, msgKey));
+
           if (q.mode === 'vote') {
             addPointsToTarget(myNick, q.pts);
             localNote('📊 Голос учтён! +' + q.pts + ' очков');
           } else if (idx === q.correct) {
-            quizRef.child(qid).update({ closed: true, winner: myNick });
             addPointsToTarget(myNick, q.pts);
-            postSys('🏆 ' + myNick + ' первым правильно ответил на квиз и забрал +' + q.pts + ' очков!');
+            postSys('🎉 ' + myNick + ' правильно ответил на квиз и получил +' + q.pts + ' очков!');
           } else {
             localNote('❌ Неверно!');
           }
         };
         box.appendChild(b);
       });
-      if (q.winner) {
-        const foot = document.createElement('div');
-        foot.style.cssText = 'font-size:13px;color:#6ee7b7;font-weight:bold;';
-        foot.textContent = 'Победитель: ' + q.winner;
-        box.appendChild(foot);
+      return box;
+    }
+
+    function buildMgInviteNode(mgId, inv, msgKey) {
+      const box = document.createElement('div');
+      box.className = 'quiz-card'; box.dataset.mg = mgId;
+      if (msgKey) box.dataset.key = msgKey;
+      const titles = { ttt: '❌⭕ Крестики-нолики', checkers: '♟ Шашки', battleship: '🚢 Морской бой', duel: '🔫 Дуэль на реакцию', coin: '🪙 50/50' };
+      box.innerHTML = '<div style="font-size:13px;color:#fde047;font-weight:bold;">🎮 Вызов на игру • Ставка: ' + inv.bet + ' 💰</div><div style="font-size:16px;font-weight:bold;">' + inv.from + ' вызывает ' + inv.to + ' в «' + (titles[inv.type] || inv.type) + '»!</div>';
+      if (low(myNick) === low(inv.to)) {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;gap:8px;margin-top:4px;';
+        const bOk = document.createElement('button');
+        bOk.textContent = '✅ Принять'; bOk.style.cssText = 'flex:1;padding:9px;font-size:15px;background:#10b981;';
+        bOk.onclick = () => {
+          if (inv.bet > myGlobalPts) { localNote('⚠️ Не хватает очков для принятия ставки!'); return; }
+          mgRef.child(mgId).update({ status: 'active' });
+          if (msgKey) chatRef.child(msgKey).remove();
+        };
+        const bNo = document.createElement('button');
+        bNo.textContent = '❌ Отклонить'; bNo.style.cssText = 'flex:1;padding:9px;font-size:15px;background:#e11d48;';
+        bNo.onclick = () => {
+          postSys('🚫 ' + myNick + ' отклонил вызов от ' + inv.from);
+          if (msgKey) chatRef.child(msgKey).remove();
+        };
+        row.appendChild(bOk); row.appendChild(bNo);
+        box.appendChild(row);
+      } else {
+        const st = document.createElement('div');
+        st.style.cssText = 'font-size:13px;color:#94a3b8;';
+        st.textContent = 'Ожидаем ответа от ' + inv.to + '...';
+        box.appendChild(st);
       }
       return box;
     }
+
 
     function drawMsg(key, d) {
       msgCache[key] = d;
@@ -1579,19 +1711,53 @@
       else if (el('cmd-help')) el('cmd-help').style.display = 'none';
     };
 
-    function launchMinigame(type, oppNick, bet) {
+        let toastTimer = null;
+    function showMgToast(txt) {
+      const t = el('mg-toast');
+      if (!t) return;
+      t.textContent = txt;
+      t.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.style.display = 'none'; }, 1500);
+    }
+
+    function reportMgResult(title, winner, loser, bet) {
+      const wPts = bet > 0 ? (' (+' + bet + ' 💰)') : '';
+      const lPts = bet > 0 ? (' (-' + bet + ' 💰)') : '';
+      postSys('🎮 ' + title + ' | 🏆 Победитель: ' + winner + wPts + ' | 🏳️ Проигравший: ' + loser + lPts);
+    }
+
+    function bestTttMove(b) {
+      const lines = new Array(new Array(0,1,2), new Array(3,4,5), new Array(6,7,8), new Array(0,3,6), new Array(1,4,7), new Array(2,5,8), new Array(0,4,8), new Array(2,4,6));
+      for (const mark of new Array('⭕', '❌')) {
+        for (const l of lines) {
+          const vals = l.map(i => b.at(i));
+          if (vals.filter(v => v === mark).length === 2 && vals.includes('')) return l.at(vals.indexOf(''));
+        }
+      }
+      if (b.at(4) === '') return 4;
+      const corners = new Array(0, 2, 6, 8).filter(i => b.at(i) === '');
+      if (corners.length) return corners.at(Math.floor(Math.random() * corners.length));
+      const free = b.map((x, idx) => x ? -1 : idx).filter(x => x >= 0);
+      return free.at(Math.floor(Math.random() * free.length));
+    }
+
+    function launchMinigame(type, oppNick, bet, onlineId = null, amHost = true) {
       const modal = el('mg-modal'), box = el('mg-win');
       const isBot = low(oppNick) === 'bot';
       const titleMap = { ttt: '❌⭕ Крестики-нолики', checkers: '♟ Шашки', battleship: '🚢 Морской бой', duel: '🔫 Дуэль на реакцию', coin: '🪙 50/50' };
       box.className = 'mg-win theme-' + type;
       modal.style.display = 'flex';
 
-      const finishMg = (won, msg) => {
+      const finishMg = (won, customLose = false) => {
+        if (onlineId) mgRef.child(onlineId).remove();
         if (bet > 0) {
           if (won) { setMyPoints(myGlobalPts + bet); if (!isBot) addPointsToTarget(oppNick, -bet); }
           else { setMyPoints(myGlobalPts - bet); if (!isBot) addPointsToTarget(oppNick, bet); }
         }
-        postSys('🎮 ' + titleMap[type] + ': ' + msg + (bet > 0 ? (' (ставка ' + bet + ' 💰)') : ''));
+        if (!customLose) {
+          reportMgResult(titleMap[type], won ? myNick : oppNick, won ? oppNick : myNick, bet);
+        }
         setTimeout(() => { modal.style.display = 'none'; }, 1600);
       };
 
@@ -1600,23 +1766,24 @@
         el('coin-flip').onclick = () => {
           const won = Math.random() < 0.5;
           box.innerHTML = '<h2>' + (won ? '🎉 ПОБЕДА!' : '💸 ПРОИГРЫШ') + '</h2>';
-          finishMg(won, won ? (myNick + ' обыграл ' + oppNick) : (oppNick + ' обыграл ' + myNick));
+          finishMg(won);
         };
       } else if (type === 'duel') {
         let ready = false, done = false;
         box.innerHTML = '<h3>🔫 Дуэль против ' + oppNick + '</h3><div id="duel-st" style="font-size:22px;font-weight:bold;color:#fda4af;">Жди сигнал...</div><button id="duel-fire" style="width:100%;padding:24px;font-size:24px;background:#e11d48;">ЖДАТЬ</button>';
-        const waitMs = 1500 + Math.random() * 3000;
+        const waitMs = 1500 + Math.random() * 2800;
         const t1 = setTimeout(() => {
           ready = true; el('duel-st').textContent = '🔥 ОГОНЬ! ЖМИ!'; el('duel-fire').textContent = 'ВЫСТРЕЛ!'; el('duel-fire').style.background = '#10b981';
-          setTimeout(() => { if (!done) { done = true; finishMg(false, oppNick + ' выстрелил быстрее ' + myNick); } }, isBot ? (380 + Math.random() * 280) : 1200);
+          setTimeout(() => { if (!done) { done = true; finishMg(false); } }, isBot ? (260 + Math.random() * 140) : 950);
         }, waitMs);
         el('duel-fire').onclick = () => {
           if (done) return; done = true; clearTimeout(t1);
-          if (!ready) finishMg(false, myNick + ' выстрелил раньше команды и проиграл!');
-          else finishMg(true, myNick + ' победил в дуэли на реакцию!');
+          if (!ready) {
+            postSys('🎮 🔫 Дуэль: ' + myNick + ' выстрелил раньше команды! 🏆 Победитель: ' + oppNick + ' | 🏳️ Проигравший: ' + myNick);
+            finishMg(false, true);
+          } else finishMg(true);
         };
-      }
-      else if (type === 'ttt') {
+      } else if (type === 'ttt') {
         const board = new Array(9).fill('');
         const wins = new Array(new Array(0,1,2), new Array(3,4,5), new Array(6,7,8), new Array(0,3,6), new Array(1,4,7), new Array(2,5,8), new Array(0,4,8), new Array(2,4,6));
         const checkW = s => wins.some(w => w.every(i => board.at(i) === s));
@@ -1626,40 +1793,112 @@
           board.forEach((v, i) => {
             const c = document.createElement('div'); c.className = 'ttt-cell'; c.textContent = v;
             c.onclick = () => {
-              if (v) return;
+              if (v) { showMgToast('⚠️ Клетка уже занята!'); return; }
               board[i] = '❌';
-              if (checkW('❌')) { drawTtt(); finishMg(true, myNick + ' победил в крестики-нолики!'); return; }
-              const free = board.map((x, idx) => x ? -1 : idx).filter(x => x >= 0);
-              if (!free.length) { drawTtt(); finishMg(false, 'Ничья в крестики-нолики!'); return; }
-              const botMove = free.at(Math.floor(Math.random() * free.length));
+              if (checkW('❌')) { drawTtt(); finishMg(true); return; }
+              if (!board.includes('')) { drawTtt(); postSys('🎮 ❌⭕ Крестики-нолики: Ничья между ' + myNick + ' и ' + oppNick); setTimeout(() => modal.style.display = 'none', 1400); return; }
+              const botMove = bestTttMove(board);
               board[botMove] = '⭕';
               drawTtt();
-              if (checkW('⭕')) finishMg(false, oppNick + ' победил в крестики-нолики!');
+              if (checkW('⭕')) finishMg(false);
             };
             g.appendChild(c);
           });
         };
         drawTtt();
-      } else if (type === 'checkers') {
-        let myLeft = 6, botLeft = 6;
-        const drawChk = () => {
-          box.innerHTML = '<h3>♟ Шашки vs ' + oppNick + '</h3><div>Твои шашки: ' + myLeft + ' | Соперник: ' + botLeft + '</div><div class="chk-grid" id="chk-g"></div><button onclick="el(\'mg-modal\').style.display=\'none\'" style="padding:8px 14px;font-size:14px;background:#333;">Закрыть</button>';
-          const g = el('chk-g');
-          for (let i = 0; i < 64; i++) {
-            const r = Math.floor(i / 8), col = i % 8;
-            const c = document.createElement('div'); c.className = 'chk-cell';
-            c.style.background = (r + col) % 2 ? '#78350f' : '#fef3c7';
-            if ((r + col) % 2 && r < 2 && botLeft > 0) c.textContent = '⚫';
-            if ((r + col) % 2 && r > 5 && myLeft > 0) {
-              c.textContent = '🔴';
-              c.onclick = () => {
-                if (Math.random() < 0.65) botLeft--; else myLeft--;
-                if (botLeft <= 0) { finishMg(true, myNick + ' выиграл партию в шашки!'); return; }
-                if (myLeft <= 0) { finishMg(false, oppNick + ' выиграл партию в шашки!'); return; }
-                drawChk();
-              };
+      }
+      else if (type === 'checkers') {
+        const grid = new Array(8).fill(0).map(() => new Array(8).fill(0));
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if ((r + c) % 2 === 1) {
+              if (r < 3) grid[r][c] = -1;
+              else if (r > 4) grid[r][c] = 1;
             }
-            g.appendChild(c);
+          }
+        }
+        let sel = null, myTurn = true;
+        const getMoves = (r, c, side) => {
+          const piece = grid[r][c], isKing = Math.abs(piece) === 2;
+          const dirs = isKing ? new Array(-1, 1) : new Array(side === 1 ? -1 : 1);
+          const steps = new Array(), jumps = new Array();
+          dirs.forEach(dr => {
+            new Array(-1, 1).forEach(dc => {
+              const nr = r + dr, nc = c + dc;
+              if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+                if (grid[nr][nc] === 0) steps.push({ r: nr, c: nc });
+                else if (Math.sign(grid[nr][nc]) === -side) {
+                  const jr = nr + dr, jc = nc + dc;
+                  if (jr >= 0 && jr < 8 && jc >= 0 && jc < 8 && grid[jr][jc] === 0) {
+                    jumps.push({ r: jr, c: jc, capR: nr, capC: nc });
+                  }
+                }
+              }
+            });
+          });
+          return jumps.length ? jumps : steps;
+        };
+
+        const countPieces = side => {
+          let n = 0;
+          for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (Math.sign(grid[r][c]) === side) n++;
+          return n;
+        };
+
+        const botStep = () => {
+          const allJumps = new Array(), allSteps = new Array();
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              if (Math.sign(grid[r][c]) === -1) {
+                getMoves(r, c, -1).forEach(m => (m.capR !== undefined ? allJumps : allSteps).push({ fr: r, fc: c, m: m }));
+              }
+            }
+          }
+          const pool = allJumps.length ? allJumps : allSteps;
+          if (!pool.length || countPieces(1) === 0) { finishMg(true); return; }
+          const pick = pool.at(Math.floor(Math.random() * pool.length));
+          const p = grid[pick.fr][pick.fc];
+          grid[pick.fr][pick.fc] = 0;
+          if (pick.m.capR !== undefined) grid[pick.m.capR][pick.m.capC] = 0;
+          grid[pick.m.r][pick.m.c] = (pick.m.r === 7 && p === -1) ? -2 : p;
+          if (countPieces(1) === 0) { drawChk(); finishMg(false); return; }
+          myTurn = true; drawChk();
+        };
+
+        const drawChk = () => {
+          const hints = sel ? getMoves(sel.r, sel.c, 1) : new Array();
+          box.innerHTML = '<h3>♟ Шашки vs ' + oppNick + '</h3><div>' + (myTurn ? 'Твой ход (красные)' : 'Ход соперника...') + '</div><div class="chk-grid" id="chk-g"></div><button onclick="el(\'mg-modal\').style.display=\'none\'" style="padding:8px 14px;font-size:14px;background:#333;">Сдаться</button>';
+          const g = el('chk-g');
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              const cell = document.createElement('div');
+              const isSel = sel && sel.r === r && sel.c === c;
+              const isHint = hints.some(h => h.r === r && h.c === c);
+              cell.className = 'chk-cell' + (isSel ? ' sel' : '') + (isHint ? ' hint' : '');
+              cell.style.background = (r + c) % 2 ? '#78350f' : '#fef3c7';
+              const v = grid[r][c];
+              if (v === 1) cell.textContent = '🔴';
+              else if (v === 2) cell.textContent = '👑';
+              else if (v === -1) cell.textContent = '⚫';
+              else if (v === -2) cell.textContent = '💀';
+
+              cell.onclick = () => {
+                if (!myTurn) return;
+                if (Math.sign(v) === 1) { sel = { r: r, c: c }; drawChk(); return; }
+                if (!sel) { showMgToast('⚠️ Сначала выбери свою красную шашку!'); return; }
+                const move = hints.find(h => h.r === r && h.c === c);
+                if (!move) { showMgToast('⚠️ Неправильный ход!'); return; }
+                const p = grid[sel.r][sel.c];
+                grid[sel.r][sel.c] = 0;
+                if (move.capR !== undefined) grid[move.capR][move.capC] = 0;
+                grid[r][c] = (r === 0 && p === 1) ? 2 : p;
+                sel = null;
+                if (countPieces(-1) === 0) { drawChk(); finishMg(true); return; }
+                myTurn = false; drawChk();
+                setTimeout(botStep, 450);
+              };
+              g.appendChild(cell);
+            }
           }
         };
         drawChk();
@@ -1680,8 +1919,8 @@
               shots--;
               if (ships.has(i)) hits.add(i); else miss.add(i);
               drawBs();
-              if (hits.size >= 6) finishMg(true, myNick + ' потопил весь флот ' + oppNick + '!');
-              else if (shots <= 0) finishMg(false, myNick + ' израсходовал снаряды против ' + oppNick);
+              if (hits.size >= 6) finishMg(true);
+              else if (shots <= 0) finishMg(false);
             };
             g.appendChild(c);
           }
@@ -1690,7 +1929,21 @@
       }
     }
 
-    function renderActiveMinigames() {}
+    let launchedMgIds = new Set();
+    function renderActiveMinigames(all) {
+      Object.entries(all || {}).forEach(([id, g]) => {
+        if (!g || g.status !== 'active' || launchedMgIds.has(id)) return;
+        if (low(g.from) === low(myNick)) {
+          launchedMgIds.add(id);
+          launchMinigame(g.type, g.to, g.bet, id, true);
+        } else if (low(g.to) === low(myNick)) {
+          launchedMgIds.add(id);
+          launchMinigame(g.type, g.from, g.bet, id, false);
+        }
+      });
+    }
+
+
 
     function makeBotsArray(cnt) {
       const used = new Set(new Array(myNick));
@@ -1711,10 +1964,12 @@
         localNote(hasCrown ? '👑 Корона надета!' : '👑 Корона снята');
         return true;
       }
-      if (raw === '.disco') {
-        const next = el('disco-overlay').style.display !== 'block';
-        cfgRef.child('disco').set(next);
-        localNote(next ? '🪩 Диско-свет включён!' : '🪩 Диско-свет выключен');
+            const mDisco = raw.match(/^\.disco(?:\s+(\d+))?$/i);
+      if (mDisco) {
+        const curLvl = el('disco-overlay').style.display === 'block' ? 1 : 0;
+        const lvl = mDisco.at(1) !== undefined ? Math.min(5, Math.max(0, parseInt(mDisco.at(1)))) : (curLvl ? 0 : 2);
+        cfgRef.child('disco').set(lvl);
+        localNote(lvl > 0 ? ('🪩 Диско-свет уровень ' + lvl + '/5 включён!') : '🪩 Диско-свет выключен');
         return true;
       }
       const mKickBot = raw.match(/^\.kickbot\s+(.+)$/i);
@@ -1731,7 +1986,6 @@
         postSys('🎁 ' + t + ' получил права администратора (' + dur.label + ')!');
         return true;
       }
-
       const mUngift = raw.match(/^\.ungift\s+(.+)$/i);
       if (mUngift) { const t = mUngift.at(1).trim(); giftsRef.child(low(t)).remove(); postSys('📉 С ' + t + ' снята подаренная админка'); return true; }
       const mClearAv = raw.match(/^\.clearav\s+(.+)$/i);
@@ -1742,21 +1996,30 @@
         postSys('🖼 Аватарка ' + t + ' сброшена');
         return true;
       }
-      const mQuiz = raw.match(/^\.quiz\s+(.+)$/i);
+      const mQuiz = raw.match(/^\.quiz\s+(варианты|голосование|факт|ложь)\s+"([^"]+)"(?:\s+(\S+))?\s+(\d+)$/i);
       if (mQuiz) {
-        const parts = mQuiz.at(1).split('|').map(x => x.trim()).filter(Boolean);
-        if (parts.length < 3) return false;
-        const head = parts.at(0).toLowerCase();
-        const pts = Math.max(10, parseInt(parts.at(parts.length - 1)) || 100);
-        const qText = parts.at(1);
+        const head = mQuiz.at(1).toLowerCase();
+        const qText = mQuiz.at(2).trim();
+        const rawOpts = (mQuiz.at(3) || '').trim();
+        const pts = Math.max(10, parseInt(mQuiz.at(4)) || 100);
         let mode = 'opts', opts = new Array(), correct = 0;
-        if (head === 'факт' || head === 'ложь') { mode = 'tf'; opts = new Array('✅ ФАКТ', '❌ ЛОЖЬ'); correct = head === 'факт' ? 0 : 1; }
-        else if (head === 'голосование') { mode = 'vote'; opts = parts.slice(2, parts.length - 1); }
-        else { mode = 'opts'; parts.slice(2, parts.length - 1).forEach((o, i) => { if (o.startsWith('*')) { correct = i; opts.push(o.slice(1).trim()); } else opts.push(o); }); }
-        const qRef = quizRef.push({ mode: mode, q: qText, opts: opts, correct: correct, pts: pts });
-        chatRef.push({ quizId: qRef.key, ts: Date.now() });
+        if (head === 'факт' || head === 'ложь') {
+          mode = 'tf'; opts = new Array('✅ Да', '❌ Нет'); correct = head === 'факт' ? 0 : 1;
+        } else if (head === 'голосование') {
+          mode = 'vote'; opts = rawOpts.split(',').map(x => x.trim()).filter(Boolean);
+        } else {
+          mode = 'opts';
+          rawOpts.split(',').map(x => x.trim()).filter(Boolean).forEach((o, i) => {
+            if (o.startsWith('*')) { correct = i; opts.push(o.slice(1).trim()); }
+            else opts.push(o);
+          });
+        }
+        const qData = { mode: mode, q: qText, opts: opts, correct: correct, pts: pts };
+        const qRef = quizRef.push(qData);
+        chatRef.push({ quizId: qRef.key, quizData: qData, ts: Date.now() });
         return true;
       }
+
       const mBots = raw.match(/^\.bots\s+(\d+)$/i);
       if (mBots) { botCount = Math.min(12, Math.max(0, parseInt(mBots.at(1)))); localNote('🤖 Количество ботов: ' + botCount); return true; }
       const mDraw = raw.match(/^\.draw(?:\s+(\d+))?$/i);
@@ -1801,9 +2064,12 @@
       }
       return false;
     }
-    function send() {
+             function send() {
       const raw = inputBox.value.trim();
       if (!raw || !myNick || !chatRef) return;
+      sentHist.push(raw);
+      if (sentHist.length > 50) sentHist.shift();
+      histIdx = sentHist.length;
       if (typingRef) typingRef.child(devKey).remove();
       if (amIDrawer() && gameState && gameState.phase === 'draw' && !adminMode) return;
       const mRenick = raw.match(/^\.renick\s+(.+)$/i);
@@ -1815,12 +2081,22 @@
         if (myPresRef) myPresRef.update({ n: myNick });
         postSys('✏️ ' + oldNick + ' сменил ник на ' + myNick); inputBox.value = ''; return;
       }
-      const mGame = raw.match(/^\.game\s+(ttt|checkers|battleship|duel|coin)\s+(\S+)(?:\s+(\d+))?$/i);
+            const mGame = raw.match(/^\.game\s+(ttt|checkers|battleship|duel|coin)\s+(\S+)(?:\s+(\d+))?$/i);
       if (mGame) {
         const gType = mGame.at(1).toLowerCase(), opp = mGame.at(2), bet = Math.max(0, parseInt(mGame.at(3) || '0'));
         if (bet > myGlobalPts) { localNote('⚠️ Не хватает очков для ставки!'); return; }
-        launchMinigame(gType, opp, bet); inputBox.value = ''; if (el('cmd-help')) el('cmd-help').style.display = 'none'; return;
-      }
+        if (low(opp) === 'bot') {
+          launchMinigame(gType, 'bot', bet);
+        } else {
+          const targetU = onlineList.find(u => low(u.n) === low(opp));
+          if (!targetU) { localNote('⚠️ Игрок ' + opp + ' не найден в сети!'); return; }
+          const inv = { from: myNick, to: targetU.n, type: gType, bet: bet, status: 'pending' };
+          const ref = mgRef.push(inv);
+          chatRef.push({ mgId: ref.key, mgInvite: inv, ts: Date.now() });
+        }
+        inputBox.value = ''; if (el('cmd-help')) el('cmd-help').style.display = 'none'; return;
+       } 
+
       const mPm = raw.match(/^\.m\s+(\S+)\s+(.+)$/i);
       if (mPm) { chatRef.push({ n: myNick, to: mPm.at(1), av: myAvData, adm: adminMode, t: mPm.at(2), ts: Date.now(), uid: dev.uid, fp: dev.fp, mob: dev.mob }); inputBox.value = ''; if (el('cmd-help')) el('cmd-help').style.display = 'none'; return; }
       if (adminMode && raw.startsWith('.') && raw.length > 1) { if (!runAdminCmd(raw)) localNote('⚠️ Неизвестная команда!'); inputBox.value = ''; if (el('cmd-help')) el('cmd-help').style.display = 'none'; return; }
@@ -1845,7 +2121,72 @@
       chatRef.push(item); inputBox.value = ''; if (el('cmd-help')) el('cmd-help').style.display = 'none';
     }
     el('send').onclick = send;
-    inputBox.onkeypress = e => { if (e.key === 'Enter') send(); };
+        let sentHist = new Array(), histIdx = 0;
+
+    inputBox.onkeydown = e => {
+      if (e.key === 'Enter') { send(); return; }
+      if (e.key === 'ArrowUp' && sentHist.length > 0) {
+        e.preventDefault();
+        histIdx = Math.max(0, histIdx - 1);
+        inputBox.value = sentHist.at(histIdx) || '';
+        inputBox.setSelectionRange(inputBox.value.length, inputBox.value.length);
+      } else if (e.key === 'ArrowDown' && sentHist.length > 0) {
+        e.preventDefault();
+        histIdx = Math.min(sentHist.length, histIdx + 1);
+        inputBox.value = histIdx < sentHist.length ? sentHist.at(histIdx) : '';
+        inputBox.setSelectionRange(inputBox.value.length, inputBox.value.length);
+      }
+    };
+
+    window.addEventListener('keydown', e => {
+      if (!myNick || el('login').style.display !== 'none') return;
+      if (amIDrawer() && gameState && gameState.phase === 'draw' && !adminMode) return;
+      const active = document.activeElement;
+      const inInput = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA');
+
+      if (e.key === 'ArrowUp' && !inInput && sentHist.length > 0) {
+        e.preventDefault();
+        histIdx = Math.max(0, sentHist.length - 1);
+        inputBox.focus();
+        inputBox.value = sentHist.at(histIdx) || '';
+        inputBox.setSelectionRange(inputBox.value.length, inputBox.value.length);
+      } else if ((e.key === '.' || e.code === 'Slash' || e.code === 'Period') && !inInput && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        inputBox.focus();
+        inputBox.value = '.';
+        inputBox.dispatchEvent(new Event('input'));
+      }
+    });
+    if (el('dot-btn')) {
+      el('dot-btn').onclick = () => {
+        inputBox.focus();
+        inputBox.value = '.';
+        inputBox.dispatchEvent(new Event('input'));
+      };
+    }
+    inputBox.addEventListener('keyup', () => {
+      if (adminMode && inputBox.value.toLowerCase() === '.quiz ') {
+        let box = el('cmd-help');
+        if (box) {
+          box.innerHTML = '';
+          const presets = new Array(
+            new Array('🧠 Варианты', '.quiz варианты "Вопрос?" Ответ1,*Правильный,Ответ3 150'),
+            new Array('📊 Голосование', '.quiz голосование "За что?" Вариант1,Вариант2 100'),
+            new Array('✅ Факт (Да)', '.quiz факт "Утверждение" 200'),
+            new Array('❌ Ложь (Нет)', '.quiz ложь "Утверждение" 200')
+          );
+          presets.forEach(p => {
+            const chip = document.createElement('span');
+            chip.textContent = p.at(0);
+            chip.style.cssText = 'background:#2b365e;padding:5px 10px;border-radius:8px;cursor:pointer;font-weight:bold;';
+            chip.onclick = () => { inputBox.value = p.at(1); inputBox.focus(); };
+            box.appendChild(chip);
+          });
+          box.style.display = 'flex';
+        }
+      }
+    });
+
   </script>
 </body>
 </html>
