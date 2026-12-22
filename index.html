@@ -6,69 +6,124 @@
   <title>Talkroom</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-    body { background: #121212; color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; user-select: none; }
-    #login { position: fixed; inset: 0; background: #121212; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; z-index: 60; }
-    input, select { padding: 12px 14px; font-size: 16px; border-radius: 10px; border: 1px solid #333; background: #1e1e1e; color: #fff; outline: none; }
+    body { background: #141726; color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; user-select: none; background-image: radial-gradient(#232842 1px, transparent 1px); background-size: 20px 20px; }
+    #login { position: fixed; inset: 0; background: #141726; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; z-index: 60; }
+    .av-box { display: flex; align-items: center; gap: 12px; background: #1d2238; padding: 14px; border-radius: 16px; border: 1px solid #2e3659; }
+    .av-ctrls { display: flex; flex-direction: column; gap: 6px; }
+    .av-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: #b8c2e8; }
+    .av-row button { padding: 4px 10px; font-size: 14px; background: #2c3558; border-radius: 6px; }
+    input, select { padding: 12px 14px; font-size: 16px; border-radius: 10px; border: 1px solid #333c61; background: #1c2033; color: #fff; outline: none; }
     #nick { width: 100%; max-width: 310px; text-align: center; }
-    button { padding: 12px 18px; font-size: 16px; border-radius: 10px; border: none; background: #2b5278; color: #fff; cursor: pointer; font-weight: bold; }
-    #top-bar { background: #181818; border-bottom: 1px solid #282828; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #aaa; z-index: 20; }
-    #pin-bar { display: none; background: #1c2836; border-bottom: 1px solid #3a608f; padding: 8px 14px; font-size: 13px; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; z-index: 19; }
-    #sel-bar { display: none; background: #2b5278; padding: 8px 14px; font-size: 14px; align-items: center; justify-content: space-between; gap: 8px; z-index: 25; }
-    #msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-    .m { background: #1e1e1e; padding: 10px 14px; border-radius: 14px; max-width: 85%; align-self: flex-start; word-wrap: break-word; font-size: 16px; transition: transform 0.1s; border: 2px solid transparent; }
-    .m.me { background: #2b5278; align-self: flex-end; }
-    .m.sys { align-self: center; background: #252525; color: #aaa; font-size: 13px; text-align: center; max-width: 95%; }
-    .m.priv { align-self: center; background: #1c2836; border: 1px solid #3a608f; color: #d0e4ff; font-size: 14px; max-width: 95%; }
-    .m.picked { border-color: #6ab2f2 !important; background: #22354a !important; }
+    button { padding: 12px 18px; font-size: 16px; border-radius: 10px; border: none; background: #3b5bdb; color: #fff; cursor: pointer; font-weight: bold; }
+    #top-bar { background: #1a1e33; border-bottom: 1px solid #2b3252; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; z-index: 20; gap: 10px; }
+    .clock-pill { display: flex; align-items: center; gap: 6px; background: #252b47; padding: 4px 10px; border-radius: 20px; border: 1px solid #4c6ef5; font-weight: bold; color: #74c0fc; }
+    #word-hint { font-size: 18px; font-weight: bold; letter-spacing: 3px; color: #ffe066; text-align: center; flex: 1; }
+    #pin-bar { display: none; background: #1f2947; border-bottom: 1px solid #4c6ef5; padding: 7px 14px; font-size: 13px; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; z-index: 19; }
+    #sel-bar { display: none; background: #3b5bdb; padding: 8px 14px; font-size: 14px; align-items: center; justify-content: space-between; gap: 8px; z-index: 25; }
+    #main-wrap { flex: 1; display: flex; overflow: hidden; position: relative; }
+    #players-col { width: 210px; background: #181c2e; border-right: 1px solid #2b3252; overflow-y: auto; padding: 8px; display: none; flex-direction: column; gap: 6px; }
+    .p-card { display: flex; align-items: center; gap: 8px; background: #20263d; padding: 6px 8px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; }
+    .p-card.guessed { border-color: #40c057; background: #1d3628; }
+    .p-card.drawing { border-color: #fcc419; }
+    .p-info { flex: 1; min-width: 0; font-size: 12px; }
+    .p-name { font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #canvas-col { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 8px; gap: 8px; background: #121524; position: relative; }
+    #board-wrap { position: relative; background: #fff; border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,0.5); overflow: hidden; touch-action: none; }
+    #board { display: block; cursor: crosshair; }
+    #pick-word-ov { position: absolute; inset: 0; background: rgba(18,21,36,0.92); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 14px; z-index: 10; }
+    .w-choices { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .w-btn { padding: 10px 14px; background: #3b5bdb; border-radius: 8px; font-size: 15px; }
+    #tools-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; background: #1a1e33; padding: 6px 10px; border-radius: 10px; width: 100%; max-width: 620px; }
+    .pal-dot { width: 20px; height: 20px; border-radius: 50%; cursor: pointer; border: 2px solid #333; }
+    .pal-dot.act { border-color: #fff; transform: scale(1.18); }
+    .tool-btn { padding: 5px 9px; font-size: 13px; background: #282f4d; border-radius: 6px; }
+    .tool-btn.act { background: #4c6ef5; }
+    #canvas-foot { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 620px; }
+    #chat-col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    #main-wrap.game-on #chat-col { flex: 0 0 310px; border-left: 1px solid #2b3252; background: rgba(20,23,38,0.65); }
+    #msgs { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .m { background: #1f243b; padding: 9px 12px; border-radius: 12px; max-width: 88%; align-self: flex-start; word-wrap: break-word; font-size: 15px; border: 2px solid transparent; display: flex; gap: 8px; align-items: flex-start; }
+    .m.me { background: #2c4373; align-self: flex-end; }
+    .m.sys { align-self: center; background: #232842; color: #a5b1d8; font-size: 13px; text-align: center; max-width: 96%; display: block; }
+    .m.priv { align-self: center; background: #1c2c47; border: 1px solid #4c6ef5; color: #d0e4ff; font-size: 13px; max-width: 96%; display: block; }
+    #main-wrap.game-on .m { background: transparent; padding: 4px 6px; border-radius: 6px; max-width: 100%; align-self: stretch; font-size: 14px; }
+    #main-wrap.game-on .m.me { background: rgba(76,110,245,0.12); align-self: stretch; }
+    #main-wrap.game-on .m.sys { background: rgba(64,192,87,0.15); color: #8ce99a; text-align: left; }
+    .m.picked { border-color: #74c0fc !important; background: #26395c !important; }
     .sp-item { padding: 6px 8px; margin-top: 5px; background: #26384d; border-radius: 6px; cursor: pointer; }
-    .n { font-size: 13px; color: #6ab2f2; margin-bottom: 4px; font-weight: bold; display: inline-block; }
-    .edited { font-size: 11px; color: #999; margin-left: 6px; }
-    .rep-box { border-left: 3px solid #6ab2f2; background: rgba(0,0,0,0.25); padding: 4px 8px; border-radius: 4px; font-size: 12px; margin-bottom: 5px; color: #ccc; }
+    .n { font-size: 13px; color: #74c0fc; margin-bottom: 2px; font-weight: bold; display: inline-block; }
+    .edited { font-size: 11px; color: #8c96b8; margin-left: 5px; }
+    .rep-box { border-left: 3px solid #74c0fc; background: rgba(0,0,0,0.25); padding: 3px 7px; border-radius: 4px; font-size: 12px; margin-bottom: 4px; color: #ccc; }
     .grad { background-size: 300% 300%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: flow var(--spd, 4s) linear infinite; }
     @keyframes flow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
-    #reply-bar { display: none; background: #1e2a38; padding: 8px 14px; font-size: 13px; align-items: center; justify-content: space-between; border-top: 1px solid #2b5278; }
-    #bar { display: flex; padding: 10px; background: #1a1a1a; border-top: 1px solid #2a2a2a; gap: 8px; }
-    #txt { flex: 1; min-width: 0; }
-    #ctx { position: fixed; background: #222; border: 1px solid #444; border-radius: 10px; padding: 6px; display: none; flex-direction: column; gap: 4px; z-index: 50; min-width: 180px; box-shadow: 0 4px 15px rgba(0,0,0,0.6); }
-    .ctx-time { font-size: 12px; color: #888; padding: 4px 10px; border-bottom: 1px solid #333; text-align: center; }
-    .ctx-btn { background: none; text-align: left; padding: 8px 10px; font-size: 14px; border-radius: 6px; font-weight: normal; }
-    .ctx-btn:hover { background: #333; }
-    .ctx-adm { color: #ff7b7b; }
-    #adm-panel { position: fixed; top: 45px; right: 15px; width: 260px; background: #1c1c1c; border: 1px solid #444; border-radius: 12px; z-index: 40; display: none; flex-direction: column; box-shadow: 0 4px 20px rgba(0,0,0,0.7); }
-    #adm-head { padding: 8px 12px; background: #2b5278; border-radius: 11px 11px 0 0; display: flex; justify-content: space-between; align-items: center; cursor: move; font-size: 14px; font-weight: bold; touch-action: none; }
+    @keyframes shake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-8px,6px); } 40% { transform: translate(8px,-6px); } 60% { transform: translate(-6px,-8px); } 80% { transform: translate(6px,8px); } }
+    .quake { animation: shake 0.15s infinite; }
+    .fx-blur { filter: blur(6px); }
+    .fx-bw { filter: grayscale(100%); }
+    .confetti { position: fixed; top: -12px; width: 9px; height: 9px; z-index: 90; pointer-events: none; animation: fall 3.5s linear forwards; }
+    @keyframes fall { to { transform: translateY(105dvh) rotate(720deg); opacity: 0.8; } }
+    #reply-bar { display: none; background: #1e2845; padding: 6px 12px; font-size: 13px; align-items: center; justify-content: space-between; border-top: 1px solid #3b5bdb; }
+    #bar { display: flex; padding: 8px; background: #181c2e; border-top: 1px solid #2b3252; gap: 6px; }
+    #txt { flex: 1; min-width: 0; padding: 10px 12px; }
+    #ctx, #shop-pop { position: fixed; background: #1e2338; border: 1px solid #3b4570; border-radius: 10px; padding: 6px; display: none; flex-direction: column; gap: 4px; z-index: 55; min-width: 190px; box-shadow: 0 6px 20px rgba(0,0,0,0.65); }
+    .ctx-time { font-size: 12px; color: #8c96b8; padding: 4px 10px; border-bottom: 1px solid #2e3659; text-align: center; }
+    .ctx-btn { background: none; text-align: left; padding: 7px 10px; font-size: 13px; border-radius: 6px; font-weight: normal; }
+    .ctx-btn:hover { background: #2c3454; }
+    .ctx-adm { color: #ff8787; }
+    #adm-panel { position: fixed; top: 48px; right: 15px; width: 255px; background: #1c2033; border: 1px solid #3b4570; border-radius: 12px; z-index: 45; display: none; flex-direction: column; box-shadow: 0 4px 20px rgba(0,0,0,0.7); }
+    #adm-head { padding: 8px 12px; background: #3b5bdb; border-radius: 11px 11px 0 0; display: flex; justify-content: space-between; align-items: center; cursor: move; font-size: 14px; font-weight: bold; touch-action: none; }
     #adm-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
     .row { display: flex; gap: 6px; align-items: center; }
-    .tab-btn { flex: 1; padding: 6px; font-size: 13px; background: #2a2a2a; border-radius: 6px; }
-    .tab-btn.act { background: #2b5278; }
-    #preview-box { width: 36px; height: 36px; border-radius: 8px; border: 1px solid #555; flex-shrink: 0; background-size: 300% 300%; animation: flow var(--spd, 4s) linear infinite; }
-    .st-btn { flex: 1; padding: 6px; font-size: 14px; background: #2a2a2a; border-radius: 6px; }
-    .st-btn.act { background: #3a608f; }
-    #err { color: #ff6b6b; font-size: 14px; text-align: center; }
+    .tab-btn { flex: 1; padding: 6px; font-size: 13px; background: #262c47; border-radius: 6px; }
+    .tab-btn.act { background: #3b5bdb; }
+    #preview-box { width: 34px; height: 34px; border-radius: 8px; border: 1px solid #555; flex-shrink: 0; background-size: 300% 300%; animation: flow var(--spd, 4s) linear infinite; }
+    .st-btn { flex: 1; padding: 6px; font-size: 14px; background: #262c47; border-radius: 6px; }
+    .st-btn.act { background: #4c6ef5; }
+    #err { color: #ff8787; font-size: 14px; text-align: center; }
+    @media (max-width: 768px) {
+      #main-wrap.game-on { flex-direction: column; }
+      #players-col { width: 100%; height: 64px; flex-direction: row; border-right: none; border-bottom: 1px solid #2b3252; }
+      .p-card { min-width: 130px; }
+      #main-wrap.game-on #chat-col { flex: 1; border-left: none; border-top: 1px solid #2b3252; }
+    }
   </style>
 </head>
 <body>
   <div id="login">
-    <h2>Введи ник (до 30 симв.)</h2>
-    <input id="nick" placeholder="Твой ник..." maxlength="45">
-    <button id="go">Войти в чат</button>
+    <h2 style="font-size:26px;color:#74c0fc;">Talkroom</h2>
+    <div class="av-box">
+      <div id="av-preview"></div>
+      <div class="av-ctrls">
+        <div class="av-row"><button id="c-prev">&lt;</button><span>Цвет</span><button id="c-next">&gt;</button></div>
+        <div class="av-row"><button id="e-prev">&lt;</button><span>Глаза</span><button id="e-next">&gt;</button></div>
+        <div class="av-row"><button id="m-prev">&lt;</button><span>Рот</span><button id="m-next">&gt;</button></div>
+        <button id="av-rnd" style="padding:5px;font-size:13px;background:#364fc7;">🎲 Рандом</button>
+      </div>
+    </div>
+    <input id="nick" placeholder="Ник (пусто = случайный)..." maxlength="45">
+    <button id="go" style="width:100%;max-width:310px;background:#2f9e44;">Войти в игру</button>
     <div id="err"></div>
   </div>
 
   <div id="top-bar">
-    <span id="room-title">Talkroom</span>
-    <span id="online-cnt">В сети: 0</span>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="clock-pill" id="clock-box" style="display:none;">⏳ <span id="timer-val">60</span></div>
+      <span id="round-info" style="font-weight:bold;color:#bac8ff;">Talkroom</span>
+    </div>
+    <div id="word-hint"></div>
+    <span id="online-cnt" style="color:#8c96b8;">В сети: 0</span>
   </div>
 
   <div id="pin-bar">
     <span id="pin-text" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
-    <button id="pin-unpin" style="display:none;padding:2px 8px;font-size:12px;background:#3a608f;">✕</button>
+    <button id="pin-unpin" style="display:none;padding:2px 8px;font-size:12px;background:#3b5bdb;">✕</button>
   </div>
 
   <div id="sel-bar">
     <span id="sel-cnt">Выбрано: 0</span>
     <div style="display:flex;gap:6px;">
-      <button id="sel-copy" style="padding:4px 10px;font-size:13px;background:#1e3a57;">📋 Копировать</button>
-      <button id="sel-del" style="padding:4px 10px;font-size:13px;background:#8f2d2d;">🗑 Удалить</button>
+      <button id="sel-copy" style="padding:4px 10px;font-size:13px;background:#1e3a57;">📋</button>
+      <button id="sel-del" style="padding:4px 10px;font-size:13px;background:#c92a2a;">🗑</button>
       <button id="sel-cancel" style="padding:4px 10px;font-size:13px;background:#333;">✕</button>
     </div>
   </div>
@@ -76,83 +131,206 @@
   <div id="adm-panel">
     <div id="adm-head"><span>👑 Стиль админа</span><button id="adm-min" style="padding:2px 8px;font-size:14px;">—</button></div>
     <div id="adm-body">
-      <div class="row">
-        <button class="tab-btn act" id="tab-nick">Ник</button>
-        <button class="tab-btn" id="tab-text">Текст</button>
-      </div>
-      <div class="row">
-        <input id="hex-in" placeholder="#ff0055, #00ffaa или rgb" style="flex:1;padding:8px;font-size:13px;min-width:0;">
-        <div id="preview-box"></div>
-      </div>
-      <div class="row">
-        <span style="font-size:12px;color:#aaa;">Циклов/мин:</span>
-        <input id="spd-in" type="number" value="15" min="1" max="300" style="width:70px;padding:6px;font-size:13px;">
-      </div>
+      <div class="row"><button class="tab-btn act" id="tab-nick">Ник</button><button class="tab-btn" id="tab-text">Текст</button></div>
+      <div class="row"><input id="hex-in" placeholder="#ff0055, #00ffaa или rgb" style="flex:1;padding:7px;font-size:13px;min-width:0;"><div id="preview-box"></div></div>
+      <div class="row"><span style="font-size:12px;color:#aaa;">Циклов/мин:</span><input id="spd-in" type="number" value="15" min="1" max="300" style="width:65px;padding:5px;font-size:13px;"></div>
       <div id="text-opts" style="display:none;flex-direction:column;gap:6px;">
-        <div class="row">
-          <button class="st-btn" id="st-b"><b>Ж</b></button>
-          <button class="st-btn" id="st-i"><i>К</i></button>
-          <button class="st-btn" id="st-u"><u>Ч</u></button>
-        </div>
-        <div class="row">
-          <span style="font-size:12px;color:#aaa;">Жирность:</span>
-          <select id="st-w" style="flex:1;padding:6px;font-size:13px;">
-            <option value="400">400 (Обычный)</option>
-            <option value="500">500 (Средний)</option>
-            <option value="600">600 (Полужирный)</option>
-            <option value="700">700 (Жирный)</option>
-            <option value="900">900 (Супержирный)</option>
-          </select>
-        </div>
+        <div class="row"><button class="st-btn" id="st-b"><b>Ж</b></button><button class="st-btn" id="st-i"><i>К</i></button><button class="st-btn" id="st-u"><u>Ч</u></button></div>
+        <div class="row"><span style="font-size:12px;color:#aaa;">Жирность:</span><select id="st-w" style="flex:1;padding:5px;font-size:13px;"><option value="400">400</option><option value="600">600</option><option value="700">700</option><option value="900">900</option></select></div>
       </div>
-      <button id="apply-st" style="padding:8px;font-size:14px;">Применить</button>
+      <button id="apply-st" style="padding:7px;font-size:13px;">Применить</button>
     </div>
   </div>
 
-  <div id="msgs"></div>
-  <div id="reply-bar"><span id="reply-txt"></span><button id="reply-cancel" style="padding:2px 8px;font-size:12px;background:#333;">✕</button></div>
-  <div id="bar">
-    <input id="txt" placeholder="Сообщение (до 75 симв.)..." autocomplete="off">
-    <button id="send">➤</button>
+  <div id="main-wrap">
+    <div id="players-col"></div>
+    <div id="canvas-col">
+      <div id="board-wrap">
+        <canvas id="board" width="560" height="360"></canvas>
+        <div id="pick-word-ov">
+          <div id="pick-title" style="font-size:16px;font-weight:bold;color:#ffe066;">Выбери слово (7с):</div>
+          <div class="w-choices" id="w-choices"></div>
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <button id="reroll-btn" style="padding:8px 12px;font-size:13px;background:#f08c00;">🔄 Перекрутить (-200)</button>
+            <button id="skip-turn-btn" style="padding:8px 12px;font-size:13px;background:#495057;">⏭ Пропустить (-30)</button>
+          </div>
+        </div>
+      </div>
+      <div id="tools-bar" style="display:none;"></div>
+      <div id="canvas-foot">
+        <button id="votekick-btn" style="padding:8px 14px;font-size:14px;background:#e67700;">👎 В бан (0/0)</button>
+        <span id="my-pts-lbl" style="font-size:14px;font-weight:bold;color:#ffe066;">Очки: 0</span>
+        <button id="shop-btn" style="padding:8px 14px;font-size:14px;background:#ae3ec9;">🎁 Магазин</button>
+      </div>
+    </div>
+    <div id="chat-col">
+      <div id="msgs"></div>
+      <div id="reply-bar"><span id="reply-txt"></span><button id="reply-cancel" style="padding:2px 8px;font-size:12px;background:#333;">✕</button></div>
+      <div id="bar"><input id="txt" placeholder="Сообщение / догадка..." autocomplete="off"><button id="send">➤</button></div>
+    </div>
   </div>
   <div id="ctx"></div>
+  <div id="shop-pop"></div>
 
-  <script>
-    const PASS = "Dusena777&";
-    let myNick = "", adminMode = false, vanishMode = false;
-    let chatRef, bansRef, mutesRef, kicksRef, onlineRef, pinRef, cfgRef;
-    let bans = {}, mutes = {}, msgCache = {}, picked = new Set();
-    let replyObj = null, editKey = null, admTab = "nick", joinTs = Date.now(), sysTtl = -1;
-    let myPresRef = null;
-    let myStyle = {
-      nick: { hex: "", spd: 15 },
-      text: { hex: "", spd: 15, b: false, i: false, u: false, w: "400" }
-    };
+    const PASS_HASH = "e2b33d6207bc8c47b8c9d4be38461f91547bc32b8d07bc2ab6a9a653632e0784";
+    async function checkPass(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("") === PASS_HASH;
+    }
+
+    const AUTO_NICKS = ["Edvard","Oliver","Liam","Noah","Lucas","Mason","Ethan","Logan","Aiden","Caleb","Tyler","Dylan","Gavin","Hunter","Connor","Landon","Jordan","Austin","Kevin","Justin","Marcus","Oscar","Felix","Jasper","Milo","Arthur","Leo","Theo","Max","Sam","Alex","Jack","Ryan","Cole","Luke","Jake","Ben","Toby","Finn","Zack","Cody","Kyle","Sean","Evan","Owen","Nate","Adam","Eric","Mark","Nick"];
+
+    const BOT_GUESS_PHRASES = [
+      "Хм, что же это?","Не могу догадаться...","Это вообще что такое?","Похоже на какую-то картошку","Сложновато нарисовано","Так, погоди, щас пойму","Ааа, знакомая штука!","Я где-то это видел...","Дайте подсказку!","Что за каракуля?","Похоже на еду какую-то","Может это животное?","Вообще без идей","Секунду, мозг кипит","О, кажется догадываюсь!","Не, не то...","А это точно существует?","Красиво рисуешь, но непонятно","Хммм, давай подумаем","Какая-то геометрия пошла","Ну и задачка...","Сейчас угадаю!","Похоже на дом, но нет","Это что, космос?","Чет знакомое, вертится в голове","Блин, букву бы еще одну","Ну почти понял","Странная штука","Ахах, что это за форма?","Похоже на предмет из школы","Да ладно, как это угадать?","Так, смотрим внимательно","О, линия пошла!","Думаю, думаю...","Сложный ребус","Не торопись, дорисовывай","Кажется я знаю!","Нет, показалось...","Что за абстракция?","Похоже на транспорт","Или это природа?","Давай еще деталь!","О, теперь понятнее!","Ничего не понятно, но очень интересно","Так, это глагол или предмет?","Похоже на что-то круглое","Хм, интересный поворот","Я почти вспомнил слово!","Ну же, давай","Сложно, но я попробую","Это точно не кот","А может и кот...","Какая-то загадка века","Похоже на инструмент","Или на одежду?","Смотрю во все глаза","Так, не сбивайте меня","Щас будет гениальная догадка","Ой, все запуталось","Похоже на игрушку","Ахаха, ну ты художник","Давай поконкретнее","С этой буквы много слов","Жду следующую букву","О, вот это уже лучше!","Кажется это что-то большое","Или наоборот маленькое?","Не могу собрать пазл","Так, без паники","У меня есть версия!","Блин, не подходит по буквам","А если с другой стороны посмотреть?","Похоже на монстра","Или на цветок?","Да что ж такое-то","Сейчас точно попаду!","Мимо...","Опять мимо!","Тяжелый раунд","Художник старается","Норм рисунок, щас угадаю","Кажется это из игр","Или из кухни?","Хм, давай еще штрих","Вот теперь теплее!","Не сдаюсь!","Почти нащупал ответ","Слово длинное какое-то","Короткое слово, но хитрое","О, знакомый силуэт!","Да ну, серьезно?","Так, концентрация","Щас выдам базу","Не, я пас... ладно, еще подумаю","Похоже на мебель","Или на погоду?","Давай, дожимай рисунок!","Я на грани разгадки","Вот-вот угадаю!","Последняя попытка!"
+    ];
+
+    const BOT_FAIL_PHRASES = [
+      "А, как я мог забыть!","Блин, вертелось же на языке!","Ну да, теперь похоже...","Точно, очевидное же слово!","Я почти написал это!","Эх, пары секунд не хватило!","Да ладно?! Это было оно?!","Не додумался, капец","Ахах, я вообще о другом думал","Ну теперь-то видно!","Обидно, буквально секунды не хватило","Какое простое слово было!","Я бы в жизни не угадал","Мда, мимо кассы","Следующий раунд точно мой!","Почти попал же!","Вот это поворот!","Блин, надо было это писать!","Да как так-то?!","Чуть-чуть не дотянул","Гениально, но я не понял","Ой, точно!","Забыл это слово напрочь","Ну я и тормоз ахах","Хороший раунд был!","Сложновато оказалось для меня","Я так и знал! (нет)","Эх, минус очки","Ладно, бывает","В следующий раз точно угадаю!","Даже близко не стоял","А я совсем другое писал...","Очевидно же было, ну!","Не хватило одной буквы","Мозг отключился на этом слове","Красиво было, жаль не угадал","Ух, почти!","Ну ничего, отыграюсь","Серьезно? Вот это да!","Блин, я же хотел это написать!","Не успел допечатать!","Клавиатура подвела ахах","Запутался в буквах","Хитро задумано!","Я думал это совсем другое","Эх, мимо!","Норм загадали!","Чуть-чуть не хватило времени","Запомню на будущее!","Ну вы даете!"
+    ];
+
+    const BOT_SKIP_PHRASES = [
+      "Слова попались сложные, я лучше поугадываю","Не, такое я не нарисую, пас","Ой, лень рисовать, давайте вы","Сложные слова выпали, пропускаю","Я сегодня только угадываю!"
+    ];
+
+    const AV_COLS = ["#ff6b6b","#ffa94d","#ffd43b","#69db7c","#38d9a9","#4dabf7","#748ffc","#9775fa","#f783ac","#ced4da"];
+    const AV_EYES = [
+      `<circle cx="24" cy="24" r="2.5" fill="#111"/><circle cx="36" cy="24" r="2.5" fill="#111"/>`,
+      `<path d="M20 22 L27 25 L20 27" stroke="#111" stroke-width="2" fill="none"/><path d="M40 22 L33 25 L40 27" stroke="#111" stroke-width="2" fill="none"/>`,
+      `<circle cx="24" cy="24" r="4" fill="#fff" stroke="#111" stroke-width="1.5"/><circle cx="24" cy="24" r="1.5" fill="#111"/><circle cx="36" cy="24" r="4" fill="#fff" stroke="#111" stroke-width="1.5"/><circle cx="36" cy="24" r="1.5" fill="#111"/>`,
+      `<rect x="18" y="20" width="10" height="7" rx="2" fill="#111"/><rect x="32" y="20" width="10" height="7" rx="2" fill="#111"/><line x1="28" y1="23" x2="32" y2="23" stroke="#111" stroke-width="2"/>`,
+      `<rect x="18" y="21" width="24" height="6" rx="3" fill="#ff3b3b" stroke="#111" stroke-width="1.5"/>`,
+      `<path d="M21 21 L27 27 M27 21 L21 27 M33 21 L39 27 M39 21 L33 27" stroke="#111" stroke-width="2.2"/>`,
+      `<path d="M21 25 Q24 20 27 25 M33 25 Q36 20 39 25" stroke="#111" stroke-width="2.2" fill="none"/>`,
+      `<path d="M20 20 L27 23 M40 20 L33 23" stroke="#111" stroke-width="2"/><circle cx="24" cy="25" r="2.5" fill="#111"/><circle cx="36" cy="25" r="2.5" fill="#111"/>`,
+      `<circle cx="24" cy="24" r="3" fill="#ff4d6d"/><circle cx="36" cy="24" r="3" fill="#ff4d6d"/>`,
+      `<line x1="20" y1="24" x2="27" y2="24" stroke="#111" stroke-width="2.5"/><circle cx="36" cy="24" r="2.5" fill="#111"/>`
+    ];
+    const AV_MOUTHS = [
+      `<path d="M24 33 Q30 39 36 33" stroke="#111" stroke-width="2.2" fill="none"/>`,
+      `<path d="M24 36 Q30 31 36 36" stroke="#111" stroke-width="2.2" fill="none"/>`,
+      `<circle cx="30" cy="35" r="3.5" fill="#111"/>`,
+      `<line x1="24" y1="35" x2="36" y2="35" stroke="#111" stroke-width="2.2"/>`,
+      `<path d="M23 33 Q30 41 37 33 Z" fill="#fff" stroke="#111" stroke-width="1.5"/>`,
+      `<path d="M24 34 Q27 38 30 34 Q33 38 36 34" stroke="#111" stroke-width="2" fill="none"/>`,
+      `<path d="M25 34 Q30 38 35 34" stroke="#111" stroke-width="2" fill="none"/><path d="M28 36 Q30 42 32 36" fill="#ff6b6b" stroke="#111" stroke-width="1.2"/>`,
+      `<path d="M22 33 C25 30, 35 30, 38 33" stroke="#111" stroke-width="3" fill="none"/>`,
+      `<path d="M24 36 L27 33 L30 36 L33 33 L36 36" stroke="#111" stroke-width="2" fill="none"/>`,
+      `<path d="M25 35 Q32 37 37 32" stroke="#111" stroke-width="2.2" fill="none"/>`
+    ];
+
+    function makeAvatarSVG(av, size = 38) {
+      const isCat = av && av.cat;
+      const bodyCol = isCat ? "#f3cfa8" : AV_COLS[(av?.c || 0) % AV_COLS.length];
+      let face = "";
+      if (isCat) {
+        face = `<path d="M20 18 L27 22 M40 18 L33 22" stroke="#111" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="24" r="2.7" fill="#111"/><circle cx="36" cy="24" r="2.7" fill="#111"/><polygon points="28,28 32,28 30,31" fill="#111"/><path d="M30 31 L30 34 M23 33 Q26.5 38 30 34 Q33.5 38 37 33" stroke="#111" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+      } else {
+        face = AV_EYES[(av?.e || 0) % AV_EYES.length] + AV_MOUTHS[(av?.m || 0) % AV_MOUTHS.length];
+      }
+      const glasses = av?.dus ? `<rect x="17" y="19" width="11" height="8" rx="2" fill="#000"/><rect x="32" y="19" width="11" height="8" rx="2" fill="#000"/><line x1="28" y1="22" x2="32" y2="22" stroke="#000" stroke-width="2.5"/>` : "";
+      const crown = av?.king ? `<polygon points="18,12 21,3 26,9 30,2 34,9 39,3 42,12" fill="#ffd43b" stroke="#111" stroke-width="1.5"/><circle cx="22" cy="9" r="1.5" fill="#e03131"/><circle cx="30" cy="8" r="1.8" fill="#e03131"/><circle cx="38" cy="9" r="1.5" fill="#e03131"/>` : "";
+      return `<svg width="${size}" height="${size}" viewBox="0 0 60 60" style="flex-shrink:0;"><path d="M12 58 C12 44, 48 44, 48 58 Z" fill="${bodyCol}" stroke="#111" stroke-width="3"/><circle cx="30" cy="26" r="16" fill="${bodyCol}" stroke="#111" stroke-width="3"/>${face}${glasses}${crown}</svg>`;
+    }
+    const WORDS_BASE = [
+      "кот","собака","дом","машина","дерево","солнце","луна","звезда","цветок","рыба","птица","яблоко","банан","пицца","бургер","торт",
+      "мороженое","хлеб","сыр","молоко","чай","кофе","вода","огонь","снег","дождь","облако","радуга","гора","река","море","остров",
+      "лес","гриб","кактус","пальма","роза","трава","лист","камень","песок","земля","планета","ракета","самолет","вертолет","поезд","автобус",
+      "велосипед","мотоцикл","лодка","корабль","якорь","руль","колесо","светофор","дорога","мост","замок","башня","дверь","окно","крыша","стена",
+      "лестница","кровать","стул","стол","диван","шкаф","лампа","телевизор","компьютер","ноутбук","телефон","планшет","наушники","мышка","клавиатура","камера",
+      "часы","будильник","ключ","сейф","зонт","очки","шапка","кепка","корона","шляпа","куртка","футболка","штаны","ботинок","носок","перчатка",
+      "сумка","рюкзак","чемодан","книга","тетрадь","ручка","карандаш","линейка","ножницы","клей","краски","кисть","альбом","портфель","парта","доска",
+      "мел","звонок","медаль","кубок","мяч","шайба","клюшка","ракетка","гитара","пианино","барабан","скрипка","труба","микрофон","колонка","робот",
+      "призрак","вампир","дракон","динозавр","единорог","пират","рыцарь","король","принцесса","клоун","ниндзя","космонавт","врач","повар","полицейский","пожарный",
+      "строитель","художник","учитель","ученик","малыш","снеговик","пугало","скелет","череп","сердце","мозг","глаз","рука","нога","нос","рот",
+      "ухо","зуб","волосы","борода","усы","палец","крыло","хвост","лапа","рога","паук","паутина","бабочка","пчела","муравей","жук",
+      "божья коровка","улитка","червяк","змея","лягушка","черепаха","крокодил","акула","кит","дельфин","осьминог","краб","медуза","пингвин","утка","курица",
+      "петух","сова","орел","попугай","фламинго","лебедь","ворона","голубь","заяц","лиса","волк","медведь","тигр","лев","слон","жираф",
+      "зебра","обезьяна","белка","еж","мышь","крыса","корова","свинья","овца","коза","лошадь","осел","верблюд","кенгуру","панда","коала",
+      "енот","хомяк","бобр","арбуз","дыня","виноград","клубника","вишня","лимон","апельсин","груша","персик","ананас","киви","морковь","огурец",
+      "помидор","картошка","капуста","лук","чеснок","перец","кукуруза","горох","тыква","баклажан","конфета","шоколад","печенье","пончик","вафля","блин",
+      "яичница","сосиска","котлета","суп","салат","каша","макароны","пельмени","суши","шаурма","попкорн","чипсы","сок","газировка","бутылка","стакан",
+      "кружка","тарелка","ложка","вилка","нож","кастрюля","сковорода","чайник","холодильник","плита","микроволновка","пылесос","утюг","фен","зеркало","расческа",
+      "щетка","мыло","полотенце","душ","ванна","туалет","ведро","швабра","веник","молоток","пила","топор","отвертка","гвоздь","болт","гайка",
+      "лопата","грабли","лейка","шланг","забор","калитка","качели","горка","песочница","скамейка","фонарь","урна","свеча","спичка","костер","дым",
+      "пепел","молния","гром","ветер","торнадо","вулкан","волна","водопад","пещера","пустыня","джунгли","болото","поле","луг","сад","парк",
+      "двор","улица","город","деревня","магазин","аптека","больница","школа","банк","почта","вокзал","аэропорт","стадион","цирк","театр","кино",
+      "музей","библиотека","кафе","ресторан","отель","палатка","шалаш","иглу","пирамида","маяк","мельница","колодец","фонтан","памятник","флаг","карта",
+      "глобус","компас","бинокль","телескоп","микроскоп","магнит","батарейка","лампочка","розетка","провод","антенна","спутник","нло","метеорит","комета","затмение",
+      "галактика","портал","бомба","динамит","щит","меч","стрела","копье","шлем","броня","пушка","танк","подлодка","парашют","дирижабль","трактор",
+      "экскаватор","кран","грузовик","такси","скорая","полиция","трамвай","троллейбус","метро","эскалатор","лифт","знак","шлагбаум","гараж","парковка","билет",
+      "паспорт","деньги","монета","купюра","кошелек","подарок","бант","шарик","хлопушка","фейерверк","маска","парик","костюм","платье","юбка","рубашка",
+      "свитер","пиджак","галстук","ремень","джинсы","шорты","купальник","тапочки","кроссовки","сапоги","каблуки","кольцо","серьги","браслет","ожерелье","бусы",
+      "пуговица","иголка","нитка","клубок","подушка","одеяло","простыня","ковер","штора","картина","рамка","ваза","горшок","аквариум","клетка","будка",
+      "кормушка","улей","гнездо","нора","берлога","ракушка","жемчужина","алмаз","золото","серебро","кристалл","уголь","дрова","бревно","кирпич","бетон",
+      "стекло","бумага","картон","пластик","резина","железо","медь","рельсы","шпалы","тоннель","плотина","причал","пляж","берег","дно","водоросли",
+      "коралл","айсберг","льдина","сугроб","сосулька","лужа","грязь","пыль","мусор","пакет","коробка","ящик","бочка","мешок","корзина","тележка",
+      "санки","лыжи","сноуборд","коньки","ролики","скейт","самокат","гироскутер","дрон","джойстик","геймпад","приставка","диск","флешка","принтер","сканер",
+      "радио","плеер","диктофон","калькулятор","весы","термометр","градусник","шприц","таблетка","бинт","пластырь","костыль","светофор","мотоцикл","катер","парус",
+      "штурвал","каюта","палуба","трап","перрон","купе","вагон","рельс","шпала","мост","арка","колонна","купол","шпиль","балкон","чердак",
+      "подвал","гараж","сарай","теплица","клумба","газон","тропинка","перекресток","тупик","светофор","пешеход","водитель","пассажир","капитан","пилот","машинист",
+      "сидеть","стоять","лежать","спать","бежать","идти","прыгать","ползти","плыть","нырять","лететь","падать","скакать","танцевать","петь","кричать",
+      "шептать","молчать","слушать","смотреть","видеть","моргать","плакать","смеяться","улыбаться","злиться","пугаться","удивляться","думать","мечтать","читать","писать",
+      "рисовать","красить","клеить","резать","шить","вязать","готовить","варить","жарить","печь","есть","пить","кусать","жевать","глотать","дуть",
+      "дышать","кашлять","чихать","зевать","мыть","стирать","убирать","подметать","пылесосить","гладить","чинить","строить","ломать","копать","сажать","поливать",
+      "собирать","бросать","ловить","пинать","бить","толкать","тянуть","нести","везти","поднимать","опускать","открывать","закрывать","включать","выключать","искать",
+      "находить","терять","прятать","покупать","продавать","платить","дарить","получать","считать","мерить","взвешивать","звонить","снимать","играть","выигрывать","проигрывать",
+      "бороться","стрелять","целиться","защищать","нападать","убегать","догонять","ждать","встречать","провожать","ехать","рулить","тормозить","разгоняться","взлетать","приземляться",
+      "грести","качаться","кружиться","скользить","таять","замерзать","гореть","дымить","светить","греть","капать","течь","расти","цвести","вянуть","сохнуть",
+      "мокнуть","рваться","гнуться","лопаться","взрываться","стучать","звенеть","греметь","шуметь","шипеть","лаять","мяукать","мычать","хрюкать","квакать","чирикать",
+      "жужжать","ползать","кувыркаться","подтягиваться","отжиматься","приседать","плавать","загорать","купаться","рыбачить","охотиться","путешествовать","отдыхать","работать","учиться","учить",
+      "спрашивать","отвечать","спорить","мириться","обнимать","целовать","махать","кивать","показывать","указывать","трогать","царапать","щипать","щекотать","тонуть","всплывать",
+      "красный","синий","зеленый","желтый","белый","черный","серый","розовый","фиолетовый","оранжевый","коричневый","голубой","золотой","серебряный","прозрачный","яркий",
+      "темный","светлый","пестрый","полосатый","пятнистый","большой","маленький","огромный","крошечный","высокий","низкий","длинный","короткий","широкий","узкий","толстый",
+      "тонкий","глубокий","мелкий","тяжелый","легкий","твердый","мягкий","острый","тупой","гладкий","шершавый","липкий","скользкий","мокрый","сухой","горячий",
+      "теплый","холодный","ледяной","сладкий","кислый","соленый","горький","вкусный","невкусный","свежий","тухлый","спелый","быстрый","медленный","шумный","тихий",
+      "громкий","веселый","грустный","злой","добрый","страшный","смешной","умный","глупый","хитрый","честный","смелый","трусливый","сильный","слабый","здоровый",
+      "больной","усталый","бодрый","голодный","сытый","богатый","бедный","щедрый","жадный","ленивый","трудолюбивый","аккуратный","неряшливый","чистый","грязный","новый",
+      "старый","древний","современный","молодой","пожилой","красивый","милый","уродливый","круглый","квадратный","треугольный","овальный","прямой","кривой","ровный","волнистый",
+      "пустой","полный","целый","сломанный","открытый","закрытый","правый","левый","верхний","нижний","передний","задний","первый","последний","главный","лишний",
+      "важный","простой","сложный","трудный","опасный","безопасный","вредный","полезный","живой","мертвый","настоящий","игрушечный","волшебный","секретный","известный","редкий",
+      "частый","ранний","поздний","утренний","вечерний","ночной","дневной","зимний","летний","осенний","весенний","лесной","морской","горный","городской","деревенский",
+      "школьный","домашний","дикий","ручной","железный","деревянный","стеклянный","бумажный","каменный","резиновый","пластиковый","шерстяной","кожаный","снежный","огненный","водяной",
+      "воздушный","солнечный","лунный","звездный","космический","подземный","подводный","летающий","бегущий","спящий","плачущий","смеющийся","хищный","мирный","шустрый","сонный",
+      "гравитация","бессонница","дежавю","невидимка","электричество","очередь","сквозняк","ностальгия","паника","интуиция","фантазия","логика","хаос","порядок","свобода","тишина",
+      "эхо","тень","отражение","мираж","горизонт","бесконечность","время","прошлое","будущее","секунда","вечность","удача","судьба","тайна","загадка","намек",
+      "сарказм","ирония","скука","лень","азарт","вдохновение","талант","опыт","ошибка","победа","поражение","ничья","рекорд","финиш","старт","прогресс",
+      "кризис","вирус","иммунитет","аллергия","гипноз","телепатия","иллюзия","парадокс","абсурд","суета"
+    ];
+    let myNick = "", adminMode = false, vanishMode = false, myAv = { c: 0, e: 0, m: 0, cat: false, dus: false, king: false };
+    let chatRef, bansRef, mutesRef, kicksRef, onlineRef, pinRef, cfgRef, gameRef, strokesRef;
+    let bans = {}, mutes = {}, msgCache = {}, picked = new Set(), mutedUsers = new Set();
+    let replyObj = null, editKey = null, admTab = "nick", joinTs = Date.now(), sysTtl = -1, myPresRef = null;
+    let myStyle = { nick: { hex: "", spd: 15 }, text: { hex: "", spd: 15, b: false, i: false, u: false, w: "400" } };
 
     const el = id => document.getElementById(id);
-    const nickBox = el('nick'), inputBox = el('txt'), feed = el('msgs'), menu = el('ctx');
+    const nickBox = el('nick'), inputBox = el('txt'), feed = el('msgs'), menu = el('ctx'), shopPop = el('shop-pop');
 
-    // ID и отпечаток устройства
+    function updAvPreview() { el('av-preview').innerHTML = makeAvatarSVG(myAv, 76); }
+    updAvPreview();
+    el('c-prev').onclick = () => { myAv.c = (myAv.c + 9) % 10; updAvPreview(); };
+    el('c-next').onclick = () => { myAv.c = (myAv.c + 1) % 10; updAvPreview(); };
+    el('e-prev').onclick = () => { myAv.e = (myAv.e + 9) % 10; updAvPreview(); };
+    el('e-next').onclick = () => { myAv.e = (myAv.e + 1) % 10; updAvPreview(); };
+    el('m-prev').onclick = () => { myAv.m = (myAv.m + 9) % 10; updAvPreview(); };
+    el('m-next').onclick = () => { myAv.m = (myAv.m + 1) % 10; updAvPreview(); };
+    el('av-rnd').onclick = () => {
+      myAv.c = Math.floor(Math.random() * 10);
+      myAv.e = Math.floor(Math.random() * 10);
+      myAv.m = Math.floor(Math.random() * 10);
+      updAvPreview();
+    };
+
     function getDevInfo() {
       let uid = localStorage.getItem('tr_uid');
       if (!uid) {
         uid = 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
         localStorage.setItem('tr_uid', uid);
       }
-      const rawFp = [
-        navigator.userAgent,
-        screen.width + 'x' + screen.height,
-        screen.colorDepth,
-        Intl.DateTimeFormat().resolvedOptions().timeZone,
-        navigator.language,
-        navigator.hardwareConcurrency || 0
-      ].join('|');
+      const rawFp = [navigator.userAgent, screen.width + 'x' + screen.height, Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.language].join('|');
       let h = 0;
-      for (let i = 0; i < rawFp.length; i++) {
-        h = ((h << 5) - h) + rawFp.charCodeAt(i);
-        h |= 0;
-      }
-      return { uid: uid, fp: 'fp_' + Math.abs(h).toString(36) };
+      for (let i = 0; i < rawFp.length; i++) { h = ((h << 5) - h) + rawFp.charCodeAt(i); h |= 0; }
+      const isMob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 768;
+      return { uid: uid, fp: 'fp_' + Math.abs(h).toString(36), mob: isMob };
     }
     const dev = getDevInfo();
 
@@ -206,16 +384,12 @@
       const v = el('hex-in').value.trim();
       const sec = (60 / Math.max(1, parseInt(el('spd-in').value) || 15)).toFixed(2) + 's';
       box.style.setProperty('--spd', sec);
-      if (v.toLowerCase() === 'rgb') {
-        box.style.backgroundImage = 'linear-gradient(90deg, red, orange, yellow, green, cyan, blue, violet, red)';
-      } else if (v.includes(',')) {
+      if (v.toLowerCase() === 'rgb') box.style.backgroundImage = 'linear-gradient(90deg, red, orange, yellow, green, cyan, blue, violet, red)';
+      else if (v.includes(',')) {
         const list = v.split(',').map(c => c.trim()).filter(Boolean).map(c => c.startsWith('#') ? c : '#' + c);
         if (list.length > 1) box.style.backgroundImage = `linear-gradient(90deg, ${list.join(', ')}, ${list.at(0)})`;
-      } else if (v) {
-        box.style.background = v.startsWith('#') ? v : '#' + v;
-      }
+      } else if (v) box.style.background = v.startsWith('#') ? v : '#' + v;
     }
-
     el('hex-in').oninput = refreshPreview;
     el('spd-in').oninput = refreshPreview;
 
@@ -251,7 +425,6 @@
       el('adm-min').textContent = off ? '—' : '+';
     };
 
-    // Перетаскивание окна стиля
     let dragging = false, offX = 0, offY = 0;
     const win = el('adm-panel'), bar = el('adm-head');
     const grab = (x, y) => { dragging = true; offX = x - win.offsetLeft; offY = y - win.offsetTop; };
@@ -268,130 +441,416 @@
     window.addEventListener('touchmove', e => { if (dragging) dragMove(e.touches.item(0).clientX, e.touches.item(0).clientY); });
     window.addEventListener('touchend', () => dragging = false);
 
-    function localNote(text, node = null) {
-      const box = document.createElement('div');
-      box.className = 'm priv';
-      if (node) box.appendChild(node);
-      else box.textContent = text;
-      feed.appendChild(box);
-      feed.scrollTop = feed.scrollHeight;
-    }
+    // Движок холста и инструментов
+    const cvs = el('board'), ctx2d = cvs.getContext('2d');
+    const PALETTE = ["#000000","#7f7f7f","#ffffff","#880015","#ed1c24","#ff7f27","#fff200","#22b14c","#00a2e8","#3f48cc","#a349a4","#b97a57","#ffaec9","#ffc90e","#efe4b0","#b5e61d","#99d9ea","#7092be","#c8bfe7","#5c3317"];
+    const BRUSHES =;
+    let curCol = "#000000", curSize = 7, isEraser = false, drawing = false, lastPt = null;
+    let strokeHist = [], redoHist = [], curStroke = null;
+    let gameState = null, botsList = [], botCount = 0, localRoundTimer = null, botThinkTimer = null, rainbowTimer = null;
+    let fxFlags = { rainbow: false, inv: false };
 
-    function startReply(nick, text) {
-      editKey = null;
-      replyObj = { n: nick, t: text };
-      el('reply-txt').textContent = `Ответ ${nick}: ${text.slice(0, 35)}${text.length > 35 ? '...' : ''}`;
-      el('reply-bar').style.display = 'flex';
-      inputBox.focus();
-    }
-
-    function startEdit(key, text) {
-      replyObj = null;
-      editKey = key;
-      el('reply-txt').textContent = `Редактирование: ${text.slice(0, 35)}...`;
-      el('reply-bar').style.display = 'flex';
-      inputBox.value = text;
-      inputBox.focus();
-    }
-
-    el('reply-cancel').onclick = () => {
-      replyObj = null;
-      if (editKey) { editKey = null; inputBox.value = ''; }
-      el('reply-bar').style.display = 'none';
-    };
-
-    // Режим выбора нескольких сообщений
-    function togglePick(key) {
-      const card = document.querySelector(`[data-key="${key}"]`);
-      if (picked.has(key)) {
-        picked.delete(key);
-        if (card) card.classList.remove('picked');
-      } else {
-        picked.add(key);
-        if (card) card.classList.add('picked');
-      }
-      if (picked.size > 0) {
-        el('sel-cnt').textContent = `Выбрано: ${picked.size}`;
-        el('sel-bar').style.display = 'flex';
-        el('sel-del').style.display = adminMode ? 'inline-block' : 'none';
-      } else {
-        stopPick();
-      }
-    }
-
-    function stopPick() {
-      picked.clear();
-      document.querySelectorAll('.m.picked').forEach(x => x.classList.remove('picked'));
-      el('sel-bar').style.display = 'none';
-    }
-
-    el('sel-cancel').onclick = stopPick;
-    el('sel-copy').onclick = () => {
-      const out = [];
-      picked.forEach(k => {
-        const d = msgCache[k];
-        if (d) out.push(d.sys ? d.t : `${d.n}: ${d.t}`);
+    function initTools() {
+      const tb = el('tools-bar');
+      tb.innerHTML = '';
+      PALETTE.forEach(c => {
+        const d = document.createElement('div');
+        d.className = 'pal-dot' + (c === curCol ? ' act' : '');
+        d.style.background = c;
+        d.onclick = () => {
+          isEraser = false; curCol = c;
+          document.querySelectorAll('.pal-dot').forEach(x => x.classList.remove('act'));
+          d.classList.add('act');
+          el('tool-er').classList.remove('act');
+        };
+        tb.appendChild(d);
       });
-      navigator.clipboard.writeText(out.join('\n'));
-      stopPick();
-    };
-    el('sel-del').onclick = () => {
-      if (!adminMode) return;
-      picked.forEach(k => chatRef.child(k).remove());
-      stopPick();
-    };
-
-    function showMenu(x, y, key, d) {
-      menu.innerHTML = '';
-      const tm = document.createElement('div');
-      tm.className = 'ctx-time';
-      tm.textContent = 'Время: ' + new Date(d.ts || Date.now()).toLocaleTimeString('ru-RU');
-      menu.appendChild(tm);
-
-      const add = (txtLabel, fn, red = false) => {
+      BRUSHES.forEach((sz, idx) => {
         const b = document.createElement('button');
-        b.className = 'ctx-btn' + (red ? ' ctx-adm' : '');
-        b.textContent = txtLabel;
-        b.onclick = () => { menu.style.display = 'none'; fn(); };
-        menu.appendChild(b);
+        b.className = 'tool-btn' + (sz === curSize ? ' act' : '');
+        b.textContent = '•'.repeat(idx + 1);
+        b.onclick = () => {
+          curSize = sz;
+          tb.querySelectorAll('.sz-btn').forEach(x => x.classList.remove('act'));
+          b.classList.add('act');
+        };
+        b.classList.add('sz-btn');
+        tb.appendChild(b);
+      });
+      const addTool = (id, lbl, fn) => {
+        const b = document.createElement('button');
+        b.id = id; b.className = 'tool-btn'; b.textContent = lbl; b.onclick = fn;
+        tb.appendChild(b);
       };
-
-      add('☑️ Выбрать', () => togglePick(key));
-
-      if (!d.sys) {
-        add('↩ Ответить', () => startReply(d.n, d.t));
-        add('📋 Копировать текст', () => navigator.clipboard.writeText(d.t));
-        if (d.n === myNick && d.uid === dev.uid) {
-          add('✏️ Изменить', () => startEdit(key, d.t));
-        }
-      } else {
-        add('📋 Копировать', () => navigator.clipboard.writeText(d.t));
-      }
-
-      if (adminMode) {
-        add('📌 Закрепить', () => pinRef.set({ key: key, n: d.n || 'Система', t: d.t }), true);
-        add('🗑 Удалить', () => chatRef.child(key).remove(), true);
-        if (!d.sys) {
-          add('👤 Копировать ник', () => navigator.clipboard.writeText(d.n), true);
-          add('👢 Кик', () => {
-            kicksRef.child(low(d.n)).set(Date.now());
-            postSys(`👢 Администратор кикнул ${d.n}`);
-          }, true);
-          add('🔇 Мут', () => { inputBox.value = `.mute ${d.n} `; inputBox.focus(); }, true);
-          add('🔨 Бан', () => { inputBox.value = `.ban ${d.n} `; inputBox.focus(); }, true);
-        }
-      }
-
-      menu.style.display = 'flex';
-      const w = menu.offsetWidth || 185;
-      const h = menu.offsetHeight || 320;
-      const left = Math.min(window.innerWidth - w - 8, Math.max(8, x));
-      const top = (y + h > window.innerHeight - 8) ? Math.max(8, y - h) : Math.max(8, y);
-      menu.style.left = left + 'px';
-      menu.style.top = top + 'px';
+      addTool('tool-er', '🧽 Ластик', () => {
+        isEraser = !isEraser;
+        el('tool-er').classList.toggle('act', isEraser);
+      });
+      addTool('tool-undo', '↩', () => {
+        if (!strokeHist.length || !amIDrawer()) return;
+        const last = strokeHist.pop();
+        redoHist.push(last);
+        strokesRef.set(strokeHist);
+      });
+      addTool('tool-redo', '↪', () => {
+        if (!redoHist.length || !amIDrawer()) return;
+        const item = redoHist.pop();
+        strokeHist.push(item);
+        strokesRef.set(strokeHist);
+      });
+      addTool('tool-clr', '🗑', () => {
+        if (!amIDrawer()) return;
+        strokeHist = []; redoHist = [];
+        strokesRef.remove();
+      });
     }
-    window.addEventListener('click', e => { if (!menu.contains(e.target)) menu.style.display = 'none'; });
+    initTools();
 
+    function amIDrawer() {
+      return gameState && gameState.active && gameState.drawerUid === dev.uid && gameState.drawerNick === myNick;
+    }
+
+    function redrawCanvas(list) {
+      ctx2d.fillStyle = "#ffffff";
+      ctx2d.fillRect(0, 0, cvs.width, cvs.height);
+      (list || []).forEach(st => {
+        if (!st || !st.pts || st.pts.length < 2) return;
+        ctx2d.strokeStyle = st.col;
+        ctx2d.lineWidth = st.sz;
+        ctx2d.lineCap = "round";
+        ctx2d.lineJoin = "round";
+        ctx2d.beginPath();
+        ctx2d.moveTo(st.pts.at(0).x, st.pts.at(0).y);
+        for (let i = 1; i < st.pts.length; i++) ctx2d.lineTo(st.pts.at(i).x, st.pts.at(i).y);
+        ctx2d.stroke();
+      });
+    }
+
+    function getCanvasPt(e) {
+      const r = cvs.getBoundingClientRect();
+      const clX = e.touches ? e.touches.item(0).clientX : e.clientX;
+      const clY = e.touches ? e.touches.item(0).clientY : e.clientY;
+      let x = ((clX - r.left) / r.width) * cvs.width;
+      let y = ((clY - r.top) / r.height) * cvs.height;
+      if (fxFlags.inv) { x = cvs.width - x; y = cvs.height - y; }
+      return { x: Math.round(x), y: Math.round(y) };
+    }
+
+    function startStroke(e) {
+      if (!amIDrawer() || !gameState || gameState.phase !== 'draw') return;
+      e.preventDefault();
+      drawing = true;
+      const p = getCanvasPt(e);
+      lastPt = p;
+      const col = isEraser ? "#ffffff" : curCol;
+      curStroke = { col: col, sz: curSize, pts: [p, p] };
+      redoHist = [];
+    }
+    function moveStroke(e) {
+      if (!drawing || !curStroke) return;
+      e.preventDefault();
+      const p = getCanvasPt(e);
+      ctx2d.strokeStyle = curStroke.col;
+      ctx2d.lineWidth = curStroke.sz;
+      ctx2d.lineCap = "round";
+      ctx2d.beginPath();
+      ctx2d.moveTo(lastPt.x, lastPt.y);
+      ctx2d.lineTo(p.x, p.y);
+      ctx2d.stroke();
+      curStroke.pts.push(p);
+      lastPt = p;
+    }
+    function endStroke() {
+      if (!drawing || !curStroke) return;
+      drawing = false;
+      strokeHist.push(curStroke);
+      strokesRef.set(strokeHist);
+      curStroke = null;
+    }
+    cvs.onmousedown = startStroke; cvs.onmousemove = moveStroke; window.addEventListener('mouseup', endStroke);
+    cvs.ontouchstart = startStroke; cvs.ontouchmove = moveStroke; window.addEventListener('touchend', endStroke);
+
+    // Магазин перков и спецэффекты
+    function spawnConfetti() {
+      const cols = ["#ff6b6b","#ffd43b","#51cf66","#339af0","#cc5de8","#ff922b"];
+      for (let i = 0; i < 65; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.background = cols[i % cols.length];
+        c.style.animationDelay = (Math.random() * 0.7) + 's';
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 4200);
+      }
+    }
+
+    function triggerFx(type) {
+      const bw = el('board-wrap');
+      if (type === 'rainbow') {
+        fxFlags.rainbow = true;
+        clearInterval(rainbowTimer);
+        const bright = PALETTE.filter(c => c !== "#000000" && c !== "#7f7f7f" && c !== "#ffffff");
+        rainbowTimer = setInterval(() => {
+          curCol = bright[Math.floor(Math.random() * bright.length)];
+          if (curStroke) curStroke.col = curCol;
+        }, 100);
+        setTimeout(() => { clearInterval(rainbowTimer); fxFlags.rainbow = false; }, 10000);
+      } else if (type === 'blur') {
+        bw.classList.add('fx-blur');
+        setTimeout(() => bw.classList.remove('fx-blur'), 5000);
+      } else if (type === 'bw') {
+        bw.classList.add('fx-bw');
+        setTimeout(() => bw.classList.remove('fx-bw'), 15000);
+      } else if (type === 'confetti') {
+        spawnConfetti();
+      } else if (type === 'quake') {
+        document.body.classList.add('quake');
+        setTimeout(() => document.body.classList.remove('quake'), 5000);
+      } else if (type === 'inv') {
+        fxFlags.inv = true;
+        setTimeout(() => { fxFlags.inv = false; }, 5000);
+      }
+    }
+
+    function getMyPoints() {
+      if (adminMode) return Infinity;
+      return (gameState && gameState.scores && gameState.scores[myNick]) || 0;
+    }
+
+    function spendPoints(cost) {
+      if (adminMode) return true;
+      const cur = getMyPoints();
+      if (cur < cost) { localNote(`⚠️ Не хватает очков (нужно ${cost})`); return false; }
+      gameRef.child('scores').child(myNick).set(cur - cost);
+      return true;
+    }
+
+    el('shop-btn').onclick = e => {
+      e.stopPropagation();
+      shopPop.innerHTML = '';
+      const items = [
+        ['🌈 Радужная кисть (10с)', 250, () => { gameRef.child('fx').set({ type: 'rainbow', ts: Date.now() }); postSys(`🌈 ${myNick} включил художнику радужную кисть!`); }],
+        ['🌫 Размытие холста (5с)', 400, () => { gameRef.child('fx').set({ type: 'blur', ts: Date.now() }); postSys(`🌫 ${myNick} напустил туман на холст!`); }],
+        ['🎬 Ч/Б режим (15с)', 500, () => { gameRef.child('fx').set({ type: 'bw', ts: Date.now() }); postSys(`🎬 ${myNick} включил чёрно-белое кино!`); }],
+        ['🎉 Конфетти (3.5с)', 600, () => { gameRef.child('fx').set({ type: 'confetti', ts: Date.now() }); postSys(`🎉 ${myNick} запустил конфетти!`); }],
+        ['🫨 Землетрясение (5с)', 750, () => { gameRef.child('fx').set({ type: 'quake', ts: Date.now() }); postSys(`🫨 ${myNick} устроил землетрясение!`); }],
+        ['🙃 Инверсия мыши (5с)', 800, () => { gameRef.child('fx').set({ type: 'inv', ts: Date.now() }); postSys(`🙃 ${myNick} перевернул управление художнику!`); }],
+        ['👑 Забрать корону', 800, () => {
+          gameRef.child('crownOwner').set(myNick);
+          postSys(`👑 ${myNick} выкупил корону!`);
+        }],
+        ['🎰 Риск x2 (30% шанс)', 1000, () => {
+          if (adminMode) { postSys(`🎰 ${myNick} крутанул рулетку с бесконечными очками!`); return; }
+          const afterSpend = (gameState.scores[myNick] || 0);
+          if (Math.random() < 0.30) {
+            const doubled = (afterSpend + 1000) * 2;
+            gameRef.child('scores').child(myNick).set(doubled);
+            postSys(`🍀 ${myNick} рискнул 1000 очков и УДВОИЛ баланс до ${doubled}!`);
+          } else {
+            postSys(`💸 ${myNick} рискнул 1000 очков и всё проиграл...`);
+          }
+        }]
+      ];
+      items.forEach(([title, cost, act]) => {
+        const b = document.createElement('button');
+        b.className = 'ctx-btn';
+        b.textContent = `${title} — ${cost}`;
+        b.onclick = () => {
+          shopPop.style.display = 'none';
+          if (spendPoints(cost)) act();
+        };
+        shopPop.appendChild(b);
+      });
+      shopPop.style.display = 'flex';
+      const r = el('shop-btn').getBoundingClientRect();
+      shopPop.style.left = Math.min(window.innerWidth - 230, Math.max(8, r.left - 80)) + 'px';
+      shopPop.style.top = Math.max(8, r.top - 310) + 'px';
+    };
+    window.addEventListener('click', e => { if (!shopPop.contains(e.target)) shopPop.style.display = 'none'; });
+
+    // Игровой цикл Скрибла, раунды и голосование
+    function randomWords(n) {
+      const copy = [...WORDS_BASE];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, n);
+    }
+
+    function calcSpeedPts(secElapsed) {
+      if (secElapsed <= 5) return 250;
+      if (secElapsed <= 15) return 200;
+      if (secElapsed <= 25) return 150;
+      if (secElapsed <= 40) return 75;
+      return 25;
+    }
+
+    function startNextTurn() {
+      if (!adminMode || !gameState || !gameState.active) return;
+      const order = gameState.order || [];
+      let idx = (gameState.turnIdx ?? -1) + 1;
+      let round = gameState.round || 1;
+      if (idx >= order.length) {
+        idx = 0;
+        round++;
+        if (round > (gameState.maxRounds || 3)) {
+          finishGame();
+          return;
+        }
+      }
+      const nextP = order[idx];
+      if (!nextP) return;
+      const choices = randomWords(5);
+      strokesRef.remove();
+      gameRef.update({
+        round: round,
+        turnIdx: idx,
+        drawerNick: nextP.n,
+        drawerUid: nextP.uid,
+        drawerIsBot: !!nextP.isBot,
+        phase: 'pick',
+        choices: choices,
+        word: '',
+        revealed: [],
+        guessed: {},
+        votes: {},
+        phaseEnds: Date.now() + 7000
+      });
+    }
+
+    function beginDrawPhase(chosenWord) {
+      strokesRef.remove();
+      gameRef.update({
+        phase: 'draw',
+        word: chosenWord,
+        revealed: [],
+        guessed: {},
+        votes: {},
+        drawStart: Date.now(),
+        phaseEnds: Date.now() + 60000
+      });
+      postSys(`🎨 ${gameState.drawerNick} рисует сейчас!`);
+    }
+
+    function endDrawPhase() {
+      if (!adminMode || !gameState || gameState.phase !== 'draw') return;
+      const w = gameState.word;
+      postSys(`⏰ Раунд окончен! Слово было: ${w.toUpperCase()}`);
+      const guessedMap = gameState.guessed || {};
+      (gameState.bots || []).forEach((b, i) => {
+        if (!guessedMap[b.n]) {
+          setTimeout(() => {
+            const phrase = BOT_FAIL_PHRASES[Math.floor(Math.random() * BOT_FAIL_PHRASES.length)];
+            chatRef.push({ n: b.n, t: phrase, ts: Date.now(), av: b.av, mob: b.mob });
+          }, 600 + i * 700);
+        }
+      });
+      gameRef.update({ phase: 'pause', phaseEnds: Date.now() + 4000 });
+    }
+
+    function finishGame() {
+      const sc = gameState.scores || {};
+      const sorted = Object.entries(sc).sort((a, b) => b[1] - a[1]);
+      const topTxt = sorted.slice(0, 3).map((x, i) => `${['🥇','🥈','🥉'][i]} ${x[0]} (${x[1]})`).join(' | ');
+      postSys(`🏆 Игра окончена! Победители: ${topTxt || 'нет'}`);
+      gameRef.set({ active: false });
+    }
+
+    el('reroll-btn').onclick = () => {
+      if (!amIDrawer() || gameState.phase !== 'pick') return;
+      if (!spendPoints(200)) return;
+      gameRef.update({ choices: randomWords(4), phaseEnds: Date.now() + 7000 });
+    };
+
+    el('skip-turn-btn').onclick = () => {
+      if (!amIDrawer() || gameState.phase !== 'pick') return;
+      if (!adminMode) {
+        const cur = getMyPoints();
+        gameRef.child('scores').child(myNick).set(Math.max(0, cur - 30));
+      }
+      postSys(`⏭ ${myNick} пропустил ход (-30 очков)`);
+      if (adminMode) startNextTurn();
+      else gameRef.update({ skipReq: Date.now() });
+    };
+
+    el('votekick-btn').onclick = () => {
+      if (!gameState || !gameState.active || amIDrawer() || adminMode && gameState.drawerNick === myNick) return;
+      const voteKey = dev.uid + '_' + dev.fp;
+      gameRef.child('votes').child(voteKey).set(true);
+    };
+
+    function runHostLoop() {
+      clearInterval(localRoundTimer);
+      localRoundTimer = setInterval(() => {
+        if (!gameState || !gameState.active) {
+          el('clock-box').style.display = 'none';
+          el('word-hint').textContent = '';
+          return;
+        }
+        el('clock-box').style.display = 'flex';
+        const left = Math.max(0, Math.ceil((gameState.phaseEnds - Date.now()) / 1000));
+        el('timer-val').textContent = left;
+        el('round-info').textContent = `Раунд ${gameState.round} из ${gameState.maxRounds || 3}`;
+
+        if (gameState.phase === 'draw') {
+          const elapsed = Math.floor((Date.now() - gameState.drawStart) / 1000);
+          const w = gameState.word || '';
+          const rev = new Set(gameState.revealed || []);
+
+          if (adminMode && w.length > 2) {
+            const need = elapsed >= 40 ? 3 : (elapsed >= 25 ? 2 : (elapsed >= 10 ? 1 : 0));
+            if (rev.size < need && rev.size < w.length - 1) {
+              const closed = [];
+              for (let i = 0; i < w.length; i++) if (!rev.has(i) && w[i] !== ' ') closed.push(i);
+              if (closed.length) {
+                rev.add(closed[Math.floor(Math.random() * closed.length)]);
+                gameRef.child('revealed').set(Array.from(rev));
+              }
+            }
+          }
+
+          if (amIDrawer() || adminMode) {
+            el('word-hint').textContent = w.toUpperCase();
+          } else {
+            el('word-hint').textContent = w.split('').map((ch, idx) => ch === ' ' ? '  ' : (rev.has(idx) ? ch.toUpperCase() : '_')).join(' ');
+          }
+        } else if (gameState.phase === 'pick') {
+          el('word-hint').textContent = `${gameState.drawerNick} выбирает слово...`;
+        } else {
+          el('word-hint').textContent = gameState.word ? gameState.word.toUpperCase() : '';
+        }
+
+        // Логика ведущего (админа) по таймерам и ботам
+        if (adminMode) {
+          if (gameState.phase === 'pick') {
+            if (gameState.drawerIsBot && left <= 5) {
+              const phrase = BOT_SKIP_PHRASES[Math.floor(Math.random() * BOT_SKIP_PHRASES.length)];
+              const bObj = (gameState.bots || []).find(b => b.n === gameState.drawerNick);
+              chatRef.push({ n: gameState.drawerNick, t: phrase, ts: Date.now(), av: bObj?.av, mob: bObj?.mob });
+              startNextTurn();
+              return;
+            }
+            if (left <= 0) {
+              const ch = gameState.choices || [];
+              if (ch.length) beginDrawPhase(ch[Math.floor(Math.random() * ch.length)]);
+              else startNextTurn();
+            }
+          } else if (gameState.phase === 'draw') {
+            const livePlayers = (gameState.order || []).filter(p => !p.isBot && p.n !== gameState.drawerNick);
+            const guessedMap = gameState.guessed || {};
+            const allLiveGuessed = livePlayers.length > 0 && livePlayers.every(p => guessedMap[p.n]);
+            if (left <= 0 || allLiveGuessed) {
+              endDrawPhase();
+            }
+          } else if (gameState.phase === 'pause' && left <= 0) {
+            startNextTurn();
+          }
+        }
+      }, 500);
+    }
+
+    // Подключение Firebase и синхронизация
     function loadLib(src, done) {
       const s = document.createElement('script');
       s.src = src; s.onload = done; document.head.appendChild(s);
@@ -417,6 +876,8 @@
         onlineRef = db.ref('online');
         pinRef = db.ref('pinned');
         cfgRef = db.ref('config');
+        gameRef = db.ref('game');
+        strokesRef = db.ref('strokes');
 
         cfgRef.child('sysTtl').on('value', s => { sysTtl = s.val() || -1; });
 
@@ -431,16 +892,84 @@
               const target = document.querySelector(`[data-key="${p.key}"]`);
               if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
             };
-          } else {
-            el('pin-bar').style.display = 'none';
-          }
+          } else el('pin-bar').style.display = 'none';
         });
         el('pin-unpin').onclick = () => { if (adminMode) pinRef.remove(); };
 
+        let onlineList = [];
         onlineRef.on('value', s => {
           const obj = s.val() || {};
-          const visible = Object.values(obj).filter(u => u && !u.vanish);
-          el('online-cnt').textContent = `В сети: ${visible.length}`;
+          onlineList = Object.values(obj).filter(u => u && !u.vanish);
+          el('online-cnt').textContent = `В сети: ${onlineList.length}`;
+          renderPlayersList(onlineList);
+        });
+
+        strokesRef.on('value', s => {
+          if (!amIDrawer()) {
+            strokeHist = s.val() || [];
+            redrawCanvas(strokeHist);
+          }
+        });
+
+        gameRef.on('value', s => {
+          const prev = gameState;
+          gameState = s.val() || { active: false };
+          const wrap = el('main-wrap');
+          if (gameState.active) {
+            wrap.classList.add('game-on');
+            el('players-col').style.display = 'flex';
+            el('canvas-col').style.display = 'flex';
+            el('my-pts-lbl').textContent = adminMode ? 'Очки: ∞' : `Очки: ${(gameState.scores && gameState.scores[myNick]) || 0}`;
+            el('tools-bar').style.display = (amIDrawer() && gameState.phase === 'draw') ? 'flex' : 'none';
+
+            if (amIDrawer() && gameState.phase === 'pick') {
+              el('pick-word-ov').style.display = 'flex';
+              const box = el('w-choices');
+              box.innerHTML = '';
+              (gameState.choices || []).forEach(w => {
+                const b = document.createElement('button');
+                b.className = 'w-btn';
+                b.textContent = w;
+                b.onclick = () => beginDrawPhase(w);
+                box.appendChild(b);
+              });
+            } else {
+              el('pick-word-ov').style.display = 'none';
+            }
+
+            if (adminMode && gameState.skipReq && (!prev || prev.skipReq !== gameState.skipReq)) {
+              startNextTurn();
+            }
+
+            // Голосование "В бан" с защитой от 3 вкладок
+            const uniqueVoters = new Set(onlineList.filter(u => u.n !== gameState.drawerNick).map(u => u.uid + '_' + u.fp));
+            const votesObj = gameState.votes || {};
+            const curVotes = Object.keys(votesObj).filter(k => uniqueVoters.has(k)).length;
+            const needVotes = Math.max(2, uniqueVoters.size);
+            el('votekick-btn').textContent = `👎 В бан (${curVotes}/${needVotes})`;
+
+            if (adminMode && uniqueVoters.size >= 2 && curVotes >= uniqueVoters.size && gameState.drawerNick !== myNick) {
+              kicksRef.child(low(gameState.drawerNick)).set(Date.now());
+              postSys(`⚖️ Игроки выгнали ${gameState.drawerNick} голосованием!`);
+              startNextTurn();
+            }
+
+            // Запуск умных ботов при старте фазы рисования
+            if (adminMode && gameState.phase === 'draw' && (!prev || prev.phase !== 'draw' || prev.drawStart !== gameState.drawStart)) {
+              scheduleBotsForRound(gameState.word, gameState.bots || []);
+            }
+            renderPlayersList(onlineList);
+          } else {
+            wrap.classList.remove('game-on');
+            el('players-col').style.display = 'none';
+            el('canvas-col').style.display = 'none';
+            el('round-info').textContent = 'Talkroom';
+          }
+        });
+
+        gameRef.child('fx').on('value', s => {
+          const fx = s.val();
+          if (fx && fx.ts && Date.now() - fx.ts < 3000) triggerFx(fx.type);
         });
 
         bansRef.on('value', s => { bans = s.val() || {}; verifyBan(); });
@@ -448,7 +977,7 @@
         kicksRef.on('value', s => {
           const k = s.val() || {};
           if (myNick && !adminMode && k[low(myNick)] > joinTs) {
-            alert('Вас кикнул администратор!');
+            alert('Вас кикнули из комнаты!');
             location.reload();
           }
         });
@@ -457,367 +986,79 @@
         chatRef.on('child_changed', snap => {
           msgCache[snap.key] = snap.val();
           const old = document.querySelector(`[data-key="${snap.key}"]`);
-          if (old) {
-            const fresh = buildMsgNode(snap.key, snap.val());
-            old.replaceWith(fresh);
-          }
+          if (old) old.replaceWith(buildMsgNode(snap.key, snap.val()));
         });
         chatRef.on('child_removed', snap => {
-          delete msgCache[snap.key];
-          picked.delete(snap.key);
+          delete msgCache[snap.key]; picked.delete(snap.key);
           const node = document.querySelector(`[data-key="${snap.key}"]`);
           if (node) node.remove();
         });
+        runHostLoop();
       });
     });
 
-    function postSys(text) {
-      const ref = chatRef.push({ sys: true, t: text, ts: Date.now() });
-      if (sysTtl > 0) setTimeout(() => ref.remove(), sysTtl);
-    }
+    function scheduleBotsForRound(word, bots) {
+      if (!word || !bots.length) return;
+      bots.forEach((b, idx) => {
+        const willGuess = Math.random() < 0.40;
+        const talkDelay = 4000 + Math.random() * 14000 + idx * 1500;
+        setTimeout(() => {
+          if (!gameState || !gameState.active || gameState.phase !== 'draw' || gameState.word !== word) return;
+          if ((gameState.guessed || {})[b.n]) return;
+          const phrase = BOT_GUESS_PHRASES[Math.floor(Math.random() * BOT_GUESS_PHRASES.length)];
+          chatRef.push({ n: b.n, t: phrase, ts: Date.now(), av: b.av, mob: b.mob });
+        }, talkDelay);
 
-    function findActiveBan(nick) {
-      const now = Date.now(), target = nick ? low(nick) : '';
-      for (const [k, v] of Object.entries(bans)) {
-        if (!v || (v.until !== -1 && v.until <= now)) continue;
-        if ((target && k === target) || (v.uid && v.uid === dev.uid) || (v.fp && v.fp === dev.fp)) return v;
-      }
-      return null;
-    }
-
-    function findActiveMute(nick) {
-      const now = Date.now(), target = nick ? low(nick) : '';
-      for (const [k, v] of Object.entries(mutes)) {
-        if (!v || (v.until !== -1 && v.until <= now)) continue;
-        if ((target && k === target) || (v.uid && v.uid === dev.uid) || (v.fp && v.fp === dev.fp)) return v;
-      }
-      return null;
-    }
-
-    function verifyBan() {
-      if (!myNick || adminMode) return;
-      const b = findActiveBan(myNick);
-      if (b) {
-        const r = b.reason ? ` (${b.reason})` : '';
-        alert(`Вы забанены${r}. Осталось: ${timeLeft(b.until === -1 ? -1 : b.until - Date.now())}`);
-        location.reload();
-      }
-    }
-
-    function buildMsgNode(key, d) {
-      const card = document.createElement('div');
-      card.dataset.key = key;
-      if (picked.has(key)) card.classList.add('picked');
-
-      if (d.sys) {
-        card.className += ' m sys';
-        card.textContent = d.t;
-      } else {
-        const mine = d.n === myNick;
-        card.className += ' m' + (mine ? ' me' : '');
-
-        const author = document.createElement('div');
-        author.className = 'n';
-        author.textContent = d.n;
-        if (d.ns) paintText(author, d.ns);
-        card.appendChild(author);
-
-        if (d.rep) {
-          const quote = document.createElement('div');
-          quote.className = 'rep-box';
-          quote.textContent = `${d.rep.n}: ${d.rep.t}`;
-          card.appendChild(quote);
+        if (willGuess) {
+          const guessDelay = 12000 + Math.random() * 38000;
+          setTimeout(() => {
+            if (!gameState || !gameState.active || gameState.phase !== 'draw' || gameState.word !== word) return;
+            if ((gameState.guessed || {})[b.n]) return;
+            const elapsed = Math.floor((Date.now() - gameState.drawStart) / 1000);
+            const pts = calcSpeedPts(elapsed);
+            gameRef.child('guessed').child(b.n).set(true);
+            const curB = (gameState.scores && gameState.scores[b.n]) || 0;
+            gameRef.child('scores').child(b.n).set(curB + pts);
+            const curD = (gameState.scores && gameState.scores[gameState.drawerNick]) || 0;
+            gameRef.child('scores').child(gameState.drawerNick).set(curD + 20);
+            postSys(`🎉 ${b.n} угадал слово! (+${pts} очков)`);
+          }, guessDelay);
         }
-
-        const body = document.createElement('div');
-        body.textContent = d.t;
-        if (d.tsStyle) {
-          const st = d.tsStyle;
-          if (st.b) body.style.fontWeight = 'bold';
-          else if (st.w) body.style.fontWeight = st.w;
-          if (st.i) body.style.fontStyle = 'italic';
-          if (st.u) body.style.textDecoration = 'underline';
-          paintText(body, st);
-        }
-        if (d.edited) {
-          const mark = document.createElement('span');
-          mark.className = 'edited';
-          mark.textContent = '(изм.)';
-          body.appendChild(mark);
-        }
-        card.appendChild(body);
-      }
-
-      card.onclick = e => { if (picked.size > 0) { e.stopPropagation(); togglePick(key); } };
-      card.oncontextmenu = e => {
-        e.preventDefault();
-        if (picked.size > 0) togglePick(key);
-        else showMenu(e.clientX, e.clientY, key, d);
-      };
-
-      let sx = 0, sy = 0, hold = null;
-      card.ontouchstart = e => {
-        sx = e.touches.item(0).clientX; sy = e.touches.item(0).clientY;
-        hold = setTimeout(() => {
-          if (picked.size > 0) togglePick(key);
-          else showMenu(sx, sy, key, d);
-        }, 500);
-      };
-      card.ontouchmove = e => {
-        const dx = e.touches.item(0).clientX - sx, dy = e.touches.item(0).clientY - sy;
-        if (Math.abs(dx) > 10 || Math.abs(dy) > 10) clearTimeout(hold);
-        if (!d.sys && picked.size === 0 && Math.abs(dx) > Math.abs(dy)) {
-          const mine = d.n === myNick;
-          if ((mine && dx > 0) || (!mine && dx < 0)) card.style.transform = `translateX(${Math.max(-60, Math.min(60, dx))}px)`;
-        }
-      };
-      card.ontouchend = e => {
-        clearTimeout(hold);
-        const dx = e.changedTouches.item(0).clientX - sx;
-        card.style.transform = '';
-        if (!d.sys && picked.size === 0) {
-          const mine = d.n === myNick;
-          if ((mine && dx > 55) || (!mine && dx < -55)) startReply(d.n, d.t);
-        }
-      };
-      return card;
-    }
-
-    function drawMsg(key, d) {
-      msgCache[key] = d;
-      if (d.sys && sysTtl > 0 && d.ts) {
-        const left = (d.ts + sysTtl) - Date.now();
-        if (left <= 0) { chatRef.child(key).remove(); return; }
-        setTimeout(() => chatRef.child(key).remove(), left);
-      }
-      feed.appendChild(buildMsgNode(key, d));
-      feed.scrollTop = feed.scrollHeight;
-    }
-    el('go').onclick = () => {
-      let raw = nickBox.value.trim();
-      if (!raw) return;
-      let adm = false;
-      if (raw.endsWith('#' + PASS)) {
-        adm = true;
-        raw = raw.slice(0, -(PASS.length + 1)).trim();
-      }
-      if (!raw) return (el('err').textContent = 'Введи ник перед кодом!');
-      if (raw.length > 30) return (el('err').textContent = 'Ник не должен быть длиннее 30 символов!');
-      const b = findActiveBan(raw);
-      if (!adm && b) {
-        return (el('err').textContent = `Доступ закрыт (бан)! Осталось: ${timeLeft(b.until === -1 ? -1 : b.until - Date.now())}`);
-      }
-      myNick = raw;
-      adminMode = adm;
-      joinTs = Date.now();
-      el('login').style.display = 'none';
-      if (adminMode) el('adm-panel').style.display = 'flex';
-
-      myPresRef = onlineRef.push({ n: myNick, vanish: false });
-      myPresRef.onDisconnect().remove();
-      inputBox.focus();
-    };
-    nickBox.onkeypress = e => { if (e.key === 'Enter') el('go').click(); };
-
-    function renderCmdList() {
-      let box = el('cmd-help');
-      if (!box) {
-        box = document.createElement('div');
-        box.id = 'cmd-help';
-        box.style.cssText = 'background:#1c2836;border-top:1px solid #3a608f;padding:8px 12px;font-size:12px;color:#d0e4ff;display:flex;flex-wrap:wrap;gap:6px;';
-        document.body.insertBefore(box, el('reply-bar'));
-      }
-      const list = [
-        ['.mute ник время [причина]', '.mute '],
-        ['.ban ник время [причина]', '.ban '],
-        ['.unmute ник', '.unmute '],
-        ['.unban ник', '.unban '],
-        ['.spisok', '.spisok'],
-        ['.clear all', '.clear all'],
-        ['.clear ник', '.clear '],
-        ['.clear system время', '.clear system '],
-        ['.vanish', '.vanish']
-      ];
-      box.innerHTML = '<div style="width:100%;color:#8ab4f8;font-weight:bold;">Команды (время: 5s, 10m, 2h, 3d, 1n, f):</div>';
-      list.forEach(([label, fill]) => {
-        const chip = document.createElement('span');
-        chip.textContent = label;
-        chip.style.cssText = 'background:#26384d;padding:4px 8px;border-radius:6px;cursor:pointer;';
-        chip.onclick = () => { inputBox.value = fill; inputBox.focus(); };
-        box.appendChild(chip);
       });
-      box.style.display = 'flex';
     }
 
-    inputBox.oninput = () => {
-      if (adminMode && inputBox.value.startsWith('.')) renderCmdList();
-      else if (el('cmd-help')) el('cmd-help').style.display = 'none';
-    };
+    function renderPlayersList(onlineList) {
+      if (!gameState || !gameState.active) return;
+      const col = el('players-col');
+      col.innerHTML = '';
+      const all = [];
+      const seen = new Set();
+      onlineList.forEach(u => { if (!seen.has(u.n)) { seen.add(u.n); all.push(u); } });
+      (gameState.bots || []).forEach(b => { if (!seen.has(b.n)) { seen.add(b.n); all.push(b); } });
 
-    function findLastDeviceByNick(nick) {
-      const target = low(nick);
-      let found = { uid: '', fp: '' };
-      Object.values(msgCache).forEach(m => {
-        if (m && !m.sys && low(m.n) === target) found = { uid: m.uid || '', fp: m.fp || '' };
+      const sc = gameState.scores || {};
+      all.sort((a, b) => (sc[b.n] || 0) - (sc[a.n] || 0));
+
+      all.forEach((p, idx) => {
+        const card = document.createElement('div');
+        const isGuessed = (gameState.guessed || {})[p.n];
+        const isDraw = gameState.drawerNick === p.n;
+        card.className = 'p-card' + (isGuessed ? ' guessed' : '') + (isDraw ? ' drawing' : '');
+
+        const avObj = { ...(p.av || {}) };
+        if (gameState.crownOwner === p.n) avObj.king = true;
+        const devIcon = p.mob ? '📱' : '💻';
+        const ptsTxt = (p.adm) ? '∞' : (sc[p.n] || 0);
+        const muteTag = mutedUsers.has(low(p.n)) ? ' 🔇' : '';
+
+        card.innerHTML = `${makeAvatarSVG(avObj, 34)}<div class="p-info"><div class="p-name">#${idx + 1} ${p.n}${muteTag} ${devIcon}</div><div style="color:#ffe066;">Очки: ${ptsTxt}</div></div>`;
+        card.onclick = () => {
+          if (p.n === myNick) return;
+          const k = low(p.n);
+          if (mutedUsers.has(k)) { mutedUsers.delete(k); localNote(`🔊 Сообщения ${p.n} снова видны`); }
+          else { mutedUsers.add(k); localNote(`🔇 Вы скрыли сообщения ${p.n} для себя`); }
+          renderPlayersList(onlineList);
+        };
+        col.appendChild(card);
       });
-      return found;
     }
-
-    function runAdminCmd(raw) {
-      if (raw === '.vanish') {
-        vanishMode = !vanishMode;
-        if (myPresRef) myPresRef.update({ vanish: vanishMode });
-        localNote(vanishMode ? '👻 Режим невидимки включён (вы скрыты из онлайна)' : '👁 Режим невидимки выключен');
-        return true;
-      }
-
-      if (raw === '.clear all') {
-        chatRef.remove();
-        postSys('🧹 Администратор очистил весь чат');
-        return true;
-      }
-
-      const mClearSys = raw.match(/^\.clear\s+system\s+(\d+[smhdn]|f)$/i);
-      if (mClearSys) {
-        const dur = parseTime(mClearSys.at(1));
-        if (!dur) return false;
-        cfgRef.child('sysTtl').set(dur.ms);
-        localNote(dur.ms === -1 ? '⏱ Автоудаление системных сообщений отключено' : `⏱ Системные сообщения будут удаляться через ${dur.label}`);
-        return true;
-      }
-
-      const mClearUser = raw.match(/^\.clear\s+(.+)$/i);
-      if (mClearUser) {
-        const target = mClearUser.at(1).trim();
-        let cnt = 0;
-        Object.entries(msgCache).forEach(([k, v]) => {
-          if (v && !v.sys && low(v.n) === low(target)) { chatRef.child(k).remove(); cnt++; }
-        });
-        postSys(`🧹 Удалено сообщений игрока ${target}: ${cnt}`);
-        return true;
-      }
-
-      if (raw === '.spisok') {
-        const box = document.createElement('div');
-        const title = document.createElement('b');
-        title.textContent = '📋 Активные муты и баны (нажми для снятия):';
-        box.appendChild(title);
-        let cnt = 0;
-        Object.entries(mutes).forEach(([k, v]) => {
-          if (v.until === -1 || v.until > Date.now()) {
-            cnt++;
-            const row = document.createElement('div');
-            row.className = 'sp-item';
-            const r = v.reason ? ` | причина: ${v.reason}` : '';
-            row.textContent = `🔇 [МУТ] ${v.orig} — было: ${v.dur}, осталось: ${timeLeft(v.until === -1 ? -1 : v.until - Date.now())}${r}`;
-            row.onclick = () => { inputBox.value = `.unmute ${v.orig}`; inputBox.focus(); };
-            box.appendChild(row);
-          }
-        });
-        Object.entries(bans).forEach(([k, v]) => {
-          if (v.until === -1 || v.until > Date.now()) {
-            cnt++;
-            const row = document.createElement('div');
-            row.className = 'sp-item';
-            const r = v.reason ? ` | причина: ${v.reason}` : '';
-            row.textContent = `🔨 [БАН] ${v.orig} — было: ${v.dur}, осталось: ${timeLeft(v.until === -1 ? -1 : v.until - Date.now())}${r}`;
-            row.onclick = () => { inputBox.value = `.unban ${v.orig}`; inputBox.focus(); };
-            box.appendChild(row);
-          }
-        });
-        if (!cnt) {
-          const empty = document.createElement('div');
-          empty.textContent = 'Список пуст';
-          box.appendChild(empty);
-        }
-        localNote('', box);
-        return true;
-      }
-
-      const mUnmute = raw.match(/^\.unmute\s+(.+)$/i);
-      if (mUnmute) {
-        const target = mUnmute.at(1).trim();
-        mutesRef.child(low(target)).remove();
-        postSys(`🔊 С ${target} снят мут`);
-        return true;
-      }
-
-      const mUnban = raw.match(/^\.unban\s+(.+)$/i);
-      if (mUnban) {
-        const target = mUnban.at(1).trim();
-        bansRef.child(low(target)).remove();
-        postSys(`✅ ${target} разбанен`);
-        return true;
-      }
-
-      const mPunish = raw.match(/^\.(mute|ban)\s+(.+?)\s+(\d+[smhdn]|f)(?:\s+(.+))?$/i);
-      if (mPunish) {
-        const type = mPunish.at(1).toLowerCase();
-        const target = mPunish.at(2).trim();
-        const dur = parseTime(mPunish.at(3));
-        const reason = (mPunish.at(4) || '').trim();
-        if (!dur) return false;
-        const devTarget = findLastDeviceByNick(target);
-        const data = { orig: target, dur: dur.label, reason: reason, uid: devTarget.uid, fp: devTarget.fp, until: dur.ms === -1 ? -1 : Date.now() + dur.ms };
-        const rTxt = reason ? ` — причина: ${reason}` : '';
-        if (type === 'mute') {
-          mutesRef.child(low(target)).set(data);
-          postSys(`🔇 ${target} получил мут (${dur.label})${rTxt}`);
-        } else {
-          bansRef.child(low(target)).set(data);
-          postSys(`🔨 ${target} забанен (${dur.label})${rTxt}`);
-        }
-        return true;
-      }
-      return false;
-    }
-
-    function send() {
-      const raw = inputBox.value.trim();
-      if (!raw || !myNick || !chatRef) return;
-
-      if (adminMode && raw.startsWith('.') && raw.length > 1) {
-        if (!runAdminCmd(raw)) localNote('⚠️ Неизвестная команда! Введи . чтобы увидеть список.');
-        inputBox.value = '';
-        if (el('cmd-help')) el('cmd-help').style.display = 'none';
-        return;
-      }
-
-      if (!adminMode) {
-        const m = findActiveMute(myNick);
-        if (m) {
-          const r = m.reason ? ` (${m.reason})` : '';
-          localNote(`🔇 У вас мут${r}! Осталось: ${timeLeft(m.until === -1 ? -1 : m.until - Date.now())}`);
-          return;
-        }
-      }
-
-      if (raw.length > 75) {
-        localNote(`⚠️ Лимит 75 символов (сейчас ${raw.length})!`);
-        return;
-      }
-
-      if (editKey) {
-        chatRef.child(editKey).update({ t: raw, edited: true });
-        editKey = null;
-        el('reply-bar').style.display = 'none';
-        inputBox.value = '';
-        return;
-      }
-
-      const item = { n: myNick, t: raw, ts: Date.now(), uid: dev.uid, fp: dev.fp };
-      if (replyObj) { item.rep = replyObj; replyObj = null; el('reply-bar').style.display = 'none'; }
-      if (adminMode) {
-        if (myStyle.nick.hex) item.ns = myStyle.nick;
-        if (myStyle.text.hex || myStyle.text.b || myStyle.text.i || myStyle.text.u || myStyle.text.w !== '400') item.tsStyle = myStyle.text;
-      }
-      chatRef.push(item);
-      inputBox.value = '';
-      if (el('cmd-help')) el('cmd-help').style.display = 'none';
-    }
-
-    el('send').onclick = send;
-    inputBox.onkeypress = e => { if (e.key === 'Enter') send(); };
-  </script>
-</body>
-</html>
