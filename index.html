@@ -3,33 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Талкрум — Пантумло рум (Talkroom)</title>
+  <title>Talkroom</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
     body { background: #121212; color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; user-select: none; }
     #login { position: fixed; inset: 0; background: #121212; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; z-index: 60; }
     input, select { padding: 12px 14px; font-size: 16px; border-radius: 10px; border: 1px solid #333; background: #1e1e1e; color: #fff; outline: none; }
     #nick { width: 100%; max-width: 310px; text-align: center; }
     button { padding: 12px 18px; font-size: 16px; border-radius: 10px; border: none; background: #2b5278; color: #fff; cursor: pointer; font-weight: bold; }
+    #top-bar { background: #181818; border-bottom: 1px solid #282828; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #aaa; z-index: 20; }
+    #pin-bar { display: none; background: #1c2836; border-bottom: 1px solid #3a608f; padding: 8px 14px; font-size: 13px; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; z-index: 19; }
+    #sel-bar { display: none; background: #2b5278; padding: 8px 14px; font-size: 14px; align-items: center; justify-content: space-between; gap: 8px; z-index: 25; }
     #msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-    .m { background: #1e1e1e; padding: 10px 14px; border-radius: 14px; max-width: 85%; align-self: flex-start; word-wrap: break-word; font-size: 16px; transition: transform 0.1s; }
+    .m { background: #1e1e1e; padding: 10px 14px; border-radius: 14px; max-width: 85%; align-self: flex-start; word-wrap: break-word; font-size: 16px; transition: transform 0.1s; border: 2px solid transparent; }
     .m.me { background: #2b5278; align-self: flex-end; }
     .m.sys { align-self: center; background: #252525; color: #aaa; font-size: 13px; text-align: center; max-width: 95%; }
     .m.priv { align-self: center; background: #1c2836; border: 1px solid #3a608f; color: #d0e4ff; font-size: 14px; max-width: 95%; }
+    .m.picked { border-color: #6ab2f2 !important; background: #22354a !important; }
     .sp-item { padding: 6px 8px; margin-top: 5px; background: #26384d; border-radius: 6px; cursor: pointer; }
     .n { font-size: 13px; color: #6ab2f2; margin-bottom: 4px; font-weight: bold; display: inline-block; }
+    .edited { font-size: 11px; color: #999; margin-left: 6px; }
     .rep-box { border-left: 3px solid #6ab2f2; background: rgba(0,0,0,0.25); padding: 4px 8px; border-radius: 4px; font-size: 12px; margin-bottom: 5px; color: #ccc; }
     .grad { background-size: 300% 300%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: flow var(--spd, 4s) linear infinite; }
     @keyframes flow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
     #reply-bar { display: none; background: #1e2a38; padding: 8px 14px; font-size: 13px; align-items: center; justify-content: space-between; border-top: 1px solid #2b5278; }
     #bar { display: flex; padding: 10px; background: #1a1a1a; border-top: 1px solid #2a2a2a; gap: 8px; }
     #txt { flex: 1; min-width: 0; }
-    #ctx { position: fixed; background: #222; border: 1px solid #444; border-radius: 10px; padding: 6px; display: none; flex-direction: column; gap: 4px; z-index: 50; min-width: 175px; box-shadow: 0 4px 15px rgba(0,0,0,0.6); }
+    #ctx { position: fixed; background: #222; border: 1px solid #444; border-radius: 10px; padding: 6px; display: none; flex-direction: column; gap: 4px; z-index: 50; min-width: 180px; box-shadow: 0 4px 15px rgba(0,0,0,0.6); }
     .ctx-time { font-size: 12px; color: #888; padding: 4px 10px; border-bottom: 1px solid #333; text-align: center; }
     .ctx-btn { background: none; text-align: left; padding: 8px 10px; font-size: 14px; border-radius: 6px; font-weight: normal; }
     .ctx-btn:hover { background: #333; }
     .ctx-adm { color: #ff7b7b; }
-    #adm-panel { position: fixed; top: 15px; right: 15px; width: 260px; background: #1c1c1c; border: 1px solid #444; border-radius: 12px; z-index: 40; display: none; flex-direction: column; box-shadow: 0 4px 20px rgba(0,0,0,0.7); }
+    #adm-panel { position: fixed; top: 45px; right: 15px; width: 260px; background: #1c1c1c; border: 1px solid #444; border-radius: 12px; z-index: 40; display: none; flex-direction: column; box-shadow: 0 4px 20px rgba(0,0,0,0.7); }
     #adm-head { padding: 8px 12px; background: #2b5278; border-radius: 11px 11px 0 0; display: flex; justify-content: space-between; align-items: center; cursor: move; font-size: 14px; font-weight: bold; touch-action: none; }
     #adm-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
     .row { display: flex; gap: 6px; align-items: center; }
@@ -40,12 +45,32 @@
     .st-btn.act { background: #3a608f; }
     #err { color: #ff6b6b; font-size: 14px; text-align: center; }
   </style>
-</head><body>
+</head>
+<body>
   <div id="login">
     <h2>Введи ник (до 30 симв.)</h2>
     <input id="nick" placeholder="Твой ник..." maxlength="45">
     <button id="go">Войти в чат</button>
     <div id="err"></div>
+  </div>
+
+  <div id="top-bar">
+    <span id="room-title">Talkroom</span>
+    <span id="online-cnt">В сети: 0</span>
+  </div>
+
+  <div id="pin-bar">
+    <span id="pin-text" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+    <button id="pin-unpin" style="display:none;padding:2px 8px;font-size:12px;background:#3a608f;">✕</button>
+  </div>
+
+  <div id="sel-bar">
+    <span id="sel-cnt">Выбрано: 0</span>
+    <div style="display:flex;gap:6px;">
+      <button id="sel-copy" style="padding:4px 10px;font-size:13px;background:#1e3a57;">📋 Копировать</button>
+      <button id="sel-del" style="padding:4px 10px;font-size:13px;background:#8f2d2d;">🗑 Удалить</button>
+      <button id="sel-cancel" style="padding:4px 10px;font-size:13px;background:#333;">✕</button>
+    </div>
   </div>
 
   <div id="adm-panel">
@@ -91,34 +116,62 @@
     <button id="send">➤</button>
   </div>
   <div id="ctx"></div>
+
   <script>
-    const SECRET = "Dusena777&";
-    let myNick = "", isAdmin = false, chatRef = null, bansRef = null, mutesRef = null, kicksRef = null;
-    let bans = {}, mutes = {}, replyObj = null, admTab = "nick", joinTime = Date.now();
-    let styles = {
+    const PASS = "Dusena777&";
+    let myNick = "", adminMode = false, vanishMode = false;
+    let chatRef, bansRef, mutesRef, kicksRef, onlineRef, pinRef, cfgRef;
+    let bans = {}, mutes = {}, msgCache = {}, picked = new Set();
+    let replyObj = null, editKey = null, admTab = "nick", joinTs = Date.now(), sysTtl = -1;
+    let myPresRef = null;
+    let myStyle = {
       nick: { hex: "", spd: 15 },
       text: { hex: "", spd: 15, b: false, i: false, u: false, w: "400" }
     };
 
-    const $ = id => document.getElementById(id);
-    const nickIn = $('nick'), txt = $('txt'), msgs = $('msgs'), ctx = $('ctx');
+    const el = id => document.getElementById(id);
+    const nickBox = el('nick'), inputBox = el('txt'), feed = el('msgs'), menu = el('ctx');
 
-    function normNick(s) { return s.trim().toLowerCase(); }
+    // ID и отпечаток устройства
+    function getDevInfo() {
+      let uid = localStorage.getItem('tr_uid');
+      if (!uid) {
+        uid = 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        localStorage.setItem('tr_uid', uid);
+      }
+      const rawFp = [
+        navigator.userAgent,
+        screen.width + 'x' + screen.height,
+        screen.colorDepth,
+        Intl.DateTimeFormat().resolvedOptions().timeZone,
+        navigator.language,
+        navigator.hardwareConcurrency || 0
+      ].join('|');
+      let h = 0;
+      for (let i = 0; i < rawFp.length; i++) {
+        h = ((h << 5) - h) + rawFp.charCodeAt(i);
+        h |= 0;
+      }
+      return { uid: uid, fp: 'fp_' + Math.abs(h).toString(36) };
+    }
+    const dev = getDevInfo();
 
-    function parseDuration(str) {
+    function low(s) { return s.trim().toLowerCase(); }
+
+    function parseTime(str) {
       if (!str) return null;
       str = str.trim().toLowerCase();
       if (str === 'f') return { ms: -1, label: 'навсегда' };
-      const m = str.match(/^(\d+)([mhdn])$/);
+      const m = str.match(/^(\d+)([smhdn])$/);
       if (!m) return null;
-      const num = parseInt(m.at(1)), unit = m.at(2);
-      const map = { m: 60000, h: 3600000, d: 86400000, n: 604800000 };
-      return { ms: num * map[unit], label: num + unit };
+      const n = parseInt(m.at(1)), u = m.at(2);
+      const mult = { s: 1000, m: 60000, h: 3600000, d: 86400000, n: 604800000 };
+      return { ms: n * mult[u], label: n + u };
     }
 
-    function fmtLeft(ms) {
+    function timeLeft(ms) {
       if (ms < 0) return 'навсегда';
-      if (ms <= 0) return 'истекло';
+      if (ms <= 0) return '0с';
       const s = Math.ceil(ms / 1000);
       if (s < 60) return s + 'с';
       const m = Math.ceil(s / 60);
@@ -128,191 +181,225 @@
       return Math.ceil(h / 24) + 'д';
     }
 
-    function applyColorStyle(el, cfg) {
+    function paintText(node, cfg) {
       if (!cfg || !cfg.hex) return;
-      const val = cfg.hex.trim();
-      const spdSec = (60 / Math.max(1, cfg.spd || 15)).toFixed(2) + 's';
-      el.style.setProperty('--spd', spdSec);
-      if (val.toLowerCase() === 'rgb') {
-        el.classList.add('grad');
-        el.style.backgroundImage = 'linear-gradient(90deg, #ff0000, #ff9900, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)';
-      } else if (val.includes(',')) {
-        const cols = val.split(',').map(c => c.trim()).filter(Boolean).map(c => c.startsWith('#') ? c : '#' + c);
-        if (cols.length > 1) {
-          el.classList.add('grad');
-          el.style.backgroundImage = `linear-gradient(90deg, ${cols.join(', ')}, ${cols.at(0)})`;
+      const v = cfg.hex.trim();
+      const sec = (60 / Math.max(1, cfg.spd || 15)).toFixed(2) + 's';
+      node.style.setProperty('--spd', sec);
+      if (v.toLowerCase() === 'rgb') {
+        node.classList.add('grad');
+        node.style.backgroundImage = 'linear-gradient(90deg, #ff0000, #ff9900, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)';
+      } else if (v.includes(',')) {
+        const list = v.split(',').map(c => c.trim()).filter(Boolean).map(c => c.startsWith('#') ? c : '#' + c);
+        if (list.length > 1) {
+          node.classList.add('grad');
+          node.style.backgroundImage = `linear-gradient(90deg, ${list.join(', ')}, ${list.at(0)})`;
         }
       } else {
-        el.style.color = val.startsWith('#') ? val : '#' + val;
+        node.style.color = v.startsWith('#') ? v : '#' + v;
       }
     }
 
-    function updatePreview() {
-      const box = $('preview-box');
+    function refreshPreview() {
+      const box = el('preview-box');
       box.style.background = ''; box.style.backgroundImage = '';
-      const val = $('hex-in').value.trim();
-      const spdSec = (60 / Math.max(1, parseInt($('spd-in').value) || 15)).toFixed(2) + 's';
-      box.style.setProperty('--spd', spdSec);
-      if (val.toLowerCase() === 'rgb') {
+      const v = el('hex-in').value.trim();
+      const sec = (60 / Math.max(1, parseInt(el('spd-in').value) || 15)).toFixed(2) + 's';
+      box.style.setProperty('--spd', sec);
+      if (v.toLowerCase() === 'rgb') {
         box.style.backgroundImage = 'linear-gradient(90deg, red, orange, yellow, green, cyan, blue, violet, red)';
-      } else if (val.includes(',')) {
-        const cols = val.split(',').map(c => c.trim()).filter(Boolean).map(c => c.startsWith('#') ? c : '#' + c);
-        if (cols.length > 1) box.style.backgroundImage = `linear-gradient(90deg, ${cols.join(', ')}, ${cols.at(0)})`;
-      } else if (val) {
-        box.style.background = val.startsWith('#') ? val : '#' + val;
+      } else if (v.includes(',')) {
+        const list = v.split(',').map(c => c.trim()).filter(Boolean).map(c => c.startsWith('#') ? c : '#' + c);
+        if (list.length > 1) box.style.backgroundImage = `linear-gradient(90deg, ${list.join(', ')}, ${list.at(0)})`;
+      } else if (v) {
+        box.style.background = v.startsWith('#') ? v : '#' + v;
       }
     }
 
-    $('hex-in').oninput = updatePreview;
-    $('spd-in').oninput = updatePreview;
+    el('hex-in').oninput = refreshPreview;
+    el('spd-in').oninput = refreshPreview;
 
-    function switchTab(t) {
+    function openStyleTab(t) {
       admTab = t;
-      $('tab-nick').classList.toggle('act', t === 'nick');
-      $('tab-text').classList.toggle('act', t === 'text');
-      $('text-opts').style.display = t === 'text' ? 'flex' : 'none';
-      $('hex-in').value = styles[t].hex;
-      $('spd-in').value = styles[t].spd;
-      updatePreview();
+      el('tab-nick').classList.toggle('act', t === 'nick');
+      el('tab-text').classList.toggle('act', t === 'text');
+      el('text-opts').style.display = t === 'text' ? 'flex' : 'none';
+      el('hex-in').value = myStyle[t].hex;
+      el('spd-in').value = myStyle[t].spd;
+      refreshPreview();
     }
-    $('tab-nick').onclick = () => switchTab('nick');
-    $('tab-text').onclick = () => switchTab('text');
+    el('tab-nick').onclick = () => openStyleTab('nick');
+    el('tab-text').onclick = () => openStyleTab('text');
 
     ['b', 'i', 'u'].forEach(k => {
-      $('st-' + k).onclick = () => {
-        styles.text[k] = !styles.text[k];
-        $('st-' + k).classList.toggle('act', styles.text[k]);
+      el('st-' + k).onclick = () => {
+        myStyle.text[k] = !myStyle.text[k];
+        el('st-' + k).classList.toggle('act', myStyle.text[k]);
       };
     });
-    $('st-w').onchange = () => { styles.text.w = $('st-w').value; };
-    $('apply-st').onclick = () => {
-      styles[admTab].hex = $('hex-in').value.trim();
-      styles[admTab].spd = parseInt($('spd-in').value) || 15;
-      addLocalMsg(`✅ Стиль (${admTab === 'nick' ? 'Ник' : 'Текст'}) обновлен!`);
+    el('st-w').onchange = () => { myStyle.text.w = el('st-w').value; };
+    el('apply-st').onclick = () => {
+      myStyle[admTab].hex = el('hex-in').value.trim();
+      myStyle[admTab].spd = parseInt(el('spd-in').value) || 15;
+      localNote(`Стиль (${admTab === 'nick' ? 'Ник' : 'Текст'}) применён`);
     };
 
-    $('adm-min').onclick = () => {
-      const b = $('adm-body');
-      const hidden = b.style.display === 'none';
-      b.style.display = hidden ? 'flex' : 'none';
-      $('adm-min').textContent = hidden ? '—' : '+';
+    el('adm-min').onclick = () => {
+      const b = el('adm-body');
+      const off = b.style.display === 'none';
+      b.style.display = off ? 'flex' : 'none';
+      el('adm-min').textContent = off ? '—' : '+';
     };
 
-    let drag = false, dx = 0, dy = 0;
-    const panel = $('adm-panel'), head = $('adm-head');
-    const startDrag = (cx, cy) => { drag = true; dx = cx - panel.offsetLeft; dy = cy - panel.offsetTop; };
-    const moveDrag = (cx, cy) => {
-      if (!drag) return;
-      panel.style.left = Math.max(0, Math.min(window.innerWidth - panel.offsetWidth, cx - dx)) + 'px';
-      panel.style.top = Math.max(0, Math.min(window.innerHeight - panel.offsetHeight, cy - dy)) + 'px';
-      panel.style.right = 'auto';
+    // Перетаскивание окна стиля
+    let dragging = false, offX = 0, offY = 0;
+    const win = el('adm-panel'), bar = el('adm-head');
+    const grab = (x, y) => { dragging = true; offX = x - win.offsetLeft; offY = y - win.offsetTop; };
+    const dragMove = (x, y) => {
+      if (!dragging) return;
+      win.style.left = Math.max(0, Math.min(window.innerWidth - win.offsetWidth, x - offX)) + 'px';
+      win.style.top = Math.max(0, Math.min(window.innerHeight - win.offsetHeight, y - offY)) + 'px';
+      win.style.right = 'auto';
     };
-    head.onmousedown = e => startDrag(e.clientX, e.clientY);
-    window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
-    window.addEventListener('mouseup', () => drag = false);
-    head.ontouchstart = e => startDrag(e.touches.item(0).clientX, e.touches.item(0).clientY);
-    window.addEventListener('touchmove', e => { if (drag) moveDrag(e.touches.item(0).clientX, e.touches.item(0).clientY); });
-    window.addEventListener('touchend', () => drag = false);
+    bar.onmousedown = e => grab(e.clientX, e.clientY);
+    window.addEventListener('mousemove', e => dragMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', () => dragging = false);
+    bar.ontouchstart = e => grab(e.touches.item(0).clientX, e.touches.item(0).clientY);
+    window.addEventListener('touchmove', e => { if (dragging) dragMove(e.touches.item(0).clientX, e.touches.item(0).clientY); });
+    window.addEventListener('touchend', () => dragging = false);
 
-    function addLocalMsg(text, htmlNode = null) {
-      const div = document.createElement('div');
-      div.className = 'm priv';
-      if (htmlNode) div.appendChild(htmlNode);
-      else div.textContent = text;
-      msgs.appendChild(div);
-      msgs.scrollTop = msgs.scrollHeight;
+    function localNote(text, node = null) {
+      const box = document.createElement('div');
+      box.className = 'm priv';
+      if (node) box.appendChild(node);
+      else box.textContent = text;
+      feed.appendChild(box);
+      feed.scrollTop = feed.scrollHeight;
     }
 
-    function setReply(nick, text) {
+    function startReply(nick, text) {
+      editKey = null;
       replyObj = { n: nick, t: text };
-      $('reply-txt').textContent = `Ответ ${nick}: ${text.slice(0, 35)}${text.length > 35 ? '...' : ''}`;
-      $('reply-bar').style.display = 'flex';
-      txt.focus();
+      el('reply-txt').textContent = `Ответ ${nick}: ${text.slice(0, 35)}${text.length > 35 ? '...' : ''}`;
+      el('reply-bar').style.display = 'flex';
+      inputBox.focus();
     }
-    $('reply-cancel').onclick = () => { replyObj = null; $('reply-bar').style.display = 'none'; };
 
-    function openCtx(x, y, key, data) {
-      ctx.innerHTML = '';
-      const timeDiv = document.createElement('div');
-      timeDiv.className = 'ctx-time';
-      const dt = new Date(data.ts || Date.now());
-      timeDiv.textContent = 'Время: ' + dt.toLocaleTimeString('ru-RU');
-      ctx.appendChild(timeDiv);
+    function startEdit(key, text) {
+      replyObj = null;
+      editKey = key;
+      el('reply-txt').textContent = `Редактирование: ${text.slice(0, 35)}...`;
+      el('reply-bar').style.display = 'flex';
+      inputBox.value = text;
+      inputBox.focus();
+    }
 
-      const addBtn = (label, fn, adm = false) => {
+    el('reply-cancel').onclick = () => {
+      replyObj = null;
+      if (editKey) { editKey = null; inputBox.value = ''; }
+      el('reply-bar').style.display = 'none';
+    };
+
+    // Режим выбора нескольких сообщений
+    function togglePick(key) {
+      const card = document.querySelector(`[data-key="${key}"]`);
+      if (picked.has(key)) {
+        picked.delete(key);
+        if (card) card.classList.remove('picked');
+      } else {
+        picked.add(key);
+        if (card) card.classList.add('picked');
+      }
+      if (picked.size > 0) {
+        el('sel-cnt').textContent = `Выбрано: ${picked.size}`;
+        el('sel-bar').style.display = 'flex';
+        el('sel-del').style.display = adminMode ? 'inline-block' : 'none';
+      } else {
+        stopPick();
+      }
+    }
+
+    function stopPick() {
+      picked.clear();
+      document.querySelectorAll('.m.picked').forEach(x => x.classList.remove('picked'));
+      el('sel-bar').style.display = 'none';
+    }
+
+    el('sel-cancel').onclick = stopPick;
+    el('sel-copy').onclick = () => {
+      const out = [];
+      picked.forEach(k => {
+        const d = msgCache[k];
+        if (d) out.push(d.sys ? d.t : `${d.n}: ${d.t}`);
+      });
+      navigator.clipboard.writeText(out.join('\n'));
+      stopPick();
+    };
+    el('sel-del').onclick = () => {
+      if (!adminMode) return;
+      picked.forEach(k => chatRef.child(k).remove());
+      stopPick();
+    };
+
+    function showMenu(x, y, key, d) {
+      menu.innerHTML = '';
+      const tm = document.createElement('div');
+      tm.className = 'ctx-time';
+      tm.textContent = 'Время: ' + new Date(d.ts || Date.now()).toLocaleTimeString('ru-RU');
+      menu.appendChild(tm);
+
+      const add = (txtLabel, fn, red = false) => {
         const b = document.createElement('button');
-        b.className = 'ctx-btn' + (adm ? ' ctx-adm' : '');
-        b.textContent = label;
-        b.onclick = () => { ctx.style.display = 'none'; fn(); };
-        ctx.appendChild(b);
+        b.className = 'ctx-btn' + (red ? ' ctx-adm' : '');
+        b.textContent = txtLabel;
+        b.onclick = () => { menu.style.display = 'none'; fn(); };
+        menu.appendChild(b);
       };
 
-      addBtn('↩ Ответить', () => setReply(data.n, data.t));
-      addBtn('📋 Копировать текст', () => navigator.clipboard.writeText(data.t));
+      add('☑️ Выбрать', () => togglePick(key));
 
-      if (isAdmin) {
-        addBtn('👤 Копировать ник', () => navigator.clipboard.writeText(data.n), true);
-        addBtn('🗑 Удалить', () => chatRef.child(key).remove(), true);
-        addBtn('👢 Кик', () => {
-          kicksRef.child(normNick(data.n)).set(Date.now());
-          chatRef.push({ sys: true, t: `👢 Администратор кикнул ${data.n}`, ts: Date.now() });
-        }, true);
-        addBtn('🔇 Мут', () => { txt.value = `.mute ${data.n} `; txt.focus(); }, true);
-        addBtn('🔨 Бан', () => { txt.value = `.ban ${data.n} `; txt.focus(); }, true);
+      if (!d.sys) {
+        add('↩ Ответить', () => startReply(d.n, d.t));
+        add('📋 Копировать текст', () => navigator.clipboard.writeText(d.t));
+        if (d.n === myNick && d.uid === dev.uid) {
+          add('✏️ Изменить', () => startEdit(key, d.t));
+        }
+      } else {
+        add('📋 Копировать', () => navigator.clipboard.writeText(d.t));
       }
 
-      ctx.style.display = 'flex';
-      ctx.style.left = Math.min(window.innerWidth - 185, Math.max(5, x)) + 'px';
-      ctx.style.top = Math.min(window.innerHeight - 260, Math.max(5, y)) + 'px';
-    }
-    window.addEventListener('click', e => { if (!ctx.contains(e.target)) ctx.style.display = 'none'; });
-        function openCtx(x, y, key, data) {
-      ctx.innerHTML = '';
-      const timeDiv = document.createElement('div');
-      timeDiv.className = 'ctx-time';
-      const dt = new Date(data.ts || Date.now());
-      timeDiv.textContent = 'Время: ' + dt.toLocaleTimeString('ru-RU');
-      ctx.appendChild(timeDiv);
-
-      const addBtn = (label, fn, adm = false) => {
-        const b = document.createElement('button');
-        b.className = 'ctx-btn' + (adm ? ' ctx-adm' : '');
-        b.textContent = label;
-        b.onclick = () => { ctx.style.display = 'none'; fn(); };
-        ctx.appendChild(b);
-      };
-
-      addBtn('↩ Ответить', () => setReply(data.n, data.t));
-      addBtn('📋 Копировать текст', () => navigator.clipboard.writeText(data.t));
-
-      if (isAdmin) {
-        addBtn('👤 Копировать ник', () => navigator.clipboard.writeText(data.n), true);
-        addBtn('🗑 Удалить', () => chatRef.child(key).remove(), true);
-        addBtn('👢 Кик', () => {
-          kicksRef.child(normNick(data.n)).set(Date.now());
-          chatRef.push({ sys: true, t: `👢 Администратор кикнул ${data.n}`, ts: Date.now() });
-        }, true);
-        addBtn('🔇 Мут', () => { txt.value = `.mute ${data.n} `; txt.focus(); }, true);
-        addBtn('🔨 Бан', () => { txt.value = `.ban ${data.n} `; txt.focus(); }, true);
+      if (adminMode) {
+        add('📌 Закрепить', () => pinRef.set({ key: key, n: d.n || 'Система', t: d.t }), true);
+        add('🗑 Удалить', () => chatRef.child(key).remove(), true);
+        if (!d.sys) {
+          add('👤 Копировать ник', () => navigator.clipboard.writeText(d.n), true);
+          add('👢 Кик', () => {
+            kicksRef.child(low(d.n)).set(Date.now());
+            postSys(`👢 Администратор кикнул ${d.n}`);
+          }, true);
+          add('🔇 Мут', () => { inputBox.value = `.mute ${d.n} `; inputBox.focus(); }, true);
+          add('🔨 Бан', () => { inputBox.value = `.ban ${d.n} `; inputBox.focus(); }, true);
+        }
       }
 
-      ctx.style.display = 'flex';
-      const w = ctx.offsetWidth || 185;
-      const h = ctx.offsetHeight || 310;
+      menu.style.display = 'flex';
+      const w = menu.offsetWidth || 185;
+      const h = menu.offsetHeight || 320;
       const left = Math.min(window.innerWidth - w - 8, Math.max(8, x));
       const top = (y + h > window.innerHeight - 8) ? Math.max(8, y - h) : Math.max(8, y);
-      ctx.style.left = left + 'px';
-      ctx.style.top = top + 'px';
+      menu.style.left = left + 'px';
+      menu.style.top = top + 'px';
     }
+    window.addEventListener('click', e => { if (!menu.contains(e.target)) menu.style.display = 'none'; });
 
-    function loadScript(src, cb) {
+    function loadLib(src, done) {
       const s = document.createElement('script');
-      s.src = src; s.onload = cb; document.head.appendChild(s);
+      s.src = src; s.onload = done; document.head.appendChild(s);
     }
 
-    const base = "https://www.gstatic." + "com/firebasejs/10.13.2/";
-    loadScript(base + "firebase-app-compat.js", () => {
-      loadScript(base + "firebase-database-compat.js", () => {
+    const cdn = "https://www.gstatic." + "com/firebasejs/10.13.2/";
+    loadLib(cdn + "firebase-app-compat.js", () => {
+      loadLib(cdn + "firebase-database-compat.js", () => {
         firebase.initializeApp({
           apiKey: "AIzaSyAhwboGDMH15IxSWKW4ZmLtQYyHaDVgdUE",
           authDomain: "dusena-c7183." + "firebaseapp.com",
@@ -327,271 +414,410 @@
         bansRef = db.ref('bans');
         mutesRef = db.ref('mutes');
         kicksRef = db.ref('kicks');
+        onlineRef = db.ref('online');
+        pinRef = db.ref('pinned');
+        cfgRef = db.ref('config');
 
-        bansRef.on('value', s => { bans = s.val() || {}; checkMyBan(); });
+        cfgRef.child('sysTtl').on('value', s => { sysTtl = s.val() || -1; });
+
+        pinRef.on('value', s => {
+          const p = s.val();
+          if (p && p.t) {
+            el('pin-text').textContent = `📌 ${p.n}: ${p.t}`;
+            el('pin-bar').style.display = 'flex';
+            el('pin-unpin').style.display = adminMode ? 'inline-block' : 'none';
+            el('pin-bar').onclick = e => {
+              if (e.target === el('pin-unpin')) return;
+              const target = document.querySelector(`[data-key="${p.key}"]`);
+              if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            };
+          } else {
+            el('pin-bar').style.display = 'none';
+          }
+        });
+        el('pin-unpin').onclick = () => { if (adminMode) pinRef.remove(); };
+
+        onlineRef.on('value', s => {
+          const obj = s.val() || {};
+          const visible = Object.values(obj).filter(u => u && !u.vanish);
+          el('online-cnt').textContent = `В сети: ${visible.length}`;
+        });
+
+        bansRef.on('value', s => { bans = s.val() || {}; verifyBan(); });
         mutesRef.on('value', s => { mutes = s.val() || {}; });
         kicksRef.on('value', s => {
           const k = s.val() || {};
-          if (myNick && !isAdmin && k[normNick(myNick)] > joinTime) {
+          if (myNick && !adminMode && k[low(myNick)] > joinTs) {
             alert('Вас кикнул администратор!');
             location.reload();
           }
         });
 
-        chatRef.limitToLast(100).on('child_added', snap => renderMsg(snap.key, snap.val()));
+        chatRef.limitToLast(100).on('child_added', snap => drawMsg(snap.key, snap.val()));
+        chatRef.on('child_changed', snap => {
+          msgCache[snap.key] = snap.val();
+          const old = document.querySelector(`[data-key="${snap.key}"]`);
+          if (old) {
+            const fresh = buildMsgNode(snap.key, snap.val());
+            old.replaceWith(fresh);
+          }
+        });
         chatRef.on('child_removed', snap => {
-          const el = document.querySelector(`[data-key="${snap.key}"]`);
-          if (el) el.remove();
+          delete msgCache[snap.key];
+          picked.delete(snap.key);
+          const node = document.querySelector(`[data-key="${snap.key}"]`);
+          if (node) node.remove();
         });
       });
     });
 
-    function checkMyBan() {
-      if (!myNick || isAdmin) return;
-      const b = bans[normNick(myNick)];
-      if (b && (b.until === -1 || b.until > Date.now())) {
-        alert(`Вы забанены (${b.dur}). Осталось: ${fmtLeft(b.until === -1 ? -1 : b.until - Date.now())}`);
+    function postSys(text) {
+      const ref = chatRef.push({ sys: true, t: text, ts: Date.now() });
+      if (sysTtl > 0) setTimeout(() => ref.remove(), sysTtl);
+    }
+
+    function findActiveBan(nick) {
+      const now = Date.now(), target = nick ? low(nick) : '';
+      for (const [k, v] of Object.entries(bans)) {
+        if (!v || (v.until !== -1 && v.until <= now)) continue;
+        if ((target && k === target) || (v.uid && v.uid === dev.uid) || (v.fp && v.fp === dev.fp)) return v;
+      }
+      return null;
+    }
+
+    function findActiveMute(nick) {
+      const now = Date.now(), target = nick ? low(nick) : '';
+      for (const [k, v] of Object.entries(mutes)) {
+        if (!v || (v.until !== -1 && v.until <= now)) continue;
+        if ((target && k === target) || (v.uid && v.uid === dev.uid) || (v.fp && v.fp === dev.fp)) return v;
+      }
+      return null;
+    }
+
+    function verifyBan() {
+      if (!myNick || adminMode) return;
+      const b = findActiveBan(myNick);
+      if (b) {
+        const r = b.reason ? ` (${b.reason})` : '';
+        alert(`Вы забанены${r}. Осталось: ${timeLeft(b.until === -1 ? -1 : b.until - Date.now())}`);
         location.reload();
       }
     }
-    function renderMsg(key, d) {
-      const div = document.createElement('div');
-      div.dataset.key = key;
+
+    function buildMsgNode(key, d) {
+      const card = document.createElement('div');
+      card.dataset.key = key;
+      if (picked.has(key)) card.classList.add('picked');
+
       if (d.sys) {
-        div.className = 'm sys';
-        div.textContent = d.t;
-        msgs.appendChild(div);
-        msgs.scrollTop = msgs.scrollHeight;
-        return;
+        card.className += ' m sys';
+        card.textContent = d.t;
+      } else {
+        const mine = d.n === myNick;
+        card.className += ' m' + (mine ? ' me' : '');
+
+        const author = document.createElement('div');
+        author.className = 'n';
+        author.textContent = d.n;
+        if (d.ns) paintText(author, d.ns);
+        card.appendChild(author);
+
+        if (d.rep) {
+          const quote = document.createElement('div');
+          quote.className = 'rep-box';
+          quote.textContent = `${d.rep.n}: ${d.rep.t}`;
+          card.appendChild(quote);
+        }
+
+        const body = document.createElement('div');
+        body.textContent = d.t;
+        if (d.tsStyle) {
+          const st = d.tsStyle;
+          if (st.b) body.style.fontWeight = 'bold';
+          else if (st.w) body.style.fontWeight = st.w;
+          if (st.i) body.style.fontStyle = 'italic';
+          if (st.u) body.style.textDecoration = 'underline';
+          paintText(body, st);
+        }
+        if (d.edited) {
+          const mark = document.createElement('span');
+          mark.className = 'edited';
+          mark.textContent = '(изм.)';
+          body.appendChild(mark);
+        }
+        card.appendChild(body);
       }
-      const isMine = d.n === myNick;
-      div.className = 'm' + (isMine ? ' me' : '');
 
-      const nickEl = document.createElement('div');
-      nickEl.className = 'n';
-      nickEl.textContent = d.n;
-      if (d.ns) applyColorStyle(nickEl, d.ns);
-      div.appendChild(nickEl);
-
-      if (d.rep) {
-        const rb = document.createElement('div');
-        rb.className = 'rep-box';
-        rb.textContent = `${d.rep.n}: ${d.rep.t}`;
-        div.appendChild(rb);
-      }
-
-      const textEl = document.createElement('div');
-      textEl.textContent = d.t;
-      if (d.tsStyle) {
-        const st = d.tsStyle;
-        if (st.b) textEl.style.fontWeight = 'bold';
-        else if (st.w) textEl.style.fontWeight = st.w;
-        if (st.i) textEl.style.fontStyle = 'italic';
-        if (st.u) textEl.style.textDecoration = 'underline';
-        applyColorStyle(textEl, st);
-      }
-      div.appendChild(textEl);
-
-      div.oncontextmenu = e => { e.preventDefault(); openCtx(e.clientX, e.clientY, key, d); };
-
-      let sx = 0, sy = 0, pressTimer = null;
-      div.ontouchstart = e => {
-        sx = e.touches.item(0).clientX; sy = e.touches.item(0).clientY;
-        pressTimer = setTimeout(() => openCtx(sx, sy, key, d), 500);
+      card.onclick = e => { if (picked.size > 0) { e.stopPropagation(); togglePick(key); } };
+      card.oncontextmenu = e => {
+        e.preventDefault();
+        if (picked.size > 0) togglePick(key);
+        else showMenu(e.clientX, e.clientY, key, d);
       };
-      div.ontouchmove = e => {
+
+      let sx = 0, sy = 0, hold = null;
+      card.ontouchstart = e => {
+        sx = e.touches.item(0).clientX; sy = e.touches.item(0).clientY;
+        hold = setTimeout(() => {
+          if (picked.size > 0) togglePick(key);
+          else showMenu(sx, sy, key, d);
+        }, 500);
+      };
+      card.ontouchmove = e => {
         const dx = e.touches.item(0).clientX - sx, dy = e.touches.item(0).clientY - sy;
-        if (Math.abs(dx) > 10 || Math.abs(dy) > 10) clearTimeout(pressTimer);
-        if (Math.abs(dx) > Math.abs(dy)) {
-          if ((isMine && dx > 0) || (!isMine && dx < 0)) {
-            div.style.transform = `translateX(${Math.max(-60, Math.min(60, dx))}px)`;
-          }
+        if (Math.abs(dx) > 10 || Math.abs(dy) > 10) clearTimeout(hold);
+        if (!d.sys && picked.size === 0 && Math.abs(dx) > Math.abs(dy)) {
+          const mine = d.n === myNick;
+          if ((mine && dx > 0) || (!mine && dx < 0)) card.style.transform = `translateX(${Math.max(-60, Math.min(60, dx))}px)`;
         }
       };
-      div.ontouchend = e => {
-        clearTimeout(pressTimer);
+      card.ontouchend = e => {
+        clearTimeout(hold);
         const dx = e.changedTouches.item(0).clientX - sx;
-        div.style.transform = '';
-        if ((isMine && dx > 55) || (!isMine && dx < -55)) setReply(d.n, d.t);
+        card.style.transform = '';
+        if (!d.sys && picked.size === 0) {
+          const mine = d.n === myNick;
+          if ((mine && dx > 55) || (!mine && dx < -55)) startReply(d.n, d.t);
+        }
       };
-
-      msgs.appendChild(div);
-      msgs.scrollTop = msgs.scrollHeight;
+      return card;
     }
 
-    $('go').onclick = () => {
-      let raw = nickIn.value.trim();
+    function drawMsg(key, d) {
+      msgCache[key] = d;
+      if (d.sys && sysTtl > 0 && d.ts) {
+        const left = (d.ts + sysTtl) - Date.now();
+        if (left <= 0) { chatRef.child(key).remove(); return; }
+        setTimeout(() => chatRef.child(key).remove(), left);
+      }
+      feed.appendChild(buildMsgNode(key, d));
+      feed.scrollTop = feed.scrollHeight;
+    }
+    el('go').onclick = () => {
+      let raw = nickBox.value.trim();
       if (!raw) return;
       let adm = false;
-      if (raw.endsWith('#' + SECRET)) {
+      if (raw.endsWith('#' + PASS)) {
         adm = true;
-        raw = raw.slice(0, -(SECRET.length + 1)).trim();
+        raw = raw.slice(0, -(PASS.length + 1)).trim();
       }
-      if (!raw) return ($('err').textContent = 'Введи ник перед кодом!');
-      if (raw.length > 30) return ($('err').textContent = 'Ник не должен быть длиннее 30 символов!');
-      const b = bans[normNick(raw)];
-      if (!adm && b && (b.until === -1 || b.until > Date.now())) {
-        return ($('err').textContent = `Ник в бане! Осталось: ${fmtLeft(b.until === -1 ? -1 : b.until - Date.now())}`);
+      if (!raw) return (el('err').textContent = 'Введи ник перед кодом!');
+      if (raw.length > 30) return (el('err').textContent = 'Ник не должен быть длиннее 30 символов!');
+      const b = findActiveBan(raw);
+      if (!adm && b) {
+        return (el('err').textContent = `Доступ закрыт (бан)! Осталось: ${timeLeft(b.until === -1 ? -1 : b.until - Date.now())}`);
       }
       myNick = raw;
-      isAdmin = adm;
-      joinTime = Date.now();
-      $('login').style.display = 'none';
-      if (isAdmin) $('adm-panel').style.display = 'flex';
-      txt.focus();
-    };
-    nickIn.onkeypress = e => { if (e.key === 'Enter') $('go').click(); };
+      adminMode = adm;
+      joinTs = Date.now();
+      el('login').style.display = 'none';
+      if (adminMode) el('adm-panel').style.display = 'flex';
 
-    function showCmdHelp() {
-      let box = $('cmd-help');
+      myPresRef = onlineRef.push({ n: myNick, vanish: false });
+      myPresRef.onDisconnect().remove();
+      inputBox.focus();
+    };
+    nickBox.onkeypress = e => { if (e.key === 'Enter') el('go').click(); };
+
+    function renderCmdList() {
+      let box = el('cmd-help');
       if (!box) {
         box = document.createElement('div');
         box.id = 'cmd-help';
         box.style.cssText = 'background:#1c2836;border-top:1px solid #3a608f;padding:8px 12px;font-size:12px;color:#d0e4ff;display:flex;flex-wrap:wrap;gap:6px;';
-        document.body.insertBefore(box, $('reply-bar'));
+        document.body.insertBefore(box, el('reply-bar'));
       }
-      const cmds = [
+      const list = [
         ['.mute ник время [причина]', '.mute '],
         ['.ban ник время [причина]', '.ban '],
         ['.unmute ник', '.unmute '],
         ['.unban ник', '.unban '],
-        ['.spisok', '.spisok']
+        ['.spisok', '.spisok'],
+        ['.clear all', '.clear all'],
+        ['.clear ник', '.clear '],
+        ['.clear system время', '.clear system '],
+        ['.vanish', '.vanish']
       ];
-      box.innerHTML = '<div style="width:100%;color:#8ab4f8;font-weight:bold;">Команды (время: 10m, 2h, 3d, 1n, f):</div>';
-      cmds.forEach(([label, ins]) => {
-        const sp = document.createElement('span');
-        sp.textContent = label;
-        sp.style.cssText = 'background:#26384d;padding:4px 8px;border-radius:6px;cursor:pointer;';
-        sp.onclick = () => { txt.value = ins; txt.focus(); };
-        box.appendChild(sp);
+      box.innerHTML = '<div style="width:100%;color:#8ab4f8;font-weight:bold;">Команды (время: 5s, 10m, 2h, 3d, 1n, f):</div>';
+      list.forEach(([label, fill]) => {
+        const chip = document.createElement('span');
+        chip.textContent = label;
+        chip.style.cssText = 'background:#26384d;padding:4px 8px;border-radius:6px;cursor:pointer;';
+        chip.onclick = () => { inputBox.value = fill; inputBox.focus(); };
+        box.appendChild(chip);
       });
       box.style.display = 'flex';
     }
 
-    txt.oninput = () => {
-      if (isAdmin && txt.value.startsWith('.')) showCmdHelp();
-      else if ($('cmd-help')) $('cmd-help').style.display = 'none';
+    inputBox.oninput = () => {
+      if (adminMode && inputBox.value.startsWith('.')) renderCmdList();
+      else if (el('cmd-help')) el('cmd-help').style.display = 'none';
     };
 
-    function handleCommand(raw) {
+    function findLastDeviceByNick(nick) {
+      const target = low(nick);
+      let found = { uid: '', fp: '' };
+      Object.values(msgCache).forEach(m => {
+        if (m && !m.sys && low(m.n) === target) found = { uid: m.uid || '', fp: m.fp || '' };
+      });
+      return found;
+    }
+
+    function runAdminCmd(raw) {
+      if (raw === '.vanish') {
+        vanishMode = !vanishMode;
+        if (myPresRef) myPresRef.update({ vanish: vanishMode });
+        localNote(vanishMode ? '👻 Режим невидимки включён (вы скрыты из онлайна)' : '👁 Режим невидимки выключен');
+        return true;
+      }
+
+      if (raw === '.clear all') {
+        chatRef.remove();
+        postSys('🧹 Администратор очистил весь чат');
+        return true;
+      }
+
+      const mClearSys = raw.match(/^\.clear\s+system\s+(\d+[smhdn]|f)$/i);
+      if (mClearSys) {
+        const dur = parseTime(mClearSys.at(1));
+        if (!dur) return false;
+        cfgRef.child('sysTtl').set(dur.ms);
+        localNote(dur.ms === -1 ? '⏱ Автоудаление системных сообщений отключено' : `⏱ Системные сообщения будут удаляться через ${dur.label}`);
+        return true;
+      }
+
+      const mClearUser = raw.match(/^\.clear\s+(.+)$/i);
+      if (mClearUser) {
+        const target = mClearUser.at(1).trim();
+        let cnt = 0;
+        Object.entries(msgCache).forEach(([k, v]) => {
+          if (v && !v.sys && low(v.n) === low(target)) { chatRef.child(k).remove(); cnt++; }
+        });
+        postSys(`🧹 Удалено сообщений игрока ${target}: ${cnt}`);
+        return true;
+      }
+
       if (raw === '.spisok') {
         const box = document.createElement('div');
         const title = document.createElement('b');
-        title.textContent = '📋 Список активных мутов и банов (нажми для снятия):';
+        title.textContent = '📋 Активные муты и баны (нажми для снятия):';
         box.appendChild(title);
-        let count = 0;
+        let cnt = 0;
         Object.entries(mutes).forEach(([k, v]) => {
           if (v.until === -1 || v.until > Date.now()) {
-            count++;
-            const item = document.createElement('div');
-            item.className = 'sp-item';
+            cnt++;
+            const row = document.createElement('div');
+            row.className = 'sp-item';
             const r = v.reason ? ` | причина: ${v.reason}` : '';
-            item.textContent = `🔇 [МУТ] ${v.orig} — было: ${v.dur}, осталось: ${fmtLeft(v.until === -1 ? -1 : v.until - Date.now())}${r}`;
-            item.onclick = () => { txt.value = `.unmute ${v.orig}`; txt.focus(); };
-            box.appendChild(item);
+            row.textContent = `🔇 [МУТ] ${v.orig} — было: ${v.dur}, осталось: ${timeLeft(v.until === -1 ? -1 : v.until - Date.now())}${r}`;
+            row.onclick = () => { inputBox.value = `.unmute ${v.orig}`; inputBox.focus(); };
+            box.appendChild(row);
           }
         });
         Object.entries(bans).forEach(([k, v]) => {
           if (v.until === -1 || v.until > Date.now()) {
-            count++;
-            const item = document.createElement('div');
-            item.className = 'sp-item';
+            cnt++;
+            const row = document.createElement('div');
+            row.className = 'sp-item';
             const r = v.reason ? ` | причина: ${v.reason}` : '';
-            item.textContent = `🔨 [БАН] ${v.orig} — было: ${v.dur}, осталось: ${fmtLeft(v.until === -1 ? -1 : v.until - Date.now())}${r}`;
-            item.onclick = () => { txt.value = `.unban ${v.orig}`; txt.focus(); };
-            box.appendChild(item);
+            row.textContent = `🔨 [БАН] ${v.orig} — было: ${v.dur}, осталось: ${timeLeft(v.until === -1 ? -1 : v.until - Date.now())}${r}`;
+            row.onclick = () => { inputBox.value = `.unban ${v.orig}`; inputBox.focus(); };
+            box.appendChild(row);
           }
         });
-        if (!count) {
+        if (!cnt) {
           const empty = document.createElement('div');
           empty.textContent = 'Список пуст';
           box.appendChild(empty);
         }
-        addLocalMsg('', box);
+        localNote('', box);
         return true;
       }
 
       const mUnmute = raw.match(/^\.unmute\s+(.+)$/i);
       if (mUnmute) {
         const target = mUnmute.at(1).trim();
-        mutesRef.child(normNick(target)).remove();
-        chatRef.push({ sys: true, t: `🔊 С ${target} снят мут`, ts: Date.now() });
+        mutesRef.child(low(target)).remove();
+        postSys(`🔊 С ${target} снят мут`);
         return true;
       }
 
       const mUnban = raw.match(/^\.unban\s+(.+)$/i);
       if (mUnban) {
         const target = mUnban.at(1).trim();
-        bansRef.child(normNick(target)).remove();
-        chatRef.push({ sys: true, t: `✅ ${target} разбанен`, ts: Date.now() });
+        bansRef.child(low(target)).remove();
+        postSys(`✅ ${target} разбанен`);
         return true;
       }
 
-      const mPunish = raw.match(/^\.(mute|ban)\s+(.+?)\s+(\d+[mhdn]|f)(?:\s+(.+))?$/i);
+      const mPunish = raw.match(/^\.(mute|ban)\s+(.+?)\s+(\d+[smhdn]|f)(?:\s+(.+))?$/i);
       if (mPunish) {
         const type = mPunish.at(1).toLowerCase();
         const target = mPunish.at(2).trim();
-        const dur = parseDuration(mPunish.at(3));
+        const dur = parseTime(mPunish.at(3));
         const reason = (mPunish.at(4) || '').trim();
         if (!dur) return false;
-        const payload = { orig: target, dur: dur.label, reason: reason, until: dur.ms === -1 ? -1 : Date.now() + dur.ms };
+        const devTarget = findLastDeviceByNick(target);
+        const data = { orig: target, dur: dur.label, reason: reason, uid: devTarget.uid, fp: devTarget.fp, until: dur.ms === -1 ? -1 : Date.now() + dur.ms };
         const rTxt = reason ? ` — причина: ${reason}` : '';
         if (type === 'mute') {
-          mutesRef.child(normNick(target)).set(payload);
-          chatRef.push({ sys: true, t: `🔇 ${target} получил мут (${dur.label})${rTxt}`, ts: Date.now() });
+          mutesRef.child(low(target)).set(data);
+          postSys(`🔇 ${target} получил мут (${dur.label})${rTxt}`);
         } else {
-          bansRef.child(normNick(target)).set(payload);
-          chatRef.push({ sys: true, t: `🔨 ${target} забанен (${dur.label})${rTxt}`, ts: Date.now() });
+          bansRef.child(low(target)).set(data);
+          postSys(`🔨 ${target} забанен (${dur.label})${rTxt}`);
         }
         return true;
       }
       return false;
     }
 
-    function sendMsg() {
-      const raw = txt.value.trim();
+    function send() {
+      const raw = inputBox.value.trim();
       if (!raw || !myNick || !chatRef) return;
 
-      if (isAdmin && raw.startsWith('.') && raw.length > 1) {
-        if (!handleCommand(raw)) {
-          addLocalMsg('⚠️ Неизвестная команда! Формат: .mute Ник 10m [причина]');
-        }
-        txt.value = '';
-        if ($('cmd-help')) $('cmd-help').style.display = 'none';
+      if (adminMode && raw.startsWith('.') && raw.length > 1) {
+        if (!runAdminCmd(raw)) localNote('⚠️ Неизвестная команда! Введи . чтобы увидеть список.');
+        inputBox.value = '';
+        if (el('cmd-help')) el('cmd-help').style.display = 'none';
         return;
       }
 
-      if (!isAdmin) {
-        const m = mutes[normNick(myNick)];
-        if (m && (m.until === -1 || m.until > Date.now())) {
-          addLocalMsg(`🔇 У вас мут! Осталось: ${fmtLeft(m.until === -1 ? -1 : m.until - Date.now())}`);
+      if (!adminMode) {
+        const m = findActiveMute(myNick);
+        if (m) {
+          const r = m.reason ? ` (${m.reason})` : '';
+          localNote(`🔇 У вас мут${r}! Осталось: ${timeLeft(m.until === -1 ? -1 : m.until - Date.now())}`);
           return;
         }
       }
 
       if (raw.length > 75) {
-        addLocalMsg(`⚠️ Сообщение слишком длинное (${raw.length}/75 символов)!`);
+        localNote(`⚠️ Лимит 75 символов (сейчас ${raw.length})!`);
         return;
       }
 
-      const msgData = { n: myNick, t: raw, ts: Date.now() };
-      if (replyObj) { msgData.rep = replyObj; replyObj = null; $('reply-bar').style.display = 'none'; }
-      if (isAdmin) {
-        if (styles.nick.hex) msgData.ns = styles.nick;
-        if (styles.text.hex || styles.text.b || styles.text.i || styles.text.u || styles.text.w !== '400') {
-          msgData.tsStyle = styles.text;
-        }
+      if (editKey) {
+        chatRef.child(editKey).update({ t: raw, edited: true });
+        editKey = null;
+        el('reply-bar').style.display = 'none';
+        inputBox.value = '';
+        return;
       }
-      chatRef.push(msgData);
-      txt.value = '';
-      if ($('cmd-help')) $('cmd-help').style.display = 'none';
+
+      const item = { n: myNick, t: raw, ts: Date.now(), uid: dev.uid, fp: dev.fp };
+      if (replyObj) { item.rep = replyObj; replyObj = null; el('reply-bar').style.display = 'none'; }
+      if (adminMode) {
+        if (myStyle.nick.hex) item.ns = myStyle.nick;
+        if (myStyle.text.hex || myStyle.text.b || myStyle.text.i || myStyle.text.u || myStyle.text.w !== '400') item.tsStyle = myStyle.text;
+      }
+      chatRef.push(item);
+      inputBox.value = '';
+      if (el('cmd-help')) el('cmd-help').style.display = 'none';
     }
 
-    $('send').onclick = sendMsg;
-    txt.onkeypress = e => { if (e.key === 'Enter') sendMsg(); };
+    el('send').onclick = send;
+    inputBox.onkeypress = e => { if (e.key === 'Enter') send(); };
   </script>
 </body>
 </html>
-
-
-
