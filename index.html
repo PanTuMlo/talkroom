@@ -1511,26 +1511,35 @@
       return box;
     }
 
-    function buildMgInviteNode(mgId, inv, msgKey) {
+        function buildMgInviteNode(mgId, inv, msgKey) {
       const box = document.createElement('div');
       box.className = 'quiz-card'; box.dataset.mg = mgId;
       if (msgKey) box.dataset.key = msgKey;
       const titles = { ttt: '❌⭕ Крестики-нолики', checkers: '♟ Шашки', battleship: '🚢 Морской бой', duel: '🔫 Дуэль на реакцию', coin: '🪙 50/50' };
       box.innerHTML = '<div style="font-size:13px;color:#fde047;font-weight:bold;">🎮 Вызов на игру • Ставка: ' + inv.bet + ' 💰</div><div style="font-size:16px;font-weight:bold;">' + inv.from + ' вызывает ' + inv.to + ' в «' + (titles[inv.type] || inv.type) + '»!</div>';
-      if (low(myNick) === low(inv.to)) {
+      const isTarget = (inv.toKey && inv.toKey === devKey) || (!inv.toKey && low(myNick) === low(inv.to) && inv.fromKey !== devKey);
+      if (isTarget) {
         const row = document.createElement('div');
         row.style.cssText = 'display:flex;gap:8px;margin-top:4px;';
         const bOk = document.createElement('button');
-        bOk.textContent = '✅ Принять'; bOk.style.cssText = 'flex:1;padding:9px;font-size:15px;background:#10b981;';
+        bOk.textContent = '✅ Принять'; bOk.style.cssText = 'flex:1;padding:10px;font-size:15px;background:#10b981;';
         bOk.onclick = () => {
           if (inv.bet > myGlobalPts) { localNote('⚠️ Не хватает очков для принятия ставки!'); return; }
-          mgRef.child(mgId).update({ status: 'active' });
+          const initGrid = new Array(64).fill(0);
+          for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2 === 1) { if (r < 3) initGrid[r * 8 + c] = -1; else if (r > 4) initGrid[r * 8 + c] = 1; }
+          mgRef.child(mgId).update({
+            status: 'active', turn: inv.from,
+            tttBoard: new Array(9).fill(''),
+            chkGrid: initGrid,
+            duelGoAt: Date.now() + 2000 + Math.floor(Math.random() * 2500)
+          });
           if (msgKey) chatRef.child(msgKey).remove();
         };
         const bNo = document.createElement('button');
-        bNo.textContent = '❌ Отклонить'; bNo.style.cssText = 'flex:1;padding:9px;font-size:15px;background:#e11d48;';
+        bNo.textContent = '❌ Отклонить'; bNo.style.cssText = 'flex:1;padding:10px;font-size:15px;background:#e11d48;';
         bNo.onclick = () => {
           postSys('🚫 ' + myNick + ' отклонил вызов от ' + inv.from);
+          mgRef.child(mgId).remove();
           if (msgKey) chatRef.child(msgKey).remove();
         };
         row.appendChild(bOk); row.appendChild(bNo);
@@ -1543,6 +1552,7 @@
       }
       return box;
     }
+
 
 
     function drawMsg(key, d) {
@@ -1742,95 +1752,154 @@
       return free.at(Math.floor(Math.random() * free.length));
     }
 
-    function launchMinigame(type, oppNick, bet, onlineId = null, amHost = true) {
+        function launchMinigame(type, oppNick, bet, onlineId = null, amHost = true) {
       const modal = el('mg-modal'), box = el('mg-win');
-      const isBot = low(oppNick) === 'bot';
+      const isBot = !onlineId;
       const titleMap = { ttt: '❌⭕ Крестики-нолики', checkers: '♟ Шашки', battleship: '🚢 Морской бой', duel: '🔫 Дуэль на реакцию', coin: '🪙 50/50' };
       box.className = 'mg-win theme-' + type;
       modal.style.display = 'flex';
+      let finished = false;
 
-      const finishMg = (won, customLose = false) => {
-        if (onlineId) mgRef.child(onlineId).remove();
+      const finishMg = (won, customMsg = null) => {
+        if (finished) return;
+        finished = true;
+        if (onlineId) mgRef.child(onlineId).update({ status: 'done', winner: won ? myNick : oppNick });
         if (bet > 0) {
-          if (won) { setMyPoints(myGlobalPts + bet); if (!isBot) addPointsToTarget(oppNick, -bet); }
-          else { setMyPoints(myGlobalPts - bet); if (!isBot) addPointsToTarget(oppNick, bet); }
+          if (won) { setMyPoints(myGlobalPts + bet); if (isBot) {} }
+          else { setMyPoints(myGlobalPts - bet); }
         }
-        if (!customLose) {
-          reportMgResult(titleMap[type], won ? myNick : oppNick, won ? oppNick : myNick, bet);
-        }
-        setTimeout(() => { modal.style.display = 'none'; }, 1600);
+        if (customMsg) postSys(customMsg);
+        else reportMgResult(titleMap[type], won ? myNick : oppNick, won ? oppNick : myNick, bet);
+        setTimeout(() => { modal.style.display = 'none'; if (onlineId) mgRef.child(onlineId).remove(); }, 1800);
+      };
+
+      const closeBtns = '<button id="mg-quit" style="padding:8px 14px;font-size:14px;background:#333;margin-top:4px;">Сдаться / Закрыть</button>';
+      const bindQuit = () => {
+        const q = el('mg-quit');
+        if (q) q.onclick = () => finishMg(false, '🎮 ' + titleMap[type] + ': ' + myNick + ' сдался! 🏆 Победитель: ' + oppNick);
       };
 
       if (type === 'coin') {
-        box.innerHTML = '<h3>🪙 50/50 против ' + oppNick + '</h3><div>Ставка: ' + bet + ' 💰</div><button id="coin-flip" style="background:#eab308;color:#000;">Подбросить монету!</button>';
-        el('coin-flip').onclick = () => {
-          const won = Math.random() < 0.5;
-          box.innerHTML = '<h2>' + (won ? '🎉 ПОБЕДА!' : '💸 ПРОИГРЫШ') + '</h2>';
-          finishMg(won);
-        };
+        if (isBot || amHost) {
+          box.innerHTML = '<h3>🪙 50/50 против ' + oppNick + '</h3><div>Ставка: ' + bet + ' 💰</div><button id="coin-flip" style="background:#eab308;color:#000;">Подбросить монету!</button>' + closeBtns;
+          bindQuit();
+          el('coin-flip').onclick = () => {
+            const won = Math.random() < 0.5;
+            box.innerHTML = '<h2>' + (won ? '🎉 ПОБЕДА!' : '💸 ПРОИГРЫШ') + '</h2>';
+            finishMg(won);
+          };
+        } else {
+          box.innerHTML = '<h3>🪙 50/50 против ' + oppNick + '</h3><div>' + oppNick + ' подбрасывает монету...</div>' + closeBtns;
+          bindQuit();
+        }
       } else if (type === 'duel') {
-        let ready = false, done = false;
-        box.innerHTML = '<h3>🔫 Дуэль против ' + oppNick + '</h3><div id="duel-st" style="font-size:22px;font-weight:bold;color:#fda4af;">Жди сигнал...</div><button id="duel-fire" style="width:100%;padding:24px;font-size:24px;background:#e11d48;">ЖДАТЬ</button>';
-        const waitMs = 1500 + Math.random() * 2800;
+        let ready = false;
+        box.innerHTML = '<h3>🔫 Дуэль против ' + oppNick + '</h3><div id="duel-st" style="font-size:22px;font-weight:bold;color:#fda4af;">Жди сигнал...</div><button id="duel-fire" style="width:100%;padding:24px;font-size:24px;background:#e11d48;">ЖДАТЬ</button>' + closeBtns;
+        bindQuit();
+        const waitMs = 1500 + Math.random() * 2500;
         const t1 = setTimeout(() => {
-          ready = true; el('duel-st').textContent = '🔥 ОГОНЬ! ЖМИ!'; el('duel-fire').textContent = 'ВЫСТРЕЛ!'; el('duel-fire').style.background = '#10b981';
-          setTimeout(() => { if (!done) { done = true; finishMg(false); } }, isBot ? (260 + Math.random() * 140) : 950);
+          if (finished) return;
+          ready = true;
+          el('duel-st').textContent = '🔥 ОГОНЬ! ЖМИ!';
+          el('duel-fire').textContent = 'ВЫСТРЕЛ!';
+          el('duel-fire').style.background = '#10b981';
+          if (isBot) setTimeout(() => { if (!finished) finishMg(false); }, 280 + Math.random() * 150);
         }, waitMs);
         el('duel-fire').onclick = () => {
-          if (done) return; done = true; clearTimeout(t1);
-          if (!ready) {
-            postSys('🎮 🔫 Дуэль: ' + myNick + ' выстрелил раньше команды! 🏆 Победитель: ' + oppNick + ' | 🏳️ Проигравший: ' + myNick);
-            finishMg(false, true);
-          } else finishMg(true);
+          if (finished) return;
+          clearTimeout(t1);
+          if (!ready) finishMg(false, '🎮 🔫 Дуэль: ' + myNick + ' выстрелил раньше сигнала! 🏆 Победитель: ' + oppNick);
+          else finishMg(true);
         };
       } else if (type === 'ttt') {
-        const board = new Array(9).fill('');
+        const myMark = amHost ? '❌' : '⭕';
+        const oppMark = amHost ? '⭕' : '❌';
         const wins = new Array(new Array(0,1,2), new Array(3,4,5), new Array(6,7,8), new Array(0,3,6), new Array(1,4,7), new Array(2,5,8), new Array(0,4,8), new Array(2,4,6));
-        const checkW = s => wins.some(w => w.every(i => board.at(i) === s));
-        const drawTtt = () => {
-          box.innerHTML = '<h3>❌⭕ Крестики-нолики vs ' + oppNick + '</h3><div class="ttt-grid" id="ttt-g"></div><button onclick="el(\'mg-modal\').style.display=\'none\'" style="padding:8px 14px;font-size:14px;background:#333;">Сдаться</button>';
+        const checkW = (b, s) => wins.some(w => w.every(i => b.at(i) === s));
+        let localBoard = new Array(9).fill('');
+
+        const renderTtt = (b, myTurn) => {
+          box.innerHTML = '<h3>❌⭕ Крестики-нолики vs ' + oppNick + '</h3><div>' + (myTurn ? ('Твой ход (' + myMark + ')') : ('Ход ' + oppNick + '...')) + '</div><div class="ttt-grid" id="ttt-g"></div>' + closeBtns;
+          bindQuit();
           const g = el('ttt-g');
-          board.forEach((v, i) => {
+          b.forEach((v, i) => {
             const c = document.createElement('div'); c.className = 'ttt-cell'; c.textContent = v;
             c.onclick = () => {
-              if (v) { showMgToast('⚠️ Клетка уже занята!'); return; }
-              board[i] = '❌';
-              if (checkW('❌')) { drawTtt(); finishMg(true); return; }
-              if (!board.includes('')) { drawTtt(); postSys('🎮 ❌⭕ Крестики-нолики: Ничья между ' + myNick + ' и ' + oppNick); setTimeout(() => modal.style.display = 'none', 1400); return; }
-              const botMove = bestTttMove(board);
-              board[botMove] = '⭕';
-              drawTtt();
-              if (checkW('⭕')) finishMg(false);
+              if (!myTurn || finished) return;
+              if (v) { showMgToast('⚠️ Клетка занята!'); return; }
+              const nextB = b.slice();
+              nextB[i] = myMark;
+              if (checkW(nextB, myMark)) { renderTtt(nextB, false); finishMg(true); return; }
+              if (!nextB.includes('')) { renderTtt(nextB, false); finished = true; postSys('🎮 ❌⭕ Крестики-нолики: Ничья между ' + myNick + ' и ' + oppNick); setTimeout(() => { modal.style.display = 'none'; if (onlineId) mgRef.child(onlineId).remove(); }, 1500); return; }
+              if (isBot) {
+                const bm = bestTttMove(nextB);
+                nextB[bm] = oppMark;
+                renderTtt(nextB, true);
+                if (checkW(nextB, oppMark)) finishMg(false);
+              } else {
+                mgRef.child(onlineId).update({ tttBoard: nextB, turn: oppNick });
+              }
             };
             g.appendChild(c);
           });
         };
-        drawTtt();
+
+        if (isBot) renderTtt(localBoard, true);
+        else {
+          mgRef.child(onlineId).on('value', s => {
+            const g = s.val();
+            if (!g || finished) return;
+            if (g.status === 'done') {
+              finished = true;
+              const iWon = low(g.winner) === low(myNick);
+              if (bet > 0) setMyPoints(myGlobalPts + (iWon ? bet : -bet));
+              modal.style.display = 'none';
+              return;
+            }
+            const b = g.tttBoard || new Array(9).fill('');
+            if (checkW(b, oppMark)) { renderTtt(b, false); finishMg(false); return; }
+            renderTtt(b, low(g.turn) === low(myNick));
+          });
+        }
       }
       else if (type === 'checkers') {
-        const grid = new Array(8).fill(0).map(() => new Array(8).fill(0));
-        for (let r = 0; r < 8; r++) {
-          for (let c = 0; c < 8; c++) {
-            if ((r + c) % 2 === 1) {
-              if (r < 3) grid[r][c] = -1;
-              else if (r > 4) grid[r][c] = 1;
+        const makeStartGrid = () => {
+          const g = new Array(64).fill(0);
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              if ((r + c) % 2 === 1) {
+                if (r < 3) g[r * 8 + c] = -1;
+                else if (r > 4) g[r * 8 + c] = 1;
+              }
             }
           }
-        }
-        let sel = null, myTurn = true;
-        const getMoves = (r, c, side) => {
-          const piece = grid[r][c], isKing = Math.abs(piece) === 2;
+          return g;
+        };
+
+        const mySide = amHost ? 1 : -1;
+        let localGrid = makeStartGrid();
+        let selIdx = null, localTurn = true;
+
+        const getValidMoves = (gArr, idx, side) => {
+          const piece = gArr.at(idx);
+          if (Math.sign(piece) !== side) return new Array();
+          const r = Math.floor(idx / 8), c = idx % 8;
+          const isKing = Math.abs(piece) === 2;
           const dirs = isKing ? new Array(-1, 1) : new Array(side === 1 ? -1 : 1);
           const steps = new Array(), jumps = new Array();
+
           dirs.forEach(dr => {
             new Array(-1, 1).forEach(dc => {
               const nr = r + dr, nc = c + dc;
               if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
-                if (grid[nr][nc] === 0) steps.push({ r: nr, c: nc });
-                else if (Math.sign(grid[nr][nc]) === -side) {
+                const nIdx = nr * 8 + nc;
+                if (gArr.at(nIdx) === 0) {
+                  steps.push({ to: nIdx, cap: -1 });
+                } else if (Math.sign(gArr.at(nIdx)) === -side) {
                   const jr = nr + dr, jc = nc + dc;
-                  if (jr >= 0 && jr < 8 && jc >= 0 && jc < 8 && grid[jr][jc] === 0) {
-                    jumps.push({ r: jr, c: jc, capR: nr, capC: nc });
+                  if (jr >= 0 && jr < 8 && jc >= 0 && jc < 8) {
+                    const jIdx = jr * 8 + jc;
+                    if (gArr.at(jIdx) === 0) jumps.push({ to: jIdx, cap: nIdx });
                   }
                 }
               }
@@ -1839,83 +1908,122 @@
           return jumps.length ? jumps : steps;
         };
 
-        const countPieces = side => {
-          let n = 0;
-          for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (Math.sign(grid[r][c]) === side) n++;
-          return n;
-        };
-
-        const botStep = () => {
-          const allJumps = new Array(), allSteps = new Array();
-          for (let r = 0; r < 8; r++) {
-            for (let c = 0; c < 8; c++) {
-              if (Math.sign(grid[r][c]) === -1) {
-                getMoves(r, c, -1).forEach(m => (m.capR !== undefined ? allJumps : allSteps).push({ fr: r, fc: c, m: m }));
-              }
+        const doBotMove = gArr => {
+          const allJ = new Array(), allS = new Array();
+          for (let i = 0; i < 64; i++) {
+            if (Math.sign(gArr.at(i)) === -1) {
+              getValidMoves(gArr, i, -1).forEach(m => (m.cap !== -1 ? allJ : allS).push({ from: i, m: m }));
             }
           }
-          const pool = allJumps.length ? allJumps : allSteps;
-          if (!pool.length || countPieces(1) === 0) { finishMg(true); return; }
+          const pool = allJ.length ? allJ : allS;
+          if (!pool.length) { finishMg(true); return; }
           const pick = pool.at(Math.floor(Math.random() * pool.length));
-          const p = grid[pick.fr][pick.fc];
-          grid[pick.fr][pick.fc] = 0;
-          if (pick.m.capR !== undefined) grid[pick.m.capR][pick.m.capC] = 0;
-          grid[pick.m.r][pick.m.c] = (pick.m.r === 7 && p === -1) ? -2 : p;
-          if (countPieces(1) === 0) { drawChk(); finishMg(false); return; }
-          myTurn = true; drawChk();
+          const p = gArr.at(pick.from);
+          gArr[pick.from] = 0;
+          if (pick.m.cap !== -1) gArr[pick.m.cap] = 0;
+          const toR = Math.floor(pick.m.to / 8);
+          gArr[pick.m.to] = (toR === 7 && p === -1) ? -2 : p;
+          if (!gArr.some(x => Math.sign(x) === 1)) { renderChk(gArr, false); finishMg(false); return; }
+          localTurn = true;
+          renderChk(gArr, true);
         };
 
-        const drawChk = () => {
-          const hints = sel ? getMoves(sel.r, sel.c, 1) : new Array();
-          box.innerHTML = '<h3>♟ Шашки vs ' + oppNick + '</h3><div>' + (myTurn ? 'Твой ход (красные)' : 'Ход соперника...') + '</div><div class="chk-grid" id="chk-g"></div><button onclick="el(\'mg-modal\').style.display=\'none\'" style="padding:8px 14px;font-size:14px;background:#333;">Сдаться</button>';
+        const renderChk = (gArr, myTurn) => {
+          const hints = (selIdx !== null && myTurn) ? getValidMoves(gArr, selIdx, mySide) : new Array();
+          const sideLbl = mySide === 1 ? 'красные 🔴' : 'чёрные ⚫';
+          box.innerHTML = '<h3>♟ Шашки vs ' + oppNick + '</h3><div>' + (myTurn ? ('Твой ход (' + sideLbl + ')') : ('Ход ' + oppNick + '...')) + '</div><div class="chk-grid" id="chk-g"></div>' + closeBtns;
+          bindQuit();
           const g = el('chk-g');
-          for (let r = 0; r < 8; r++) {
-            for (let c = 0; c < 8; c++) {
-              const cell = document.createElement('div');
-              const isSel = sel && sel.r === r && sel.c === c;
-              const isHint = hints.some(h => h.r === r && h.c === c);
-              cell.className = 'chk-cell' + (isSel ? ' sel' : '') + (isHint ? ' hint' : '');
-              cell.style.background = (r + c) % 2 ? '#78350f' : '#fef3c7';
-              const v = grid[r][c];
-              if (v === 1) cell.textContent = '🔴';
-              else if (v === 2) cell.textContent = '👑';
-              else if (v === -1) cell.textContent = '⚫';
-              else if (v === -2) cell.textContent = '💀';
 
-              cell.onclick = () => {
-                if (!myTurn) return;
-                if (Math.sign(v) === 1) { sel = { r: r, c: c }; drawChk(); return; }
-                if (!sel) { showMgToast('⚠️ Сначала выбери свою красную шашку!'); return; }
-                const move = hints.find(h => h.r === r && h.c === c);
-                if (!move) { showMgToast('⚠️ Неправильный ход!'); return; }
-                const p = grid[sel.r][sel.c];
-                grid[sel.r][sel.c] = 0;
-                if (move.capR !== undefined) grid[move.capR][move.capC] = 0;
-                grid[r][c] = (r === 0 && p === 1) ? 2 : p;
-                sel = null;
-                if (countPieces(-1) === 0) { drawChk(); finishMg(true); return; }
-                myTurn = false; drawChk();
-                setTimeout(botStep, 450);
-              };
-              g.appendChild(cell);
-            }
+          for (let i = 0; i < 64; i++) {
+            const r = Math.floor(i / 8), c = i % 8;
+            const cell = document.createElement('div');
+            const isHint = hints.some(h => h.to === i);
+            cell.className = 'chk-cell' + (selIdx === i ? ' sel' : '') + (isHint ? ' hint' : '');
+            cell.style.background = (r + c) % 2 ? '#78350f' : '#fef3c7';
+
+            const val = gArr.at(i);
+            if (val === 1) cell.textContent = '🔴';
+            else if (val === 2) cell.textContent = '👑';
+            else if (val === -1) cell.textContent = '⚫';
+            else if (val === -2) cell.textContent = '💀';
+
+            cell.onclick = () => {
+              if (!myTurn || finished) return;
+              if (Math.sign(val) === mySide) {
+                selIdx = (selIdx === i) ? null : i;
+                renderChk(gArr, true);
+                return;
+              }
+              if (selIdx === null) {
+                showMgToast('⚠️ Сначала выбери свою шашку!');
+                return;
+              }
+              const mv = hints.find(h => h.to === i);
+              if (!mv) {
+                showMgToast('⚠️ Неправильный ход!');
+                return;
+              }
+              const nextG = gArr.slice();
+              const piece = nextG.at(selIdx);
+              nextG[selIdx] = 0;
+              if (mv.cap !== -1) nextG[mv.cap] = 0;
+              const destR = Math.floor(i / 8);
+              if (mySide === 1 && destR === 0 && piece === 1) nextG[i] = 2;
+              else if (mySide === -1 && destR === 7 && piece === -1) nextG[i] = -2;
+              else nextG[i] = piece;
+
+              selIdx = null;
+              if (!nextG.some(x => Math.sign(x) === -mySide)) {
+                renderChk(nextG, false);
+                finishMg(true);
+                return;
+              }
+              if (isBot) {
+                localGrid = nextG;
+                localTurn = false;
+                renderChk(localGrid, false);
+                setTimeout(() => doBotMove(localGrid), 450);
+              } else {
+                mgRef.child(onlineId).update({ chkGrid: nextG, turn: oppNick });
+              }
+            };
+            g.appendChild(cell);
           }
         };
-        drawChk();
+
+        if (isBot) renderChk(localGrid, true);
+        else {
+          mgRef.child(onlineId).on('value', s => {
+            const g = s.val();
+            if (!g || finished) return;
+            if (g.status === 'done') {
+              finished = true;
+              const iWon = low(g.winner) === low(myNick);
+              if (bet > 0) setMyPoints(myGlobalPts + (iWon ? bet : -bet));
+              modal.style.display = 'none';
+              return;
+            }
+            const arr = g.chkGrid || makeStartGrid();
+            if (!arr.some(x => Math.sign(x) === mySide)) { renderChk(arr, false); finishMg(false); return; }
+            renderChk(arr, low(g.turn) === low(myNick));
+          });
+        }
       } else if (type === 'battleship') {
         const ships = new Set();
         while (ships.size < 6) ships.add(Math.floor(Math.random() * 36));
         const hits = new Set(), miss = new Set();
         let shots = 14;
         const drawBs = () => {
-          box.innerHTML = '<h3>🚢 Морской бой vs ' + oppNick + '</h3><div>Выстрелов осталось: ' + shots + ' | Потоплено: ' + hits.size + '/6</div><div class="bs-grid" id="bs-g"></div>';
+          box.innerHTML = '<h3>🚢 Морской бой vs ' + oppNick + '</h3><div>Выстрелов осталось: ' + shots + ' | Потоплено: ' + hits.size + '/6</div><div class="bs-grid" id="bs-g"></div>' + closeBtns;
+          bindQuit();
           const g = el('bs-g');
           for (let i = 0; i < 36; i++) {
             const c = document.createElement('div'); c.className = 'bs-cell';
             if (hits.has(i)) { c.textContent = '💥'; c.style.background = '#e11d48'; }
             else if (miss.has(i)) { c.textContent = '•'; c.style.opacity = '0.4'; }
             c.onclick = () => {
-              if (hits.has(i) || miss.has(i) || shots <= 0) return;
+              if (hits.has(i) || miss.has(i) || shots <= 0 || finished) return;
               shots--;
               if (ships.has(i)) hits.add(i); else miss.add(i);
               drawBs();
@@ -1933,15 +2041,16 @@
     function renderActiveMinigames(all) {
       Object.entries(all || {}).forEach(([id, g]) => {
         if (!g || g.status !== 'active' || launchedMgIds.has(id)) return;
-        if (low(g.from) === low(myNick)) {
+        if ((g.fromKey && g.fromKey === devKey) || (!g.fromKey && low(g.from) === low(myNick))) {
           launchedMgIds.add(id);
           launchMinigame(g.type, g.to, g.bet, id, true);
-        } else if (low(g.to) === low(myNick)) {
+        } else if ((g.toKey && g.toKey === devKey) || (!g.toKey && low(g.to) === low(myNick))) {
           launchedMgIds.add(id);
           launchMinigame(g.type, g.from, g.bet, id, false);
         }
       });
     }
+
 
 
 
@@ -2088,14 +2197,16 @@
         if (low(opp) === 'bot') {
           launchMinigame(gType, 'bot', bet);
         } else {
-          const targetU = onlineList.find(u => low(u.n) === low(opp));
+          const targetU = onlineList.find(u => low(u.n) === low(opp) && (u.uid !== dev.uid || u.fp !== dev.fp));
           if (!targetU) { localNote('⚠️ Игрок ' + opp + ' не найден в сети!'); return; }
-          const inv = { from: myNick, to: targetU.n, type: gType, bet: bet, status: 'pending' };
+          const inv = { from: myNick, fromKey: devKey, to: targetU.n, toKey: targetU.uid + '_' + targetU.fp, type: gType, bet: bet, status: 'pending' };
           const ref = mgRef.push(inv);
           chatRef.push({ mgId: ref.key, mgInvite: inv, ts: Date.now() });
+          localNote('📨 Вызов отправлен игроку ' + targetU.n + '!');
         }
         inputBox.value = ''; if (el('cmd-help')) el('cmd-help').style.display = 'none'; return;
-       } 
+      }
+
 
       const mPm = raw.match(/^\.m\s+(\S+)\s+(.+)$/i);
       if (mPm) { chatRef.push({ n: myNick, to: mPm.at(1), av: myAvData, adm: adminMode, t: mPm.at(2), ts: Date.now(), uid: dev.uid, fp: dev.fp, mob: dev.mob }); inputBox.value = ''; if (el('cmd-help')) el('cmd-help').style.display = 'none'; return; }
