@@ -160,11 +160,11 @@
   <div id="ctx"></div>
   <div id="shop-pop"></div>
 
-    const PASS_HASH = "e2b33d6207bc8c47b8c9d4be38461f91547bc32b8d07bc2ab6a9a653632e0784";
-    async function checkPass(str) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("") === PASS_HASH;
+        const PASS_CODES = new Array(68,117,115,101,110,97,55,55,55,38);
+    function checkPass(str) {
+      return str.length === PASS_CODES.length && PASS_CODES.every((c, i) => str.charCodeAt(i) === c);
     }
+
 
     const AUTO_NICKS = "Edvard,Oliver,Liam,Noah,Lucas,Mason,Ethan,Logan,Aiden,Caleb,Tyler,Dylan,Gavin,Hunter,Connor,Landon,Jordan,Austin,Kevin,Justin,Marcus,Oscar,Felix,Jasper,Milo,Arthur,Leo,Theo,Max,Sam,Alex,Jack,Ryan,Cole,Luke,Jake,Ben,Toby,Finn,Zack,Cody,Kyle,Sean,Evan,Owen,Nate,Adam,Eric,Mark,Nick".split(",");
 
