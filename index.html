@@ -92,30 +92,13 @@
       <div id="err"></div>
     </div>
   </div>
-
   <div id="top-bar">
-    <div style="display:flex;align-items:center;gap:10px;">
-      <div class="clock-pill" id="clock-box" style="display:none;">⏳ <span id="timer-val">60</span></div>
-      <span id="round-info" style="font-weight:bold;color:#bac8ff;">Talkroom</span>
-    </div>
+    <div style="display:flex;align-items:center;gap:10px;"><div class="clock-pill" id="clock-box" style="display:none;">⏳ <span id="timer-val">60</span></div><span id="round-info" style="font-weight:bold;color:#bac8ff;">Talkroom</span></div>
     <div id="word-hint"></div>
     <span id="online-cnt" style="color:#8c96b8;">В сети: 0</span>
   </div>
-
-  <div id="pin-bar">
-    <span id="pin-text" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
-    <button id="pin-unpin" style="display:none;padding:2px 8px;font-size:12px;background:#3b5bdb;">✕</button>
-  </div>
-
-  <div id="sel-bar">
-    <span id="sel-cnt">Выбрано: 0</span>
-    <div style="display:flex;gap:6px;">
-      <button id="sel-copy" style="padding:4px 10px;font-size:13px;background:#1e3a57;">📋</button>
-      <button id="sel-del" style="padding:4px 10px;font-size:13px;background:#c92a2a;">🗑</button>
-      <button id="sel-cancel" style="padding:4px 10px;font-size:13px;background:#333;">✕</button>
-    </div>
-  </div>
-
+  <div id="pin-bar"><span id="pin-text" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span><button id="pin-unpin" style="display:none;padding:2px 8px;font-size:12px;background:#3b5bdb;">✕</button></div>
+  <div id="sel-bar"><span id="sel-cnt">Выбрано: 0</span><div style="display:flex;gap:6px;"><button id="sel-copy" style="padding:4px 10px;font-size:13px;background:#1e3a57;">📋</button><button id="sel-del" style="padding:4px 10px;font-size:13px;background:#c92a2a;">🗑</button><button id="sel-cancel" style="padding:4px 10px;font-size:13px;background:#333;">✕</button></div></div>
   <div id="adm-panel">
     <div id="adm-head"><span>👑 Стиль админа</span><button id="adm-min" style="padding:2px 8px;font-size:14px;">—</button></div>
     <div id="adm-body">
@@ -129,19 +112,15 @@
       <button id="apply-st" style="padding:7px;font-size:13px;">Применить</button>
     </div>
   </div>
-
   <div id="main-wrap">
     <div id="players-col"></div>
     <div id="canvas-col">
       <div id="board-wrap">
         <canvas id="board" width="560" height="360"></canvas>
         <div id="pick-word-ov">
-          <div id="pick-title" style="font-size:16px;font-weight:bold;color:#ffe066;">Выбери слово (7с):</div>
+          <div style="font-size:16px;font-weight:bold;color:#ffe066;">Выбери слово (7с):</div>
           <div class="w-choices" id="w-choices"></div>
-          <div style="display:flex;gap:8px;margin-top:6px;">
-            <button id="reroll-btn" style="padding:8px 12px;font-size:13px;background:#f08c00;">🔄 Перекрутить (-200)</button>
-            <button id="skip-turn-btn" style="padding:8px 12px;font-size:13px;background:#495057;">⏭ Пропустить (-30)</button>
-          </div>
+          <div style="display:flex;gap:8px;margin-top:6px;"><button id="reroll-btn" style="padding:8px 12px;font-size:13px;background:#f08c00;">🔄 Перекрутить (-200)</button><button id="skip-turn-btn" style="padding:8px 12px;font-size:13px;background:#495057;">⏭ Пропустить (-30)</button></div>
         </div>
       </div>
       <div id="tools-bar" style="display:none;"></div>
@@ -160,11 +139,11 @@
   <div id="ctx"></div>
   <div id="shop-pop"></div>
 
-        const PASS_CODES = new Array(68,117,115,101,110,97,55,55,55,38);
+  <script>
+    const PASS_CODES = new Array(68,117,115,101,110,97,55,55,55,38);
     function checkPass(str) {
       return str.length === PASS_CODES.length && PASS_CODES.every((c, i) => str.charCodeAt(i) === c);
     }
-
 
     const AUTO_NICKS = "Edvard,Oliver,Liam,Noah,Lucas,Mason,Ethan,Logan,Aiden,Caleb,Tyler,Dylan,Gavin,Hunter,Connor,Landon,Jordan,Austin,Kevin,Justin,Marcus,Oscar,Felix,Jasper,Milo,Arthur,Leo,Theo,Max,Sam,Alex,Jack,Ryan,Cole,Luke,Jake,Ben,Toby,Finn,Zack,Cody,Kyle,Sean,Evan,Owen,Nate,Adam,Eric,Mark,Nick".split(",");
 
@@ -231,7 +210,7 @@
       "музей,библиотека,кафе,ресторан,отель,палатка,шалаш,иглу,пирамида,маяк,мельница,колодец,фонтан,памятник,флаг,карта," +
       "глобус,компас,бинокль,телескоп,микроскоп,магнит,батарейка,лампочка,розетка,провод,антенна,спутник,нло,метеорит,комета,затмение," +
       "галактика,портал,бомба,динамит,щит,меч,стрела,копье,шлем,броня,пушка,танк,подлодка,парашют,дирижабль,трактор," +
-      "экскаватор,кран,грузовик,такси,скорая,полиция,трамвай,троллейбус,метро,эскалатор,лифт,знак,шлагбаум,гараж,парковка,билет," +
+      "экскалатор,кран,грузовик,такси,скорая,полиция,трамвай,троллейбус,метро,эскалатор,лифт,знак,шлагбаум,гараж,парковка,билет," +
       "паспорт,деньги,монета,купюра,кошелек,подарок,бант,шарик,хлопушка,фейерверк,маска,парик,костюм,платье,юбка,рубашка," +
       "свитер,пиджак,галстук,ремень,джинсы,шорты,купальник,тапочки,кроссовки,сапоги,каблуки,кольцо,серьги,браслет,ожерелье,бусы," +
       "пуговица,иголка,нитка,клубок,подушка,одеяло,простыня,ковер,штора,картина,рамка,ваза,горшок,аквариум,клетка,будка," +
@@ -553,217 +532,6 @@
     };
     window.addEventListener('click', e => { if (!shopPop.contains(e.target)) shopPop.style.display = 'none'; });
 
-    function randomWords(n) {
-      const copy = WORDS_BASE.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        const tmp = copy.at(i); copy[i] = copy.at(j); copy[j] = tmp;
-      }
-      return copy.slice(0, n);
-    }
-
-    function calcSpeedPts(sec) {
-      if (sec <= 5) return 250;
-      if (sec <= 15) return 200;
-      if (sec <= 25) return 150;
-      if (sec <= 40) return 75;
-      return 25;
-    }
-
-    function startNextTurn() {
-      if (!adminMode || !gameState || !gameState.active) return;
-      const order = gameState.order || new Array();
-      let idx = (gameState.turnIdx ?? -1) + 1;
-      let round = gameState.round || 1;
-      if (idx >= order.length) {
-        idx = 0; round++;
-        if (round > (gameState.maxRounds || 3)) { finishGame(); return; }
-      }
-      const nextP = order.at(idx);
-      if (!nextP) return;
-      strokesRef.remove();
-      gameRef.update({
-        round: round, turnIdx: idx, drawerNick: nextP.n, drawerUid: nextP.uid,
-        drawerIsBot: !!nextP.isBot, phase: 'pick', choices: randomWords(5),
-        word: '', revealed: new Array(), guessed: {}, votes: {}, phaseEnds: Date.now() + 7000
-      });
-    }
-
-    function beginDrawPhase(chosenWord) {
-      strokesRef.remove();
-      gameRef.update({
-        phase: 'draw', word: chosenWord, revealed: new Array(), guessed: {}, votes: {},
-        drawStart: Date.now(), phaseEnds: Date.now() + 60000
-      });
-      postSys('🎨 ' + gameState.drawerNick + ' рисует сейчас!');
-    }
-
-    function endDrawPhase() {
-      if (!adminMode || !gameState || gameState.phase !== 'draw') return;
-      const w = gameState.word;
-      postSys('⏰ Раунд окончен! Слово было: ' + w.toUpperCase());
-      const guessedMap = gameState.guessed || {};
-      (gameState.bots || new Array()).forEach((b, i) => {
-        if (!guessedMap[b.n]) {
-          setTimeout(() => {
-            const phrase = BOT_FAIL_PHRASES.at(Math.floor(Math.random() * BOT_FAIL_PHRASES.length));
-            chatRef.push({ n: b.n, t: phrase, ts: Date.now(), mob: b.mob });
-          }, 600 + i * 700);
-        }
-      });
-      gameRef.update({ phase: 'pause', phaseEnds: Date.now() + 4000 });
-    }
-
-    function finishGame() {
-      const sc = (gameState && gameState.scores) || {};
-      const sorted = Object.entries(sc).sort((a, b) => b.at(1) - a.at(1));
-      const medals = new Array('🥇', '🥈', '🥉');
-      const topTxt = sorted.slice(0, 3).map((x, i) => medals.at(i) + ' ' + x.at(0) + ' (' + x.at(1) + ')').join(' | ');
-      postSys('🏆 Игра окончена! Победители: ' + (topTxt || 'нет'));
-      gameRef.set({ active: false });
-    }
-
-    el('reroll-btn').onclick = () => {
-      if (amIDrawer() && gameState.phase === 'pick' && spendPoints(200)) {
-        gameRef.update({ choices: randomWords(4), phaseEnds: Date.now() + 7000 });
-      }
-    };
-
-    el('skip-turn-btn').onclick = () => {
-      if (!amIDrawer() || gameState.phase !== 'pick') return;
-      if (!adminMode) gameRef.child('scores').child(myNick).set(Math.max(0, getMyPoints() - 30));
-      postSys('⏭ ' + myNick + ' пропустил ход (-30 очков)');
-      if (adminMode) startNextTurn(); else gameRef.update({ skipReq: Date.now() });
-    };
-
-    el('votekick-btn').onclick = () => {
-      if (!gameState || !gameState.active || amIDrawer() || (adminMode && gameState.drawerNick === myNick)) return;
-      gameRef.child('votes').child(dev.uid + '_' + dev.fp).set(true);
-    };
-
-    function runHostLoop() {
-      clearInterval(localRoundTimer);
-      localRoundTimer = setInterval(() => {
-        if (!gameState || !gameState.active) {
-          el('clock-box').style.display = 'none'; el('word-hint').textContent = ''; return;
-        }
-        el('clock-box').style.display = 'flex';
-        const left = Math.max(0, Math.ceil((gameState.phaseEnds - Date.now()) / 1000));
-        el('timer-val').textContent = left;
-        el('round-info').textContent = 'Раунд ' + gameState.round + ' из ' + (gameState.maxRounds || 3);
-
-        if (gameState.phase === 'draw') {
-          const elapsed = Math.floor((Date.now() - gameState.drawStart) / 1000);
-          const w = gameState.word || '';
-          const rev = new Set(gameState.revealed || new Array());
-          if (adminMode && w.length > 2) {
-            const need = elapsed >= 40 ? 3 : (elapsed >= 25 ? 2 : (elapsed >= 10 ? 1 : 0));
-            if (rev.size < need && rev.size < w.length - 1) {
-              const closed = new Array();
-              for (let i = 0; i < w.length; i++) if (!rev.has(i) && w.charAt(i) !== ' ') closed.push(i);
-              if (closed.length) {
-                rev.add(closed.at(Math.floor(Math.random() * closed.length)));
-                gameRef.child('revealed').set(Array.from(rev));
-              }
-            }
-          }
-          if (amIDrawer() || adminMode) el('word-hint').textContent = w.toUpperCase();
-          else el('word-hint').textContent = w.split('').map((ch, idx) => ch === ' ' ? '  ' : (rev.has(idx) ? ch.toUpperCase() : '_')).join(' ');
-        } else if (gameState.phase === 'pick') {
-          el('word-hint').textContent = gameState.drawerNick + ' выбирает слово...';
-        } else {
-          el('word-hint').textContent = gameState.word ? gameState.word.toUpperCase() : '';
-        }
-
-        if (adminMode) {
-          if (gameState.phase === 'pick') {
-            if (gameState.drawerIsBot && left <= 5) {
-              const phrase = BOT_SKIP_PHRASES.at(Math.floor(Math.random() * BOT_SKIP_PHRASES.length));
-              const bObj = (gameState.bots || new Array()).find(b => b.n === gameState.drawerNick);
-              chatRef.push({ n: gameState.drawerNick, t: phrase, ts: Date.now(), mob: bObj ? bObj.mob : false });
-              startNextTurn(); return;
-            }
-            if (left <= 0) {
-              const ch = gameState.choices || new Array();
-              if (ch.length) beginDrawPhase(ch.at(Math.floor(Math.random() * ch.length)));
-              else startNextTurn();
-            }
-          } else if (gameState.phase === 'draw') {
-            const livePlayers = (gameState.order || new Array()).filter(p => !p.isBot && p.n !== gameState.drawerNick);
-            const guessedMap = gameState.guessed || {};
-            const allLiveGuessed = livePlayers.length > 0 && livePlayers.every(p => guessedMap[p.n]);
-            if (left <= 0 || allLiveGuessed) endDrawPhase();
-          } else if (gameState.phase === 'pause' && left <= 0) {
-            startNextTurn();
-          }
-        }
-      }, 500);
-    }
-    function loadLib(src, done) {
-      const s = document.createElement('script');
-      s.src = src; s.onload = done; document.head.appendChild(s);
-    }
-
-    const cdn = "https://www.gstatic." + "com/firebasejs/10.13.2/";
-    loadLib(cdn + "firebase-app-compat.js", () => {
-      loadLib(cdn + "firebase-database-compat.js", () => {
-        firebase.initializeApp({
-          apiKey: "AIzaSyAhwboGDMH15IxSWKW4ZmLtQYyHaDVgdUE",
-          authDomain: "dusena-c7183." + "firebaseapp.com",
-          databaseURL: "https://dusena-c7183-default-rtdb." + "firebaseio.com",
-          projectId: "dusena-c7183",
-          storageBucket: "dusena-c7183.firebasestorage.app",
-          messagingSenderId: "468402682495",
-          appId: "1:468402682495:web:557c861176535012c6dd4a"
-        });
-        const db = firebase.database();
-        chatRef = db.ref('messages'); bansRef = db.ref('bans'); mutesRef = db.ref('mutes');
-        kicksRef = db.ref('kicks'); onlineRef = db.ref('online'); pinRef = db.ref('pinned');
-        cfgRef = db.ref('config'); gameRef = db.ref('game'); strokesRef = db.ref('strokes');
-
-        cfgRef.child('sysTtl').on('value', s => { sysTtl = s.val() || -1; });
-        pinRef.on('value', s => {
-          const p = s.val();
-          if (p && p.t) {
-            el('pin-text').textContent = '📌 ' + p.n + ': ' + p.t;
-            el('pin-bar').style.display = 'flex';
-            el('pin-unpin').style.display = adminMode ? 'inline-block' : 'none';
-            el('pin-bar').onclick = e => {
-              if (e.target === el('pin-unpin')) return;
-              const target = document.querySelector('[data-key="' + p.key + '"]');
-              if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            };
-          } else el('pin-bar').style.display = 'none';
-        });
-        el('pin-unpin').onclick = () => { if (adminMode) pinRef.remove(); };
-
-        let onlineList = new Array();
-        onlineRef.on('value', s => {
-          onlineList = Object.values(s.val() || {}).filter(u => u && !u.vanish);
-          el('online-cnt').textContent = 'В сети: ' + onlineList.length;
-          renderPlayersList(onlineList);
-        });
-
-        strokesRef.on('value', s => { if (!amIDrawer()) { strokeHist = s.val() || new Array(); redrawCanvas(strokeHist); } });
-
-        gameRef.on('value', s => {
-          const prev = gameState;
-          gameState = s.val() || { active: false };
-          const wrap = el('main-wrap');
-          if (gameState.active) {
-            wrap.classList.add('game-on'); el('players-col').style.display = 'flex'; el('canvas-col').style.display = 'flex';
-            el('my-pts-lbl').textContent = adminMode ? 'Очки: ∞' : ('Очки: ' + ((gameState.scores && gameState.scores[myNick]) || 0));
-            el('tools-bar').style.display = (amIDrawer() && gameState.phase === 'draw') ? 'flex' : 'none';
-
-            if (amIDrawer() && gameState.phase === 'pick') {
-              el('pick-word-ov').style.display = 'flex';
-              const box = el('w-choices'); box.innerHTML = '';
-              (gameState.choices || new Array()).forEach(w => {
-                const b = document.createElement('button'); b.className = 'w-btn'; b.textContent = w;
-                b.onclick = () => beginDrawPhase(w); box.appendChild(b);
-              });
-            } else el('pick-word-ov').style.display = 'none';
-
             if (adminMode && gameState.skipReq && (!prev || prev.skipReq !== gameState.skipReq)) startNextTurn();
 
             const uniqueVoters = new Set(onlineList.filter(u => u.n !== gameState.drawerNick).map(u => u.uid + '_' + u.fp));
@@ -798,7 +566,6 @@
         runHostLoop();
       });
     });
-
     function scheduleBotsForRound(word, bots) {
       if (!word || !bots.length) return;
       bots.forEach((b, idx) => {
@@ -860,7 +627,6 @@
       const ref = chatRef.push({ sys: true, t: text, ts: Date.now() });
       if (sysTtl > 0) setTimeout(() => ref.remove(), sysTtl);
     }
-
     function startReply(nick, text) {
       editKey = null; replyObj = { n: nick, t: text };
       el('reply-txt').textContent = 'Ответ ' + nick + ': ' + text.slice(0, 35) + (text.length > 35 ? '...' : '');
@@ -1044,13 +810,13 @@
       feed.scrollTop = feed.scrollHeight;
     }
 
-    el('go').onclick = async () => {
+    el('go').onclick = () => {
       let raw = nickBox.value.trim();
       let adm = false;
       const hashIdx = raw.lastIndexOf('#');
       if (hashIdx !== -1) {
         const codePart = raw.slice(hashIdx + 1);
-        if (await checkPass(codePart)) {
+        if (checkPass(codePart)) {
           adm = true;
           raw = raw.slice(0, hashIdx).trim();
         }
@@ -1071,6 +837,7 @@
       inputBox.focus();
     };
     nickBox.onkeypress = e => { if (e.key === 'Enter') el('go').click(); };
+
     function renderCmdList() {
       let box = el('cmd-help');
       if (!box) {
@@ -1157,6 +924,7 @@
         localNote('💰 Очки ' + target + ': ' + cur + ' -> ' + Math.max(0, cur + delta));
         return true;
       }
+
       if (raw === '.vanish') {
         vanishMode = !vanishMode;
         if (myPresRef) myPresRef.update({ vanish: vanishMode });
