@@ -226,19 +226,21 @@
       `<path d="M25 35 Q32 37 37 32" stroke="#111" stroke-width="2.2" fill="none"/>`
     ];
 
-    function makeAvatarSVG(av, size = 38) {
+        function makeAvatarSVG(av, size = 38) {
       const isCat = av && av.cat;
-      const bodyCol = isCat ? "#f3cfa8" : AV_COLS[(av?.c || 0) % AV_COLS.length];
+      const bodyCol = isCat ? "#f3cfa8" : AV_COLS[(av && av.c ? av.c : 0) % AV_COLS.length];
       let face = "";
       if (isCat) {
-        face = `<path d="M20 18 L27 22 M40 18 L33 22" stroke="#111" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="24" r="2.7" fill="#111"/><circle cx="36" cy="24" r="2.7" fill="#111"/><polygon points="28,28 32,28 30,31" fill="#111"/><path d="M30 31 L30 34 M23 33 Q26.5 38 30 34 Q33.5 38 37 33" stroke="#111" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+        face = '<path d="M20 18 L27 22 M40 18 L33 22" stroke="#111" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="24" r="2.7" fill="#111"/><circle cx="36" cy="24" r="2.7" fill="#111"/><polygon points="28,28 32,28 30,31" fill="#111"/><path d="M30 31 L30 34 M23 33 Q26.5 38 30 34 Q33.5 38 37 33" stroke="#111" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
       } else {
-        face = AV_EYES[(av?.e || 0) % AV_EYES.length] + AV_MOUTHS[(av?.m || 0) % AV_MOUTHS.length];
+        face = AV_EYES[(av && av.e ? av.e : 0) % AV_EYES.length] + AV_MOUTHS[(av && av.m ? av.m : 0) % AV_MOUTHS.length];
       }
-      const glasses = av?.dus ? `<rect x="17" y="19" width="11" height="8" rx="2" fill="#000"/><rect x="32" y="19" width="11" height="8" rx="2" fill="#000"/><line x1="28" y1="22" x2="32" y2="22" stroke="#000" stroke-width="2.5"/>` : "";
-      const crown = av?.king ? `<polygon points="18,12 21,3 26,9 30,2 34,9 39,3 42,12" fill="#ffd43b" stroke="#111" stroke-width="1.5"/><circle cx="22" cy="9" r="1.5" fill="#e03131"/><circle cx="30" cy="8" r="1.8" fill="#e03131"/><circle cx="38" cy="9" r="1.5" fill="#e03131"/>` : "";
-      return `<svg width="${size}" height="${size}" viewBox="0 0 60 60" style="flex-shrink:0;"><path d="M12 58 C12 44, 48 44, 48 58 Z" fill="${bodyCol}" stroke="#111" stroke-width="3"/><circle cx="30" cy="26" r="16" fill="${bodyCol}" stroke="#111" stroke-width="3"/>${face}${glasses}${crown}</svg>`;
+      const glasses = (av && av.dus) ? '<rect x="17" y="19" width="11" height="8" rx="2" fill="#000"/><rect x="32" y="19" width="11" height="8" rx="2" fill="#000"/><line x1="28" y1="22" x2="32" y2="22" stroke="#000" stroke-width="2.5"/>' : "";
+      const crown = (av && av.king) ? '<polygon points="18,12 21,3 26,9 30,2 34,9 39,3 42,12" fill="#ffd43b" stroke="#111" stroke-width="1.5"/><circle cx="22" cy="9" r="1.5" fill="#e03131"/><circle cx="30" cy="8" r="1.8" fill="#e03131"/><circle cx="38" cy="9" r="1.5" fill="#e03131"/>' : "";
+      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 60 60" style="flex-shrink:0;"><path d="M12 58 C12 44, 48 44, 48 58 Z" fill="' + bodyCol + '" stroke="#111" stroke-width="3"/><circle cx="30" cy="26" r="16" fill="' + bodyCol + '" stroke="#111" stroke-width="3"/>' + face + glasses + crown + '</svg>';
     }
+
+
     const WORDS_BASE = [
       "кот","собака","дом","машина","дерево","солнце","луна","звезда","цветок","рыба","птица","яблоко","банан","пицца","бургер","торт",
       "мороженое","хлеб","сыр","молоко","чай","кофе","вода","огонь","снег","дождь","облако","радуга","гора","река","море","остров",
