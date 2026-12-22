@@ -266,6 +266,45 @@
       ctx.style.top = Math.min(window.innerHeight - 260, Math.max(5, y)) + 'px';
     }
     window.addEventListener('click', e => { if (!ctx.contains(e.target)) ctx.style.display = 'none'; });
+        function openCtx(x, y, key, data) {
+      ctx.innerHTML = '';
+      const timeDiv = document.createElement('div');
+      timeDiv.className = 'ctx-time';
+      const dt = new Date(data.ts || Date.now());
+      timeDiv.textContent = 'Время: ' + dt.toLocaleTimeString('ru-RU');
+      ctx.appendChild(timeDiv);
+
+      const addBtn = (label, fn, adm = false) => {
+        const b = document.createElement('button');
+        b.className = 'ctx-btn' + (adm ? ' ctx-adm' : '');
+        b.textContent = label;
+        b.onclick = () => { ctx.style.display = 'none'; fn(); };
+        ctx.appendChild(b);
+      };
+
+      addBtn('↩ Ответить', () => setReply(data.n, data.t));
+      addBtn('📋 Копировать текст', () => navigator.clipboard.writeText(data.t));
+
+      if (isAdmin) {
+        addBtn('👤 Копировать ник', () => navigator.clipboard.writeText(data.n), true);
+        addBtn('🗑 Удалить', () => chatRef.child(key).remove(), true);
+        addBtn('👢 Кик', () => {
+          kicksRef.child(normNick(data.n)).set(Date.now());
+          chatRef.push({ sys: true, t: `👢 Администратор кикнул ${data.n}`, ts: Date.now() });
+        }, true);
+        addBtn('🔇 Мут', () => { txt.value = `.mute ${data.n} `; txt.focus(); }, true);
+        addBtn('🔨 Бан', () => { txt.value = `.ban ${data.n} `; txt.focus(); }, true);
+      }
+
+      ctx.style.display = 'flex';
+      const w = ctx.offsetWidth || 185;
+      const h = ctx.offsetHeight || 310;
+      const left = Math.min(window.innerWidth - w - 8, Math.max(8, x));
+      const top = (y + h > window.innerHeight - 8) ? Math.max(8, y - h) : Math.max(8, y);
+      ctx.style.left = left + 'px';
+      ctx.style.top = top + 'px';
+    }
+
     function loadScript(src, cb) {
       const s = document.createElement('script');
       s.src = src; s.onload = cb; document.head.appendChild(s);
@@ -315,7 +354,6 @@
         location.reload();
       }
     }
-
     function renderMsg(key, d) {
       const div = document.createElement('div');
       div.dataset.key = key;
@@ -404,6 +442,37 @@
     };
     nickIn.onkeypress = e => { if (e.key === 'Enter') $('go').click(); };
 
+    function showCmdHelp() {
+      let box = $('cmd-help');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'cmd-help';
+        box.style.cssText = 'background:#1c2836;border-top:1px solid #3a608f;padding:8px 12px;font-size:12px;color:#d0e4ff;display:flex;flex-wrap:wrap;gap:6px;';
+        document.body.insertBefore(box, $('reply-bar'));
+      }
+      const cmds = [
+        ['.mute ник время [причина]', '.mute '],
+        ['.ban ник время [причина]', '.ban '],
+        ['.unmute ник', '.unmute '],
+        ['.unban ник', '.unban '],
+        ['.spisok', '.spisok']
+      ];
+      box.innerHTML = '<div style="width:100%;color:#8ab4f8;font-weight:bold;">Команды (время: 10m, 2h, 3d, 1n, f):</div>';
+      cmds.forEach(([label, ins]) => {
+        const sp = document.createElement('span');
+        sp.textContent = label;
+        sp.style.cssText = 'background:#26384d;padding:4px 8px;border-radius:6px;cursor:pointer;';
+        sp.onclick = () => { txt.value = ins; txt.focus(); };
+        box.appendChild(sp);
+      });
+      box.style.display = 'flex';
+    }
+
+    txt.oninput = () => {
+      if (isAdmin && txt.value.startsWith('.')) showCmdHelp();
+      else if ($('cmd-help')) $('cmd-help').style.display = 'none';
+    };
+
     function handleCommand(raw) {
       if (raw === '.spisok') {
         const box = document.createElement('div');
@@ -416,7 +485,8 @@
             count++;
             const item = document.createElement('div');
             item.className = 'sp-item';
-            item.textContent = `🔇 [МУТ] ${v.orig} — было: ${v.dur}, осталось: ${fmtLeft(v.until === -1 ? -1 : v.until - Date.now())}`;
+            const r = v.reason ? ` | причина: ${v.reason}` : '';
+            item.textContent = `🔇 [МУТ] ${v.orig} — было: ${v.dur}, осталось: ${fmtLeft(v.until === -1 ? -1 : v.until - Date.now())}${r}`;
             item.onclick = () => { txt.value = `.unmute ${v.orig}`; txt.focus(); };
             box.appendChild(item);
           }
@@ -426,7 +496,8 @@
             count++;
             const item = document.createElement('div');
             item.className = 'sp-item';
-            item.textContent = `🔨 [БАН] ${v.orig} — было: ${v.dur}, осталось: ${fmtLeft(v.until === -1 ? -1 : v.until - Date.now())}`;
+            const r = v.reason ? ` | причина: ${v.reason}` : '';
+            item.textContent = `🔨 [БАН] ${v.orig} — было: ${v.dur}, осталось: ${fmtLeft(v.until === -1 ? -1 : v.until - Date.now())}${r}`;
             item.onclick = () => { txt.value = `.unban ${v.orig}`; txt.focus(); };
             box.appendChild(item);
           }
@@ -456,19 +527,21 @@
         return true;
       }
 
-      const mPunish = raw.match(/^\.(mute|ban)\s+(.+?)\s+(\d+[mhdn]|f)$/i);
+      const mPunish = raw.match(/^\.(mute|ban)\s+(.+?)\s+(\d+[mhdn]|f)(?:\s+(.+))?$/i);
       if (mPunish) {
         const type = mPunish.at(1).toLowerCase();
         const target = mPunish.at(2).trim();
         const dur = parseDuration(mPunish.at(3));
+        const reason = (mPunish.at(4) || '').trim();
         if (!dur) return false;
-        const payload = { orig: target, dur: dur.label, until: dur.ms === -1 ? -1 : Date.now() + dur.ms };
+        const payload = { orig: target, dur: dur.label, reason: reason, until: dur.ms === -1 ? -1 : Date.now() + dur.ms };
+        const rTxt = reason ? ` — причина: ${reason}` : '';
         if (type === 'mute') {
           mutesRef.child(normNick(target)).set(payload);
-          chatRef.push({ sys: true, t: `🔇 ${target} получил мут (${dur.label})`, ts: Date.now() });
+          chatRef.push({ sys: true, t: `🔇 ${target} получил мут (${dur.label})${rTxt}`, ts: Date.now() });
         } else {
           bansRef.child(normNick(target)).set(payload);
-          chatRef.push({ sys: true, t: `🔨 ${target} забанен (${dur.label})`, ts: Date.now() });
+          chatRef.push({ sys: true, t: `🔨 ${target} забанен (${dur.label})${rTxt}`, ts: Date.now() });
         }
         return true;
       }
@@ -479,8 +552,13 @@
       const raw = txt.value.trim();
       if (!raw || !myNick || !chatRef) return;
 
-      if (isAdmin && raw.startsWith('.')) {
-        if (handleCommand(raw)) { txt.value = ''; return; }
+      if (isAdmin && raw.startsWith('.') && raw.length > 1) {
+        if (!handleCommand(raw)) {
+          addLocalMsg('⚠️ Неизвестная команда! Формат: .mute Ник 10m [причина]');
+        }
+        txt.value = '';
+        if ($('cmd-help')) $('cmd-help').style.display = 'none';
+        return;
       }
 
       if (!isAdmin) {
@@ -506,6 +584,7 @@
       }
       chatRef.push(msgData);
       txt.value = '';
+      if ($('cmd-help')) $('cmd-help').style.display = 'none';
     }
 
     $('send').onclick = sendMsg;
@@ -513,5 +592,6 @@
   </script>
 </body>
 </html>
+
 
 
