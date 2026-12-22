@@ -383,7 +383,7 @@
     const BRUSHES = new Array(2, 5, 10, 18, 30);
     let curCol = "#000000", curSize = 5, isEraser = false, drawing = false, lastPt = null;
     let strokeHist = new Array(), redoHist = new Array(), curStroke = null;
-    let gameState = null, botCount = 0, localRoundTimer = null, rainbowTimer = null;
+   let gameState = null, onlineList = new Array(), botCount = 0, localRoundTimer = null, rainbowTimer = null;
     let fxFlags = { rainbow: false, inv: false };
 
     function initTools() {
@@ -418,9 +418,9 @@
         tb.appendChild(b);
       };
       addTool('tool-er', '🧽 Ластик', () => { isEraser = !isEraser; el('tool-er').classList.toggle('act', isEraser); });
-      addTool('tool-undo', '↩', () => { if (strokeHist.length && amIDrawer()) { redoHist.push(strokeHist.pop()); strokesRef.set(strokeHist); } });
-      addTool('tool-redo', '↪', () => { if (redoHist.length && amIDrawer()) { strokeHist.push(redoHist.pop()); strokesRef.set(strokeHist); } });
-      addTool('tool-clr', '🗑', () => { if (amIDrawer()) { strokeHist = new Array(); redoHist = new Array(); strokesRef.remove(); } });
+            addTool('tool-undo', '↩', () => { if (strokeHist.length && amIDrawer()) { redoHist.push(strokeHist.pop()); redrawCanvas(strokeHist); strokesRef.set(strokeHist); } });
+      addTool('tool-redo', '↪', () => { if (redoHist.length && amIDrawer()) { strokeHist.push(redoHist.pop()); redrawCanvas(strokeHist); strokesRef.set(strokeHist); } });
+      addTool('tool-clr', '🗑', () => { if (amIDrawer()) { strokeHist = new Array(); redoHist = new Array(); redrawCanvas(strokeHist); strokesRef.remove(); } });
     }
     initTools();
 
@@ -535,7 +535,233 @@
             if (adminMode && gameState.skipReq && (!prev || prev.skipReq !== gameState.skipReq)) startNextTurn();
 
             const uniqueVoters = new Set(onlineList.filter(u => u.n !== gameState.drawerNick).map(u => u.uid + '_' + u.fp));
-            const votesObj = gameState.votes || {};
+            const votesObj = (gameState && (gameState && gameState.votes)) || {};
+            const curVotes = Object.keys(votesObj).filter(k => uniqueVoters.has(k)).length;
+            el('votekick-btn').textContent = '👎 В бан (' + curVotes + '/' + Math.max(2, uniqueVoters.size) + ')';
+
+                function randomWords(n) {
+      const copy = WORDS_BASE.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy.at(i); copy[i] = copy.at(j); copy[j] = tmp;
+      }
+      return copy.slice(0, n);
+    }
+
+    function calcSpeedPts(sec) {
+      if (sec <= 5) return 250;
+      if (sec <= 15) return 200;
+      if (sec <= 25) return 150;
+      if (sec <= 40) return 75;
+      return 25;
+    }
+
+    function startNextTurn() {
+      if (!adminMode || !gameState || !gameState.active) return;
+      const order = gameState.order || new Array();
+      let idx = (gameState.turnIdx ?? -1) + 1;
+      let round = gameState.round || 1;
+      if (idx >= order.length) {
+        idx = 0; round++;
+        if (round > (gameState.maxRounds || 3)) { finishGame(); return; }
+      }
+      const nextP = order.at(idx);
+      if (!nextP) return;
+      strokesRef.remove();
+      gameRef.update({
+        round: round, turnIdx: idx, drawerNick: nextP.n, drawerUid: nextP.uid,
+        drawerIsBot: !!nextP.isBot, phase: 'pick', choices: randomWords(5),
+        word: '', revealed: new Array(), guessed: {}, votes: {}, phaseEnds: Date.now() + 7000
+      });
+    }
+
+    function beginDrawPhase(chosenWord) {
+      strokesRef.remove();
+      gameRef.update({
+        phase: 'draw', word: chosenWord, revealed: new Array(), guessed: {}, votes: {},
+        drawStart: Date.now(), phaseEnds: Date.now() + 60000
+      });
+      postSys('🎨 ' + gameState.drawerNick + ' рисует сейчас!');
+    }
+
+    function endDrawPhase() {
+      if (!adminMode || !gameState || gameState.phase !== 'draw') return;
+      const w = gameState.word;
+      postSys('⏰ Раунд окончен! Слово было: ' + w.toUpperCase());
+      const guessedMap = gameState.guessed || {};
+      (gameState.bots || new Array()).forEach((b, i) => {
+        if (!guessedMap[b.n]) {
+          setTimeout(() => {
+            const phrase = BOT_FAIL_PHRASES.at(Math.floor(Math.random() * BOT_FAIL_PHRASES.length));
+            chatRef.push({ n: b.n, t: phrase, ts: Date.now(), mob: b.mob });
+          }, 600 + i * 700);
+        }
+      });
+      gameRef.update({ phase: 'pause', phaseEnds: Date.now() + 4000 });
+    }
+
+    function finishGame() {
+      const sc = (gameState && gameState.scores) || {};
+      const sorted = Object.entries(sc).sort((a, b) => b.at(1) - a.at(1));
+      const medals = new Array('🥇', '🥈', '🥉');
+      const topTxt = sorted.slice(0, 3).map((x, i) => medals.at(i) + ' ' + x.at(0) + ' (' + x.at(1) + ')').join(' | ');
+      postSys('🏆 Игра окончена! Победители: ' + (topTxt || 'нет'));
+      gameRef.set({ active: false });
+    }
+
+    el('reroll-btn').onclick = () => {
+      if (amIDrawer() && gameState.phase === 'pick' && spendPoints(200)) {
+        gameRef.update({ choices: randomWords(4), phaseEnds: Date.now() + 7000 });
+      }
+    };
+
+    el('skip-turn-btn').onclick = () => {
+      if (!amIDrawer() || gameState.phase !== 'pick') return;
+      if (!adminMode) gameRef.child('scores').child(myNick).set(Math.max(0, getMyPoints() - 30));
+      postSys('⏭ ' + myNick + ' пропустил ход (-30 очков)');
+      if (adminMode) startNextTurn(); else gameRef.update({ skipReq: Date.now() });
+    };
+
+    el('votekick-btn').onclick = () => {
+      if (!gameState || !gameState.active || amIDrawer() || (adminMode && gameState.drawerNick === myNick)) return;
+      gameRef.child('votes').child(dev.uid + '_' + dev.fp).set(true);
+    };
+
+    function runHostLoop() {
+      clearInterval(localRoundTimer);
+      localRoundTimer = setInterval(() => {
+        if (!gameState || !gameState.active) {
+          el('clock-box').style.display = 'none'; el('word-hint').textContent = ''; return;
+        }
+        el('clock-box').style.display = 'flex';
+        const left = Math.max(0, Math.ceil((gameState.phaseEnds - Date.now()) / 1000));
+        el('timer-val').textContent = left;
+        el('round-info').textContent = 'Раунд ' + gameState.round + ' из ' + (gameState.maxRounds || 3);
+
+        if (gameState.phase === 'draw') {
+          const elapsed = Math.floor((Date.now() - gameState.drawStart) / 1000);
+          const w = gameState.word || '';
+          const rev = new Set(gameState.revealed || new Array());
+          if (adminMode && w.length > 2) {
+            const need = elapsed >= 40 ? 3 : (elapsed >= 25 ? 2 : (elapsed >= 10 ? 1 : 0));
+            if (rev.size < need && rev.size < w.length - 1) {
+              const closed = new Array();
+              for (let i = 0; i < w.length; i++) if (!rev.has(i) && w.charAt(i) !== ' ') closed.push(i);
+              if (closed.length) {
+                rev.add(closed.at(Math.floor(Math.random() * closed.length)));
+                gameRef.child('revealed').set(Array.from(rev));
+              }
+            }
+          }
+          if (amIDrawer() || adminMode) el('word-hint').textContent = w.toUpperCase();
+          else el('word-hint').textContent = w.split('').map((ch, idx) => ch === ' ' ? '  ' : (rev.has(idx) ? ch.toUpperCase() : '_')).join(' ');
+        } else if (gameState.phase === 'pick') {
+          el('word-hint').textContent = gameState.drawerNick + ' выбирает слово...';
+        } else {
+          el('word-hint').textContent = gameState.word ? gameState.word.toUpperCase() : '';
+        }
+
+        if (adminMode) {
+          if (gameState.phase === 'pick') {
+            if (gameState.drawerIsBot && left <= 5) {
+              const phrase = BOT_SKIP_PHRASES.at(Math.floor(Math.random() * BOT_SKIP_PHRASES.length));
+              const bObj = (gameState.bots || new Array()).find(b => b.n === gameState.drawerNick);
+              chatRef.push({ n: gameState.drawerNick, t: phrase, ts: Date.now(), mob: bObj ? bObj.mob : false });
+              startNextTurn(); return;
+            }
+            if (left <= 0) {
+              const ch = gameState.choices || new Array();
+              if (ch.length) beginDrawPhase(ch.at(Math.floor(Math.random() * ch.length)));
+              else startNextTurn();
+            }
+          } else if (gameState.phase === 'draw') {
+            const livePlayers = (gameState.order || new Array()).filter(p => !p.isBot && p.n !== gameState.drawerNick);
+            const guessedMap = gameState.guessed || {};
+            const allLiveGuessed = livePlayers.length > 0 && livePlayers.every(p => guessedMap[p.n]);
+            if (left <= 0 || allLiveGuessed) endDrawPhase();
+          } else if (gameState.phase === 'pause' && left <= 0) {
+            startNextTurn();
+          }
+        }
+      }, 500);
+    }
+
+    function loadLib(src, done) {
+      const s = document.createElement('script');
+      s.src = src; s.onload = done; document.head.appendChild(s);
+    }
+
+    const cdn = "https://www.gstatic." + "com/firebasejs/10.13.2/";
+    loadLib(cdn + "firebase-app-compat.js", () => {
+      loadLib(cdn + "firebase-database-compat.js", () => {
+        firebase.initializeApp({
+          apiKey: "AIzaSyAhwboGDMH15IxSWKW4ZmLtQYyHaDVgdUE",
+          authDomain: "dusena-c7183." + "firebaseapp.com",
+          databaseURL: "https://dusena-c7183-default-rtdb." + "firebaseio.com",
+          projectId: "dusena-c7183",
+          storageBucket: "dusena-c7183.firebasestorage.app",
+          messagingSenderId: "468402682495",
+          appId: "1:468402682495:web:557c861176535012c6dd4a"
+        });
+        const db = firebase.database();
+        chatRef = db.ref('messages'); bansRef = db.ref('bans'); mutesRef = db.ref('mutes');
+        kicksRef = db.ref('kicks'); onlineRef = db.ref('online'); pinRef = db.ref('pinned');
+        cfgRef = db.ref('config'); gameRef = db.ref('game'); strokesRef = db.ref('strokes');
+
+        cfgRef.child('sysTtl').on('value', s => { sysTtl = s.val() || -1; });
+        pinRef.on('value', s => {
+          const p = s.val();
+          if (p && p.t) {
+            el('pin-text').textContent = '📌 ' + p.n + ': ' + p.t;
+            el('pin-bar').style.display = 'flex';
+            el('pin-unpin').style.display = adminMode ? 'inline-block' : 'none';
+            el('pin-bar').onclick = e => {
+              if (e.target === el('pin-unpin')) return;
+              const target = document.querySelector('[data-key="' + p.key + '"]');
+              if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            };
+          } else el('pin-bar').style.display = 'none';
+        });
+        el('pin-unpin').onclick = () => { if (adminMode) pinRef.remove(); };
+
+        let onlineList = new Array();
+        onlineRef.on('value', s => {
+          onlineList = Object.values(s.val() || {}).filter(u => u && !u.vanish);
+          el('online-cnt').textContent = 'В сети: ' + onlineList.length;
+          renderPlayersList(onlineList);
+        });
+
+                strokesRef.on('value', s => {
+          const val = s.val();
+          if (!val || !amIDrawer()) {
+            strokeHist = val || new Array();
+            redoHist = new Array();
+            redrawCanvas(strokeHist);
+          }
+        });
+
+        gameRef.on('value', s => {
+          const prev = gameState;
+          gameState = s.val() || { active: false };
+          const wrap = el('main-wrap');
+          if (gameState.active) {
+            wrap.classList.add('game-on'); el('players-col').style.display = 'flex'; el('canvas-col').style.display = 'flex';
+            el('my-pts-lbl').textContent = adminMode ? 'Очки: ∞' : ('Очки: ' + ((gameState.scores && gameState.scores[myNick]) || 0));
+            el('tools-bar').style.display = (amIDrawer() && gameState.phase === 'draw') ? 'flex' : 'none';
+
+            if (amIDrawer() && gameState.phase === 'pick') {
+              el('pick-word-ov').style.display = 'flex';
+              const box = el('w-choices'); box.innerHTML = '';
+              (gameState.choices || new Array()).forEach(w => {
+                const b = document.createElement('button'); b.className = 'w-btn'; b.textContent = w;
+                b.onclick = () => beginDrawPhase(w); box.appendChild(b);
+              });
+            } else el('pick-word-ov').style.display = 'none';
+
+            if (adminMode && gameState.skipReq && (!prev || prev.skipReq !== gameState.skipReq)) startNextTurn();
+
+            const uniqueVoters = new Set(onlineList.filter(u => u.n !== gameState.drawerNick).map(u => u.uid + '_' + u.fp));
+            const votesObj = (gameState && (gameState && gameState.votes)) || {};
             const curVotes = Object.keys(votesObj).filter(k => uniqueVoters.has(k)).length;
             el('votekick-btn').textContent = '👎 В бан (' + curVotes + '/' + Math.max(2, uniqueVoters.size) + ')';
 
@@ -566,6 +792,7 @@
         runHostLoop();
       });
     });
+
     function scheduleBotsForRound(word, bots) {
       if (!word || !bots.length) return;
       bots.forEach((b, idx) => {
