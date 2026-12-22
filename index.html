@@ -63,7 +63,7 @@
     .edited { font-size: 12px; color: #94a3b8; margin-left: 6px; }
     .rep-box { border-left: 3px solid #38bdf8; background: rgba(0, 0, 0, 0.3); padding: 4px 10px; border-radius: 6px; font-size: 14px; margin-bottom: 5px; color: #e2e8f0; }
     .grad { background-size: 300% 300%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: flow var(--spd, 4s) linear infinite; }
-    @keyframes flow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        @keyframes flow { 0% { background-position: 0% 50%; } 100% { background-position: 150% 50%; } }
     @keyframes q1 { 0%,100%{transform:translate(0,0)} 25%{transform:translate(-4px,3px)} 50%{transform:translate(4px,-3px)} 75%{transform:translate(-3px,-4px)} }
     @keyframes q2 { 0%,100%{transform:translate(0,0)} 25%{transform:translate(-9px,7px)} 50%{transform:translate(9px,-7px)} 75%{transform:translate(-7px,-9px)} }
     @keyframes q3 { 0%,100%{transform:translate(0,0) rotate(0deg)} 25%{transform:translate(-15px,12px) rotate(-1deg)} 50%{transform:translate(15px,-12px) rotate(1deg)} 75%{transform:translate(-12px,-15px) rotate(-1deg)} }
@@ -339,6 +339,37 @@
       return Math.ceil(h / 24) + 'д';
     }
 
+    const RU_COLORS = {
+      "красный": "#ff1e42", "синий": "#2563eb", "зеленый": "#16a34a", "зелёный": "#16a34a",
+      "желтый": "#facc15", "жёлтый": "#facc15", "оранжевый": "#f97316", "фиолетовый": "#9333ea",
+      "розовый": "#ec4899", "голубой": "#38bdf8", "бирюзовый": "#14b8a6", "белый": "#ffffff",
+      "черный": "#111827", "чёрный": "#111827", "серый": "#9ca3af", "коричневый": "#92400e",
+      "золотой": "#fbbf24", "серебряный": "#cbd5e1", "малиновый": "#e11d48", "салатовый": "#84cc16",
+      "лимонный": "#fde047", "лаймовый": "#65a30d", "индиго": "#4f46e5", "пурпурный": "#c026d3",
+      "коралловый": "#fb7185", "мятный": "#34d399", "бежевый": "#fde68a", "сиреневый": "#c084fc",
+      "оливковый": "#84cc16", "бордовый": "#881337", "лазурный": "#0ea5e9"
+    };
+
+    function shadeHex(hex, amt) {
+      let n = parseInt(hex.replace('#', ''), 16);
+      let r = Math.min(255, Math.max(0, ((n >> 16) & 255) + amt));
+      let g = Math.min(255, Math.max(0, ((n >> 8) & 255) + amt));
+      let b = Math.min(255, Math.max(0, (n & 255) + amt));
+      return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+    }
+
+    function resolveColorToken(raw) {
+      let s = raw.trim().toLowerCase();
+      if (!s) return "";
+      let shade = 0;
+      if (s.startsWith("темно-") || s.startsWith("тёмно-")) { shade = -65; s = s.slice(6).trim(); }
+      else if (s.startsWith("темно ") || s.startsWith("тёмно ")) { shade = -65; s = s.slice(6).trim(); }
+      else if (s.startsWith("светло-")) { shade = 65; s = s.slice(7).trim(); }
+      else if (s.startsWith("светло ")) { shade = 65; s = s.slice(7).trim(); }
+      if (RU_COLORS[s]) return shade ? shadeHex(RU_COLORS[s], shade) : RU_COLORS[s];
+      return s.startsWith('#') ? s : '#' + s;
+    }
+
     function paintText(node, cfg) {
       if (!cfg || !cfg.hex) return;
       const v = cfg.hex.trim();
@@ -348,13 +379,13 @@
         node.classList.add('grad');
         node.style.backgroundImage = 'linear-gradient(90deg, #ff0000, #ff9900, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)';
       } else if (v.includes(',')) {
-        const list = v.split(',').map(c => c.trim()).filter(Boolean).map(c => c.startsWith('#') ? c : '#' + c);
+        const list = v.split(',').map(resolveColorToken).filter(Boolean);
         if (list.length > 1) {
           node.classList.add('grad');
           node.style.backgroundImage = 'linear-gradient(90deg, ' + list.join(', ') + ', ' + list.at(0) + ')';
         }
       } else {
-        node.style.color = v.startsWith('#') ? v : '#' + v;
+        node.style.color = resolveColorToken(v);
       }
     }
 
@@ -366,12 +397,13 @@
       box.style.setProperty('--spd', sec);
       if (v.toLowerCase() === 'rgb') box.style.backgroundImage = 'linear-gradient(90deg, red, orange, yellow, green, cyan, blue, violet, red)';
       else if (v.includes(',')) {
-        const list = v.split(',').map(c => c.trim()).filter(Boolean).map(c => c.startsWith('#') ? c : '#' + c);
+        const list = v.split(',').map(resolveColorToken).filter(Boolean);
         if (list.length > 1) box.style.backgroundImage = 'linear-gradient(90deg, ' + list.join(', ') + ', ' + list.at(0) + ')';
-      } else if (v) box.style.background = v.startsWith('#') ? v : '#' + v;
+      } else if (v) box.style.background = resolveColorToken(v);
     }
     el('hex-in').oninput = refreshPreview;
     el('spd-in').oninput = refreshPreview;
+;
 
     function openStyleTab(t) {
       admTab = t;
