@@ -1862,7 +1862,7 @@
           });
         }
       }
-            else if (type === 'checkers') {
+                                                                        else if (type === 'checkers') {
         const makeStartGrid = () => {
           const g = new Array(64).fill(0);
           for (let r = 0; r < 8; r++) {
@@ -1876,7 +1876,7 @@
           return g;
         };
 
-        const mySide = amHost ? 1 : -1;
+        const mySide = isBot ? 1 : (amHost ? 1 : -1);
         let localGrid = makeStartGrid();
 
         const getValidMoves = (gArr, idx, side) => {
@@ -1884,7 +1884,8 @@
           if (Math.sign(piece) !== side) return new Array();
           const r = Math.floor(idx / 8), c = idx % 8;
           const isKing = Math.abs(piece) === 2;
-          const dirs = isKing ? new Array(-1, 1) : new Array(side === 1 ? -1 : 1);
+                    const dirs = isKing ? [-1, 1] : (side === 1 ? [-1] : [1]);
+
           const steps = new Array(), jumps = new Array();
 
           dirs.forEach(dr => {
@@ -1934,7 +1935,7 @@
         };
         const renderChk = (gArr, myTurn) => {
           const sideLbl = mySide === 1 ? 'красные 🔴' : 'чёрные ⚫';
-          box.innerHTML = '<h3>♟ Шашки vs ' + oppNick + '</h3><div>' + (myTurn ? ('Твой ход — тяни ' + sideLbl) : ('Ход ' + oppNick + '...')) + '</div><div class="chk-grid" id="chk-g" style="position:relative;touch-action:none;"></div>' + closeBtns;
+          box.innerHTML = '<h3>♟ Шашки vs ' + oppNick + '</h3><div>' + (myTurn ? ('Твой ход — тяни ' + sideLbl) : ('Ход ' + oppNick + '...')) + '</div><div class="chk-grid" id="chk-g"></div>' + closeBtns;
           bindQuit();
           const g = el('chk-g');
           const cellEls = new Array(64);
@@ -1948,59 +1949,55 @@
 
             const val = gArr.at(i);
             if (val !== 0) {
-              const pSpan = document.createElement('span');
-              pSpan.textContent = val === 1 ? '🔴' : (val === 2 ? '👑' : (val === -1 ? '⚫' : '💀'));
-              pSpan.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;width:100%;height:100%;cursor:grab;position:relative;z-index:2;transition:transform 0.06s;';
-              cell.appendChild(pSpan);
+              const icon = val === 1 ? '🔴' : (val === 2 ? '👑' : (val === -1 ? '⚫' : '💀'));
+              cell.textContent = icon;
 
               if (myTurn && Math.sign(val) === mySide) {
-                const startDrag = e => {
+                cell.style.cursor = 'grab';
+                const beginDrag = (startX, startY) => {
                   if (finished) return;
-                  e.preventDefault();
                   const mustJump = hasAnyJump(gArr, mySide);
                   let valid = getValidMoves(gArr, i, mySide);
                   if (mustJump) valid = valid.filter(m => m.cap !== -1);
 
                   valid.forEach(m => cellEls.at(m.to).classList.add('hint'));
                   cell.classList.add('sel');
-                  pSpan.style.zIndex = '20';
-                  pSpan.style.transform = 'scale(1.25)';
+                  cell.textContent = '';
 
-                  const startRect = cell.getBoundingClientRect();
-                  const startCx = startRect.left + startRect.width / 2;
-                  const startCy = startRect.top + startRect.height / 2;
-                  const magnetDist = startRect.width * 0.68;
+                  const floater = document.createElement('div');
+                  floater.textContent = icon;
+                  floater.style.cssText = 'position:fixed;font-size:28px;pointer-events:none;z-index:9999;transform:translate(-50%,-50%) scale(1.25);left:' + startX + 'px;top:' + startY + 'px;';
+                  document.body.appendChild(floater);
+
+                  const magnetDist = cell.getBoundingClientRect().width * 0.85;
                   let snappedMove = null;
 
-                  const onMove = ev => {
-                    const pt = ev.touches ? ev.touches.item(0) : ev;
-                    let dx = pt.clientX - startCx;
-                    let dy = pt.clientY - startCy;
+                  const moveDrag = (cx, cy) => {
+                    let fx = cx, fy = cy;
                     snappedMove = null;
-
                     for (const m of valid) {
                       const tRect = cellEls.at(m.to).getBoundingClientRect();
                       const tCx = tRect.left + tRect.width / 2;
                       const tCy = tRect.top + tRect.height / 2;
-                      if (Math.hypot(pt.clientX - tCx, pt.clientY - tCy) <= magnetDist) {
-                        dx = tCx - startCx;
-                        dy = tCy - startCy;
+                      if (Math.hypot(cx - tCx, cy - tCy) <= magnetDist) {
+                        fx = tCx; fy = tCy;
                         snappedMove = m;
                         break;
                       }
                     }
-                    pSpan.style.transform = 'translate(' + dx + 'px, ' + dy + 'px) scale(1.25)';
+                    floater.style.left = fx + 'px';
+                    floater.style.top = fy + 'px';
                   };
 
-                  const onEnd = () => {
-                    window.removeEventListener('mousemove', onMove);
-                    window.removeEventListener('mouseup', onEnd);
-                    window.removeEventListener('touchmove', onMove);
-                    window.removeEventListener('touchend', onEnd);
+                  const endDrag = () => {
+                    window.removeEventListener('mousemove', onMouseMove);
+                    window.removeEventListener('mouseup', onMouseUp);
+                    window.removeEventListener('touchmove', onTouchMove);
+                    window.removeEventListener('touchend', onTouchEnd);
+                    floater.remove();
                     valid.forEach(m => cellEls.at(m.to).classList.remove('hint'));
                     cell.classList.remove('sel');
-                    pSpan.style.transform = '';
-                    pSpan.style.zIndex = '2';
+                    cell.textContent = icon;
 
                     if (!snappedMove) {
                       if (mustJump && !valid.length) showMgToast('⚠️ Обязательно нужно рубить другой шашкой!');
@@ -2030,14 +2027,19 @@
                     }
                   };
 
-                  window.addEventListener('mousemove', onMove);
-                  window.addEventListener('mouseup', onEnd);
-                  window.addEventListener('touchmove', onMove, { passive: false });
-                  window.addEventListener('touchend', onEnd);
+                  const onMouseMove = ev => moveDrag(ev.clientX, ev.clientY);
+                  const onMouseUp = () => endDrag();
+                  const onTouchMove = ev => { if (ev.cancelable) ev.preventDefault(); moveDrag(ev.touches.item(0).clientX, ev.touches.item(0).clientY); };
+                  const onTouchEnd = () => endDrag();
+
+                  window.addEventListener('mousemove', onMouseMove);
+                  window.addEventListener('mouseup', onMouseUp);
+                  window.addEventListener('touchmove', onTouchMove, { passive: false });
+                  window.addEventListener('touchend', onTouchEnd);
                 };
 
-                pSpan.onmousedown = startDrag;
-                pSpan.ontouchstart = startDrag;
+                cell.onmousedown = e => { e.preventDefault(); beginDrag(e.clientX, e.clientY); };
+                cell.ontouchstart = e => { e.preventDefault(); beginDrag(e.touches.item(0).clientX, e.touches.item(0).clientY); };
               }
             }
             g.appendChild(cell);
@@ -2062,7 +2064,10 @@
           });
         }
 
-      } else if (type === 'battleship') {
+      
+
+
+                                                                            } else if (type === 'battleship') {
         const ships = new Set();
         while (ships.size < 6) ships.add(Math.floor(Math.random() * 36));
         const hits = new Set(), miss = new Set();
