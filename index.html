@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Чат</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { background: #121212; color: #fff; height: 100vh; display: flex; flex-direction: column; }
+    #login { position: fixed; inset: 0; background: #121212; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; z-index: 10; }
+    input { padding: 12px; font-size: 16px; border-radius: 8px; border: 1px solid #333; background: #1e1e1e; color: #fff; outline: none; }
+    button { padding: 12px 20px; font-size: 16px; border-radius: 8px; border: none; background: #2b5278; color: #fff; cursor: pointer; font-weight: bold; }
+    #msgs { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 8px; }
+    .m { background: #1e1e1e; padding: 10px; border-radius: 8px; max-width: 80%; align-self: flex-start; word-wrap: break-word; }
+    .m.me { background: #2b5278; align-self: flex-end; }
+    .n { font-size: 12px; color: #6ab2f2; margin-bottom: 3px; font-weight: bold; }
+    #bar { display: flex; padding: 10px; background: #1a1a1a; gap: 8px; }
+    #txt { flex: 1; }
+  </style>
+</head>
+<body>
+  <div id="login">
+    <h2>Введи ник</h2>
+    <input id="nick" placeholder="Твой ник..." maxlength="20">
+    <button id="go">Войти</button>
+  </div>
+  <div id="msgs"></div>
+  <div id="bar">
+    <input id="txt" placeholder="Сообщение..." autocomplete="off">
+    <button id="send">Отправить</button>
+  </div>
+
+  <script>
+    let myNick = "", chatRef = null;
+    const go = document.getElementById('go'), nick = document.getElementById('nick');
+    const txt = document.getElementById('txt'), msgs = document.getElementById('msgs');
+
+    go.onclick = () => {
+      if (!nick.value.trim()) return;
+      myNick = nick.value.trim();
+      document.getElementById('login').style.display = 'none';
+      txt.focus();
+    };
+    nick.onkeypress = (e) => { if (e.key === 'Enter') go.click(); };
+
+    function loadScript(src, cb) {
+      const s = document.createElement('script');
+      s.src = src; s.onload = cb; document.head.appendChild(s);
+    }
+
+    const base = "https://www.gstatic." + "com/firebasejs/10.13.2/";
+    loadScript(base + "firebase-app-compat.js", () => {
+      loadScript(base + "firebase-database-compat.js", () => {
+        firebase.initializeApp({
+          apiKey: "AIzaSyAhwboGDMH15IxSWKW4ZmLtQYyHaDVgdUE",
+          authDomain: "dusena-c7183." + "firebaseapp.com",
+          databaseURL: "https://dusena-c7183-default-rtdb." + "firebaseio.com",
+          projectId: "dusena-c7183",
+          storageBucket: "dusena-c7183.firebasestorage.app",
+          messagingSenderId: "468402682495",
+          appId: "1:468402682495:web:557c861176535012c6dd4a"
+        });
+        chatRef = firebase.database().ref('messages');
+        chatRef.limitToLast(100).on('child_added', (snap) => {
+          const d = snap.val(), div = document.createElement('div');
+          div.className = 'm' + (d.n === myNick ? ' me' : '');
+          div.innerHTML = `<div class="n"></div><div></div>`;
+          div.children[0].textContent = d.n;
+          div.children[1].textContent = d.t;
+          msgs.appendChild(div);
+          msgs.scrollTop = msgs.scrollHeight;
+        });
+      });
+    });
+
+    function sendMsg() {
+      if (!txt.value.trim() || !myNick || !chatRef) return;
+      chatRef.push({ n: myNick, t: txt.value.trim() });
+      txt.value = '';
+    }
+    document.getElementById('send').onclick = sendMsg;
+    txt.onkeypress = (e) => { if (e.key === 'Enter') sendMsg(); };
+  </script>
+</body>
+</html>
