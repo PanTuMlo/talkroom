@@ -106,7 +106,8 @@
       65%  { transform: translate(22px, 14px) scale(1.05); z-index: 5; }
       100% { transform: translate(-14px, 18px) scale(0.72); z-index: 1; }
     }
-    .msg-orb { position: absolute; font-size: 15px; pointer-events: none; z-index: 6; filter: drop-shadow(0 0 7px currentColor); }
+    .      
+ { position: absolute; font-size: 15px; pointer-events: none; z-index: 6; filter: drop-shadow(0 0 7px currentColor); }
     .msg-orb.m0 { animation: msgOrbit 4.2s linear infinite; }
     .msg-orb.m1 { animation: msgOrbit 4.2s linear -1.05s infinite; }
     .msg-orb.m2 { animation: msgOrbit 4.2s linear -2.1s infinite; }
@@ -200,7 +201,42 @@
     .chk-cell.hint { box-shadow: inset 0 0 0 3px #10b981; }
     .bs-grid { display: grid; grid-template-columns: repeat(6, 42px); gap: 4px; }
     .bs-cell { width: 42px; height: 42px; background: rgba(6, 182, 212, 0.16); border: 1px solid rgba(6, 182, 212, 0.45); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; }
-    #mg-toast { position: fixed; top: 34%; left: 50%; transform: translate(-50%, -50%); background: #e11d48; color: #fff; padding: 10px 20px; border-radius: 14px; font-size: 16px; font-weight: bold; z-index: 95; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.7); pointer-events: none; }
+        #right-drawer { position: fixed; top: 54px; right: 0; bottom: 0; width: 290px; background: rgba(16, 19, 36, 0.96); backdrop-filter: blur(14px); border-left: 1px solid rgba(139, 92, 246, 0.45); z-index: 48; transform: translateX(100%); transition: transform 0.28s cubic-bezier(.4,0,.2,1); display: flex; flex-direction: column; padding: 14px; gap: 10px; overflow-y: auto; box-shadow: -12px 0 36px rgba(0,0,0,0.65); }
+    #right-drawer.open { transform: translateX(0); }
+    #drawer-tab { position: fixed; top: 50%; right: 0; transform: translateY(-50%); width: 28px; height: 64px; background: linear-gradient(135deg, #6366f1, #8b5cf6); border-radius: 14px 0 0 14px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 49; font-weight: 900; font-size: 16px; box-shadow: -4px 0 16px rgba(99,102,241,0.55); transition: right 0.28s cubic-bezier(.4,0,.2,1); }
+    #drawer-tab.open { right: 290px; }
+    body.drawer-open #chat-col { margin-right: 290px; transition: margin-right 0.28s cubic-bezier(.4,0,.2,1); }
+    .dr-btn { width: 100%; text-align: left; padding: 11px 14px; border-radius: 14px; font-size: 15px; background: rgba(30, 35, 64, 0.9); border: 1px solid rgba(255,255,255,0.08); box-shadow: none; display: flex; align-items: center; justify-content: space-between; }
+    .dr-btn.wh-green { background: linear-gradient(135deg, #10b981, #059669); border-color: #6ee7b7; }
+    .dr-btn.wh-gold { background: linear-gradient(135deg, #f59e0b, #eab308); color: #000; border-color: #fef08a; }
+    .dr-btn.wh-gray { background: #334155; color: #94a3b8; }
+    @media (max-width: 768px) { #right-drawer { width: 82vw; } #drawer-tab.open { right: 82vw; } body.drawer-open #chat-col { margin-right: 0; } }
+    .m.has-top { margin-top: 22px; }
+        .m.has-top { margin-top: 34px; }
+    .msg-svg-top { position: absolute; top: -35px; left: 50%; transform: translateX(-50%); width: calc(100% - 10px); max-width: 270px; height: 38px; pointer-events: none; z-index: 4; overflow: visible; }
+    .msg-reacts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .r-pill { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18); border-radius: 99px; padding: 2px 8px; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .r-pill.mine { background: rgba(139, 92, 246, 0.35); border-color: #a78bfa; }
+    #emo-panel { display: none; background: #181e36; border-top: 2px solid #8b5cf6; padding: 10px; max-height: 185px; overflow-y: auto; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+    .emo-cell { font-size: 21px; text-align: center; cursor: pointer; padding: 4px; border-radius: 8px; }
+    .emo-cell:hover { background: rgba(139, 92, 246, 0.3); }
+    #prof-modal { position: fixed; inset: 0; background: rgba(8,10,18,0.85); backdrop-filter: blur(11px); display: none; align-items: center; justify-content: center; z-index: 76; padding: 14px; }
+    .prof-win { background: rgba(20, 24, 44, 0.97); border: 2px solid #8b5cf6; border-radius: 24px; width: 100%; max-width: 440px; padding: 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 24px 60px rgba(0,0,0,0.85); }
+    .st-row { display: flex; justify-content: space-between; padding: 7px 12px; background: rgba(30,35,64,0.85); border-radius: 10px; font-size: 14px; }
+
+     #mg-toast { position: fixed; top: 34%; left: 50%; transform: translate(-50%, -50%); background: #e11d48; color: #fff; padding: 10px 20px; border-radius: 14px; font-size: 16px; font-weight: bold; z-index: 95; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.7); pointer-events: none; }
+    #wheel-btn { display: none; background: linear-gradient(135deg, #f97316, #ef4444); border: 1.5px solid #fde047; padding: 7px 12px; font-size: 13px; border-radius: 99px; box-shadow: 0 0 16px rgba(249, 115, 22, 0.7); white-space: nowrap; }
+    #vote-draw-btn { display: none; background: linear-gradient(135deg, #10b981, #059669); padding: 7px 12px; font-size: 13px; border-radius: 99px; white-space: nowrap; }
+    #wheel-dock { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%) translateY(0); width: min(360px, 92vw); background: rgba(20, 24, 44, 0.96); backdrop-filter: blur(14px); border: 2px solid #f97316; border-radius: 26px; padding: 16px; display: none; flex-direction: column; align-items: center; gap: 12px; z-index: 68; box-shadow: 0 20px 55px rgba(0,0,0,0.85); transition: transform 1.6s cubic-bezier(.4,0,.2,1), opacity 1.6s ease; }
+    #wheel-dock.hide-down { transform: translateX(-50%) translateY(145%); opacity: 0; pointer-events: none; }
+    .wh-wrap { position: relative; width: min(260px, 68vw); height: min(260px, 68vw); display: flex; align-items: center; justify-content: center; }
+    .wh-ptr { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 24px solid #ff4b2b; z-index: 6; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.5)); }
+    .wh-disc { width: 100%; height: 100%; border-radius: 50%; border: 6px solid #f8fafc; box-shadow: 0 8px 28px rgba(0,0,0,0.6); position: relative; overflow: hidden; transition: transform 4.6s cubic-bezier(.12,.82,.18,1); }
+    .wh-hub { position: absolute; width: 46px; height: 46px; border-radius: 50%; background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; font-size: 20px; color: #6366f1; z-index: 5; }
+    .wh-lbl { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; font-weight: 900; font-size: clamp(13px, 3.8vw, 16px); color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.65); pointer-events: none; }
+    .wh-spin-btn { width: 100%; padding: 13px; border-radius: 14px; background: linear-gradient(180deg, #ff7043, #f4511e); font-size: 17px; box-shadow: 0 6px 18px rgba(244, 81, 30, 0.45); }
+    @media (max-width: 768px) { #wheel-dock { bottom: 68px; padding: 12px; gap: 8px; } #wheel-btn, #vote-draw-btn { padding: 5px 9px; font-size: 12px; } }
+
     #err { color: #fda4af; font-size: 15px; text-align: center; }
     @media (max-width: 768px) {
       #top-bar { padding: 8px 10px; font-size: 13px; }
@@ -239,7 +275,8 @@
   <div id="top-bar">
     <div style="display:flex;align-items:center;gap:8px;"><div class="clock-pill" id="clock-box" style="display:none;">⏳ <span id="timer-val">60</span></div><span id="round-info" style="font-weight:bold;color:#c4b5fd;">Talkroom</span></div>
     <div id="word-hint"></div>
-    <div style="display:flex;align-items:center;gap:10px;"><button id="style-shop-btn">🛍 Магазин Стиля</button><span id="global-pts" style="color:#fde047;font-weight:bold;">💰 0</span><span id="online-cnt" style="color:#94a3b8;font-weight:bold;cursor:pointer;" title="Tab">В сети: 0</span></div>
+    <div style="display:flex;align-items:center;gap:10px;"><button id="vote-draw-btn">🗳 Рисовалка</button><button id="wheel-btn">🎡 Колесо (0)</button><button id="style-shop-btn">🛍 Магазин Стиля</button>
+<span id="global-pts" style="color:#fde047;font-weight:bold;">💰 0</span><span id="online-cnt" style="color:#94a3b8;font-weight:bold;cursor:pointer;" title="Tab">В сети: 0</span></div>
   </div>
   <div id="try-bar"><span id="try-lbl">👁 Примерка (10с) — сообщения видите только вы</span><button id="try-exit" style="padding:4px 12px;font-size:13px;background:#111827;">Выйти</button></div>
   <div id="pin-bar"><span id="pin-text" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span><button id="pin-unpin" style="display:none;padding:3px 10px;font-size:13px;">✕</button></div>
@@ -279,12 +316,18 @@
       <div id="msgs"></div>
       <div id="typing-bar"></div>
       <div id="reply-bar"><span id="reply-txt"></span><button id="reply-cancel" style="padding:3px 9px;font-size:13px;background:#333;">✕</button></div>
-      <div id="bar"><button id="dot-btn" style="padding:10px 14px;font-size:18px;background:#262c52;box-shadow:none;">.</button><input id="txt" placeholder="Сообщение / догадка..." autocomplete="off"><button id="send">➤</button></div>
+           <div id="emo-panel"></div>
+      <div id="bar"><button id="dot-btn" style="padding:10px 13px;font-size:18px;background:#262c52;box-shadow:none;">.</button><button id="emo-btn" style="padding:10px 12px;font-size:18px;background:#262c52;box-shadow:none;">😊</button><input id="txt" placeholder="Сообщение / догадка..." autocomplete="off"><button id="send">➤</button></div>
     </div>
   </div>
   <div id="tab-ov"><div class="tab-box" id="tab-list"></div></div>
   <div id="mg-modal"><div class="mg-win" id="mg-win"></div></div>
-  <div id="style-modal"><div class="style-win" id="style-win"></div></div>
+  <div id="wheel-dock"></div>  
+  <div id="drawer-tab" title="Меню">◀</div>
+  <div id="right-drawer"></div>
+  <div id="prof-modal"><div class="prof-win" id="prof-win"></div></div>
+
+<div id="style-modal"><div class="style-win" id="style-win"></div></div>
   <div id="mg-toast"></div>
   <div id="ctx"></div>
   <div id="shop-pop"></div>
@@ -364,12 +407,67 @@
     let hiTemplate = "👋 {nick} зашёл в комнату", byeTemplate = "🚪 {nick} вышел из комнаты";
     let chatRef, bansRef, mutesRef, kicksRef, onlineRef, pinRef, cfgRef, gameRef, strokesRef, giftsRef, scoresRef, typingRef, quizRef, mgRef;
         let perksRef, playerPerks = {};
+    let statsRef, allStats = {}, drawerMode = 'main', drGame = '', drOpp = '';
+    const defaultStats = () => ({ earned: 0, spent: 0, lost: 0, winsPvp: 0, winsBot: 0, losses: 0, msgs: 0, wordsGuessed: 0, wheelSpins: 0, playSec: 0, admSec: 0 });
+    let myStats = Object.assign(defaultStats(), JSON.parse(localStorage.getItem('tr_stats') || '{}'));
+    function saveMyStats() {
+      localStorage.setItem('tr_stats', JSON.stringify(myStats));
+      if (statsRef && myNick) statsRef.child(devKey).set(Object.assign({ nick: myNick, pts: myGlobalPts }, myStats));
+    }
+    setInterval(() => {
+      if (!myNick) return;
+      myStats.playSec = (myStats.playSec || 0) + 5;
+      if (adminMode) myStats.admSec = (myStats.admSec || 0) + 5;
+      if (myStats.playSec % 15 === 0) saveMyStats();
+    }, 5000);
+
     let bans = {}, mutes = {}, gifts = {}, globalScores = {}, msgCache = {}, picked = new Set(), mutedUsers = new Set();
     let replyObj = null, editKey = null, pmTarget = null, admTab = "nick", joinTs = Date.now(), sysTtl = -1, myPresRef = null;
     let myStyle = { nick: { hex: "", spd: 15 }, text: { hex: "", spd: 15, b: false, i: false, u: false, w: "400" } };
     let myMsgGrad = "", myMsgAura = "";
     let userCosm = JSON.parse(localStorage.getItem('tr_cosm') || '{"owned":[],"hat":"","aura":"","frame":"","nickCol":"","textCol":"","customHex":"","customUnlocked":false}');
     let tryCosm = null, tryTimer = null, shopTab = 'sets', colorTarget = 'nick';
+    let ticketsReg = parseInt(localStorage.getItem('tr_treg') || '0');
+    let ticketsGold = parseInt(localStorage.getItem('tr_tgold') || '0');
+    let onlineStep = 0, wheelSpinning = false, wheelType = 'reg';
+        const REG_PRIZES = new Array(
+      200, 350, 500, 750, 1000, 1500
+    );
+    const GOLD_PRIZES = new Array(
+      500, 750, 1250, 1750, 2150, 3000
+    );
+    const WHEEL_COLS = ['#4385f4', '#00bcd4', '#009688', '#8bc34a', '#ffca28', '#ff7043'];
+
+    function syncTicketsUi() {
+      localStorage.setItem('tr_treg', String(ticketsReg));
+      localStorage.setItem('tr_tgold', String(ticketsGold));
+      const tot = ticketsReg + ticketsGold;
+      el('wheel-btn').style.display = tot > 0 ? 'inline-block' : 'none';
+      el('wheel-btn').textContent = '🎡 Колесо (' + tot + ')';
+    }
+
+    function startOnlineSalary() {
+            const payTable = new Array(
+        250, 450, 600, 800, 1000
+      );
+      setInterval(() => {
+        if (!myNick) return;
+        if (onlineStep < payTable.length) {
+          const bonus = payTable.at(onlineStep);
+          setMyPoints(myGlobalPts + bonus);
+          localNote('💰 Зарплата за онлайн (' + ((onlineStep + 1) * 20) + ' мин): +' + bonus + ' очков!');
+        } else {
+          ticketsReg++; syncTicketsUi();
+          localNote('🎟 Награда за онлайн (' + ((onlineStep + 1) * 20) + ' мин): +1 Обычный билет на Колесо Удачи!');
+        }
+        onlineStep++;
+      }, 20 * 60 * 1000);
+      setInterval(() => {
+        if (!myNick) return;
+        ticketsGold++; syncTicketsUi();
+        localNote('🎫 Награда за 1 час в комнате: +1 Золотой билет на Колесо Удачи!');
+      }, 60 * 60 * 1000);
+    }
 
     const _dummy = document.createElement('div');
     const el = id => document.getElementById(id) || _dummy;
@@ -512,12 +610,44 @@
       { id: 'g5', n: 'Градиент: Сакура', hex: '#f472b6, #fbcfe8, #c084fc', p: 4600 }, { id: 'g6', n: 'Градиент: Лава', hex: '#991b1b, #f97316, #facc15', p: 5000 },
       { id: 'g7', n: 'Градиент: Дракон', hex: '#8a0000, #ff0000, #fbbf24', p: 5500 }, { id: 'g8', n: 'RGB-перелив', hex: 'rgb', p: 8000 }
     ];
-    const SHOP_SETS = [
+        const SHOP_TOPS = [
+      { id: 't1', n: 'Императорская корона', ic: '👑', p: 8500, svg: '<svg viewBox="0 0 220 44" preserveAspectRatio="none"><defs><linearGradient id="gCr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><path d="M18,40 C14,28 8,16 12,10 C22,18 38,26 52,24 C60,16 66,6 72,4 C78,14 88,22 110,22 C132,22 142,14 148,4 C154,6 160,16 168,24 C182,26 198,18 208,10 C212,16 206,28 202,40 C165,36 55,36 18,40 Z" fill="url(#gCr)" stroke="#fef9c3" stroke-width="1.5" style="filter:drop-shadow(0 3px 6px rgba(245,158,11,0.8))"/><ellipse cx="110" cy="31" rx="7" ry="4" fill="#ef4444"/><circle cx="62" cy="31" r="3.5" fill="#38bdf8"/><circle cx="158" cy="31" r="3.5" fill="#38bdf8"/><circle cx="12" cy="9" r="3" fill="#fef08a"/><circle cx="72" cy="3" r="3.5" fill="#fef08a"/><circle cx="148" cy="3" r="3.5" fill="#fef08a"/><circle cx="208" cy="9" r="3" fill="#fef08a"/></svg>' },
+      { id: 't2', n: 'Светящийся нимб', ic: '😇', p: 9000, svg: '<svg viewBox="0 0 220 36" preserveAspectRatio="none"><ellipse cx="110" cy="18" rx="92" ry="9" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="7" style="filter:blur(2px)"/><ellipse cx="110" cy="18" rx="92" ry="8" fill="none" stroke="#ffffff" stroke-width="3.2" style="filter:drop-shadow(0 0 8px #ffffff)"/></svg>' },
+      { id: 't3', n: 'Рога дьявола', ic: '😈', p: 9500, svg: '<svg viewBox="0 0 220 46" preserveAspectRatio="none"><defs><linearGradient id="gHr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff4d6d"/><stop offset="55%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient></defs><path d="M52,42 C32,38 14,24 16,4 C24,14 36,22 48,20 C42,12 44,6 50,3 C52,14 64,28 74,42 Z" fill="url(#gHr)" stroke="#fecdd3" stroke-width="1.2" style="filter:drop-shadow(0 0 8px #ef4444)"/><path d="M168,42 C188,38 206,24 204,4 C196,14 184,22 172,20 C178,12 176,6 170,3 C168,14 156,28 146,42 Z" fill="url(#gHr)" stroke="#fecdd3" stroke-width="1.2" style="filter:drop-shadow(0 0 8px #ef4444)"/></svg>' },
+      { id: 't4', n: 'Живое пламя', ic: '🔥', p: 11000, svg: '<svg viewBox="0 0 220 44" preserveAspectRatio="none"><defs><linearGradient id="gFr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="50%" stop-color="#f97316"/><stop offset="100%" stop-color="#b91c1c"/></linearGradient></defs><path d="M12,42 C8,28 22,18 28,8 C32,18 42,22 48,12 C56,24 68,14 78,4 C84,18 96,20 110,6 C124,20 136,18 142,4 C152,14 164,24 172,12 C178,22 188,18 192,8 C198,18 212,28 208,42 Z" fill="url(#gFr)" style="filter:drop-shadow(0 0 8px #f97316)"/><path d="M36,42 C40,28 56,24 66,16 C74,28 92,26 110,16 C128,26 146,28 154,16 C164,24 180,28 184,42 Z" fill="#fef08a" opacity="0.85"/></svg>' },
+      { id: 't5', n: 'Кристаллы льда', ic: '❄️', p: 11500, svg: '<svg viewBox="0 0 220 42" preserveAspectRatio="none"><defs><linearGradient id="gIc" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><path d="M16,40 L26,14 L38,34 L56,6 L74,34 L94,10 L110,2 L126,10 L146,34 L164,6 L182,34 L194,14 L204,40 Z" fill="url(#gIc)" stroke="#e0f2fe" stroke-width="1.3" style="filter:drop-shadow(0 0 7px #38bdf8)"/></svg>' },
+      { id: 't6', n: 'Разряды молний', ic: '⚡', p: 12500, svg: '<svg viewBox="0 0 220 40" preserveAspectRatio="none"><path d="M14,34 Q42,12 68,26 T110,8 T152,26 T206,34" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 0 8px #06b6d4)"/><path d="M30,30 L52,14 L64,24 L92,6 L108,20 L132,6 L156,24 L172,14 L192,30" fill="none" stroke="#e0f2fe" stroke-width="1.8" stroke-linecap="round"/></svg>' },
+      { id: 't7', n: 'Кибер-ушки', ic: '🐱', p: 13000, svg: '<svg viewBox="0 0 220 46" preserveAspectRatio="none"><path d="M22,44 C20,24 28,8 40,4 C54,10 68,26 76,44 Z" fill="#1e1b4b" stroke="#ec4899" stroke-width="3" style="filter:drop-shadow(0 0 7px #ec4899)"/><path d="M32,40 C32,26 36,16 42,13 C50,18 58,28 64,40 Z" fill="#f472b6" opacity="0.75"/><path d="M198,44 C200,24 192,8 180,4 C166,10 152,26 144,44 Z" fill="#1e1b4b" stroke="#ec4899" stroke-width="3" style="filter:drop-shadow(0 0 7px #ec4899)"/><path d="M188,40 C188,26 184,16 178,13 C170,18 162,28 156,40 Z" fill="#f472b6" opacity="0.75"/></svg>' },
+      { id: 't8', n: 'Гребень дракона', ic: '🐉', p: 14500, svg: '<svg viewBox="0 0 220 44" preserveAspectRatio="none"><path d="M16,42 Q30,14 44,34 Q62,8 80,32 Q100,2 110,2 Q120,2 140,32 Q158,8 176,34 Q190,14 204,42 Z" fill="#991b1b" stroke="#fbbf24" stroke-width="1.8" style="filter:drop-shadow(0 2px 7px #dc2626)"/></svg>' },
+      { id: 't9', n: 'Лавровый венок', ic: '🌿', p: 15500, svg: '<svg viewBox="0 0 220 40" preserveAspectRatio="none"><path d="M24,36 C56,10 164,10 196,36" fill="none" stroke="#eab308" stroke-width="3"/><g fill="#fde047" style="filter:drop-shadow(0 0 5px #facc15)"><ellipse cx="42" cy="24" rx="9" ry="4" transform="rotate(-35 42 24)"/><ellipse cx="68" cy="16" rx="10" ry="4" transform="rotate(-20 68 16)"/><ellipse cx="96" cy="12" rx="10" ry="4" transform="rotate(-8 96 12)"/><ellipse cx="124" cy="12" rx="10" ry="4" transform="rotate(8 124 12)"/><ellipse cx="152" cy="16" rx="10" ry="4" transform="rotate(20 152 16)"/><ellipse cx="178" cy="24" rx="9" ry="4" transform="rotate(35 178 24)"/></g></svg>' },
+      { id: 't10', n: 'Алмазная тиара', ic: '💎', p: 18000, svg: '<svg viewBox="0 0 220 44" preserveAspectRatio="none"><defs><linearGradient id="gDm" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs><path d="M18,40 C38,24 58,28 74,16 C86,24 98,10 110,3 C122,10 134,24 146,16 C162,28 182,24 202,40 C155,34 65,34 18,40 Z" fill="url(#gDm)" stroke="#ffffff" stroke-width="1.5" style="filter:drop-shadow(0 0 9px #c084fc)"/><path d="M110,10 L118,22 L110,32 L102,22 Z" fill="#ffffff"/></svg>' }
+    ];
+
+    const SHOP_BUBBLES = [
+      { id: 'b1', n: 'Рубин', grad: '#7f1d1d, #dc2626, #991b1b', p: 2500 },
+      { id: 'b2', n: 'Изумруд', grad: '#064e3b, #059669, #047857', p: 2500 },
+      { id: 'b3', n: 'Сапфир', grad: '#1e3a8a, #2563eb, #1d4ed8', p: 2500 },
+      { id: 'b4', n: 'Аметист', grad: '#4c1d95, #7c3aed, #5b21b6', p: 3000 },
+      { id: 'b5', n: 'Золото', grad: '#78350f, #d97706, #b45309', p: 3800 },
+      { id: 'b6', n: 'Розовый неон', grad: '#831843, #db2777, #9d174d', p: 4200 },
+      { id: 'b7', n: 'Океан', grad: '#164e63, #0891b2, #0284c7', p: 4600 },
+      { id: 'b8', n: 'Закат', grad: '#be123c, #ea580c, #ca8a04', p: 5500 },
+      { id: 'b9', n: 'Киберпанк', grad: '#db2777, #7c3aed, #0284c7', p: 6200 },
+      { id: 'b10', n: 'Токсик', grad: '#3f6212, #16a34a, #0d9488', p: 6800 },
+      { id: 'b11', n: 'Лава', grad: '#7f1d1d, #ea580c, #eab308', p: 7500 },
+      { id: 'b12', n: 'Северное сияние', grad: '#0f766e, #2563eb, #9333ea', p: 8200 },
+      { id: 'b13', n: 'Сакура', grad: '#9d174d, #ec4899, #8b5cf6', p: 8800 },
+      { id: 'b14', n: 'Космос', grad: '#1e1b4b, #4338ca, #7e22ce', p: 9500 },
+      { id: 'b15', n: 'Дракон', grad: '#450a0a, #dc2626, #d97706', p: 10500 },
+      { id: 'b16', n: 'RGB Пузырь', grad: '#dc2626, #eab308, #16a34a, #0284c7, #9333ea', p: 13500 }
+    ];
+    
+const SHOP_SETS = [
       { id: 's1', n: 'Повелитель Ада', ic: '😈', items: ['h15', 'ao6', 'f6', 'g7'] }, { id: 's2', n: 'Небесный Серафим', ic: '😇', items: ['h16', 'ao1', 'f7', 'g2'] },
       { id: 's3', n: 'Император', ic: '👑', items: ['h24', 'a5', 'f5', 'c5'] }, { id: 's4', n: 'Кибер-Призрак', ic: '🤖', items: ['h17', 'ao5', 'f10', 'g3'] },
       { id: 's5', n: 'Древний Дракон', ic: '🐉', items: ['h20', 'a8', 'f12', 'g6'] }, { id: 's6', n: 'Абсолют VIP', ic: '💎', items: ['h21', 'ao8', 'f14', 'g8'] }
     ];
-    const findCatalogItem = id => SHOP_HATS.find(x => x.id === id) || SHOP_AURAS.find(x => x.id === id) || SHOP_FRAMES.find(x => x.id === id) || SHOP_COLORS.find(x => x.id === id);
+        const findCatalogItem = id => SHOP_HATS.find(x => x.id === id) || SHOP_AURAS.find(x => x.id === id) || SHOP_FRAMES.find(x => x.id === id) || SHOP_COLORS.find(x => x.id === id) || SHOP_TOPS.find(x => x.id === id) || SHOP_BUBBLES.find(x => x.id === id);
     const getActiveCosm = () => tryCosm || userCosm;
     function saveCosm() { localStorage.setItem('tr_cosm', JSON.stringify(userCosm)); if (myPresRef) myPresRef.update({ cosm: getActiveCosm() }); }
     function stopTryOn() { clearInterval(tryTimer); tryCosm = null; el('try-bar').style.display = 'none'; document.querySelectorAll('.m.try-msg').forEach(x => x.remove()); }
@@ -530,13 +660,59 @@
       tryTimer = setInterval(() => { sec--; if (sec <= 0) stopTryOn(); else el('try-lbl').textContent = '👁 Примерка (' + sec + 'с) — пиши в чат, это видишь только ты!'; }, 1000);
       inputBox.focus();
     }
+    el('wheel-btn').onclick = () => {
+      if (ticketsGold > 0 && ticketsReg === 0) wheelType = 'gold';
+      else if (ticketsReg > 0 && ticketsGold === 0) wheelType = 'reg';
+      openWheelDock();
+    };
+
+    function openWheelDock() {
+      if (wheelSpinning) return;
+      const dock = el('wheel-dock');
+      dock.classList.remove('hide-down');
+      const prizes = wheelType === 'gold' ? GOLD_PRIZES : REG_PRIZES;
+      const grad = WHEEL_COLS.map((c, i) => c + ' ' + (i * 60) + 'deg ' + ((i + 1) * 60) + 'deg').join(', ');
+      dock.innerHTML = '<div style="width:100%;display:flex;justify-content:space-between;align-items:center;"><b style="color:#fde047;">🎡 Крутит: ' + myNick + '</b><button id="wh-close" style="padding:3px 9px;font-size:13px;background:#333;">✕</button></div>' +
+        '<div style="display:flex;gap:8px;width:100%;"><button id="wh-t-reg" style="flex:1;padding:6px;font-size:12px;background:' + (wheelType === 'reg' ? '#3b82f6' : '#262c52') + ';">🎟 Обычный (' + ticketsReg + ')</button><button id="wh-t-gold" style="flex:1;padding:6px;font-size:12px;background:' + (wheelType === 'gold' ? '#eab308;color:#000' : '#262c52') + ';">🎫 Золотой (' + ticketsGold + ')</button></div>' +
+        '<div class="wh-wrap"><div class="wh-ptr"></div><div class="wh-disc" id="wh-disc" style="background:conic-gradient(' + grad + ');"></div><div class="wh-hub">★</div></div>' +
+        '<button class="wh-spin-btn" id="wh-spin">▶ Крутить колесо</button>';
+      dock.style.display = 'flex';
+      const disc = el('wh-disc');
+      prizes.forEach((val, i) => {
+        const lbl = document.createElement('div');
+        lbl.className = 'wh-lbl';
+        lbl.textContent = val;
+        lbl.style.transform = 'rotate(' + (i * 60 - 60) + 'deg) translate(56px, -9px)';
+        disc.appendChild(lbl);
+      });
+      el('wh-close').onclick = () => { if (!wheelSpinning) dock.style.display = 'none'; };
+      el('wh-t-reg').onclick = () => { if (!wheelSpinning) { wheelType = 'reg'; openWheelDock(); } };
+      el('wh-t-gold').onclick = () => { if (!wheelSpinning) { wheelType = 'gold'; openWheelDock(); } };
+      el('wh-spin').onclick = () => {
+        if (wheelSpinning) return;
+        if (wheelType === 'gold' && ticketsGold <= 0) return localNote('⚠️ Нет золотых билетов!');
+        if (wheelType === 'reg' && ticketsReg <= 0) return localNote('⚠️ Нет обычных билетов!');
+        if (wheelType === 'gold') ticketsGold--; else ticketsReg--;
+        syncTicketsUi(); wheelSpinning = true;
+        const winIdx = Math.floor(Math.random() * 6), prize = prizes.at(winIdx);
+        const stopDeg = 360 * 6 + (360 - (winIdx * 60 + 30));
+        disc.style.transform = 'rotate(' + stopDeg + 'deg)';
+        setTimeout(() => {
+          setMyPoints(myGlobalPts + prize);
+          postSys('🎡 Игрок ' + myNick + ' выиграл ' + prize + ' очков в Колесе Удачи!');
+          dock.classList.add('hide-down');
+          setTimeout(() => { dock.style.display = 'none'; dock.classList.remove('hide-down'); wheelSpinning = false; }, 1650);
+        }, 4800);
+      };
+    }
+
     el('style-shop-btn').onclick = () => openStyleShop();
     el('style-modal').onclick = e => { if (e.target === el('style-modal')) el('style-modal').style.display = 'none'; };
 
     function openStyleShop() {
       const win = el('style-win');
       win.innerHTML = '<div style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.1);"><b style="font-size:19px;color:#fde047;">🛍 Магазин Стиля (💰 ' + myGlobalPts + ')</b><button onclick="el(\'style-modal\').style.display=\'none\'" style="padding:5px 12px;font-size:14px;background:#333;">✕</button></div><div class="st-tabs" id="st-tabs"></div><div id="st-sub" style="padding:0 14px;"></div><div class="st-grid" id="st-grid"></div>';
-      [['sets', '🎭 Сеты'], ['hats', '🎩 Шляпы'], ['auras', '✨ Ауры'], ['frames', '🖼 Рамки'], ['colors', '🎨 Цвета']].forEach(([k, lbl]) => {
+            [['sets', '🎭 Сеты'], ['hats', '🎩 Шляпы'], ['auras', '✨ Ауры'], ['tops', '👑 Над пузырём'], ['bubbles', '💬 Пузыри'], ['frames', '🖼 Рамки'], ['colors', '🎨 Ник/Текст'], ['tickets', '🎟 Билеты']].forEach(([k, lbl]) => {
         const b = document.createElement('button'); b.className = 'st-tab' + (shopTab === k ? ' act' : ''); b.textContent = lbl;
         b.onclick = () => { shopTab = k; openStyleShop(); }; el('st-tabs').appendChild(b);
       });
@@ -550,7 +726,15 @@
         const b = document.createElement('button'); b.textContent = lbl; b.style.cssText = 'width:100%;margin-top:8px;padding:8px;font-size:14px;background:#334155;';
         b.onclick = () => { fn(); saveCosm(); openStyleShop(); }; sub.appendChild(b);
       };
-      if (shopTab === 'sets') {
+            if (shopTab === 'tickets') {
+        grid.innerHTML = '<div class="st-item"><div style="font-size:32px;">🎟</div><b>Обычный билет</b><div style="font-size:12px;color:#94a3b8;">У тебя: ' + ticketsReg + ' шт.</div><button id="buy-treg" style="width:100%;padding:8px;font-size:13px;">Купить за 1000 💰</button></div>' +
+          '<div class="st-item"><div style="font-size:32px;">🎫</div><b>Золотой билет</b><div style="font-size:12px;color:#fde047;">Призы 500–3000 💰 • У тебя: ' + ticketsGold + ' шт.</div><button id="buy-tgold" style="width:100%;padding:8px;font-size:13px;background:#f59e0b;color:#000;">Купить за 1800 💰</button></div>';
+        el('buy-treg').onclick = () => { if (spendPoints(1000)) { ticketsReg++; syncTicketsUi(); openStyleShop(); localNote('🎟 Куплен Обычный билет!'); } };
+        el('buy-tgold').onclick = () => { if (spendPoints(1800)) { ticketsGold++; syncTicketsUi(); openStyleShop(); localNote('🎫 Куплен Золотой билет!'); } };
+        return;
+      }
+
+       if (shopTab === 'sets') {
         SHOP_SETS.forEach(s => {
           const missing = s.items.map(findCatalogItem).filter(x => x && !owned.has(x.id));
           const cost = missing.reduce((sum, x) => sum + x.p, 0);
@@ -588,16 +772,18 @@
           sub.appendChild(cBox);
           el('set-cust').onclick = () => { userCosm.customHex = el('cust-hex').value.trim(); if (colorTarget === 'nick') userCosm.nickCol = userCosm.customHex; else userCosm.textCol = userCosm.customHex; saveCosm(); localNote('🎨 Свой цвет применён!'); };
         }
-      } else {
-        const map = { hats: ['hat', 'шляпу'], auras: ['aura', 'ауру'], frames: ['frame', 'рамку'] };
+            } else {
+        const map = { hats: ['hat', 'шляпу'], auras: ['aura', 'ауру'], frames: ['frame', 'рамку'], tops: ['top', 'украшение'], bubbles: ['bubble', 'пузырь'] };
         addUnequip('🚫 Снять ' + map[shopTab][1], () => { userCosm[map[shopTab][0]] = ''; });
       }
-      const list = shopTab === 'hats' ? SHOP_HATS : (shopTab === 'auras' ? SHOP_AURAS : (shopTab === 'frames' ? SHOP_FRAMES : SHOP_COLORS));
-      const eqKey = shopTab === 'hats' ? 'hat' : (shopTab === 'auras' ? 'aura' : (shopTab === 'frames' ? 'frame' : (colorTarget === 'nick' ? 'nickCol' : 'textCol')));
+            const listsMap = { hats: SHOP_HATS, auras: SHOP_AURAS, frames: SHOP_FRAMES, tops: SHOP_TOPS, bubbles: SHOP_BUBBLES, colors: SHOP_COLORS };
+      const keysMap = { hats: 'hat', auras: 'aura', frames: 'frame', tops: 'top', bubbles: 'bubble', colors: (colorTarget === 'nick' ? 'nickCol' : 'textCol') };
+      const list = listsMap[shopTab] || [];
+      const eqKey = keysMap[shopTab];
       list.forEach(it => {
         const isOwned = owned.has(it.id), valToSet = shopTab === 'colors' ? it.hex : it.id, isEq = userCosm[eqKey] === valToSet;
         const card = document.createElement('div'); card.className = 'st-item' + (isEq ? ' eq' : '');
-        const preview = shopTab === 'colors' ? '<div style="width:36px;height:22px;border-radius:6px;background:' + (it.hex === 'rgb' ? 'linear-gradient(90deg,red,lime,cyan)' : (it.hex.includes(',') ? 'linear-gradient(90deg,' + it.hex.split(',').map(resolveColorToken).join(',') + ')' : resolveColorToken(it.hex))) + ';"></div>' : '<div style="font-size:26px;">' + it.ic + '</div>';
+                const preview = (shopTab === 'colors' || shopTab === 'bubbles') ? '<div style="width:36px;height:22px;border-radius:6px;background:' + ((it.hex || it.grad) === 'rgb' ? 'linear-gradient(90deg,red,lime,cyan)' : ((it.hex || it.grad).includes(',') ? 'linear-gradient(90deg,' + (it.hex || it.grad).split(',').map(resolveColorToken).join(',') + ')' : resolveColorToken(it.hex || it.grad))) + ';"></div>' : '<div style="font-size:26px;">' + it.ic + '</div>';
         card.innerHTML = preview + '<b style="font-size:13px;">' + it.n + '</b>';
         const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:6px;width:100%;margin-top:auto;';
         const bTry = document.createElement('button'); bTry.textContent = '👁'; bTry.style.cssText = 'padding:6px 9px;font-size:13px;background:#475569;';
@@ -750,7 +936,7 @@
         setTimeout(() => { fxFlags.quake = Math.max(0, fxFlags.quake - 1); document.body.className = fxFlags.quake ? ('quake-' + Math.min(5, fxFlags.quake)) : ''; }, 5000);
       } else if (type === 'inv') { fxFlags.inv = true; setTimeout(() => { fxFlags.inv = false; }, 5000); }
     }
-    function spendPoints(cost) { if (myGlobalPts < cost) { localNote('⚠️ Не хватает очков (нужно ' + cost + ')'); return false; } setMyPoints(myGlobalPts - cost); return true; }
+        function spendPoints(cost) { if (myGlobalPts < cost) { localNote('⚠️ Не хватает очков (нужно ' + cost + ')'); return false; } myStats.spent = (myStats.spent || 0) + cost; saveMyStats(); setMyPoints(myGlobalPts - cost); return true; }
 
     el('shop-btn').onclick = e => {
       e.stopPropagation(); shopPop.innerHTML = '';
@@ -804,11 +990,24 @@
       });
       gameRef.update({ phase: 'pause', phaseEnds: Date.now() + 4000 });
     }
-    function finishGame() {
+        function finishGame(askCont = true) {
       const sorted = Object.entries((gameState && gameState.scores) || {}).sort((a, b) => b[1] - a[1]);
       const topTxt = sorted.slice(0, 3).map((x, i) => ['🥇', '🥈', '🥉'][i] + ' ' + x[0] + ' (' + x[1] + ')').join(' | ');
-      postSys('🏆 Игра окончена! Победители: ' + (topTxt || 'нет')); gameRef.set({ active: false });
+      postSys('🏆 Игра окончена! Победители: ' + (topTxt || 'нет'));
+      gameRef.set({ active: false });
+      if (askCont && onlineList.length >= 2) {
+        const qD = { mode: 'cont_draw', q: '🎨 Игра окончена! Продолжить Рисовалку?', opts: ['✅ Да', '❌ Нет'], pts: 0 };
+        const qR = quizRef.push(qD); chatRef.push({ quizId: qR.key, quizData: qD, ts: Date.now() });
+      }
     }
+    function startDrawVotePrompt() {
+      if (gameState && gameState.active) return localNote('🎨 Игра уже идёт!');
+      if (onlineList.length < 2) return localNote('⚠️ Нужно минимум 2 игрока в сети!');
+      const qD = { mode: 'start_draw', q: '🗳 Запустить «Рисовалку»? Выбери раунды (1 устройство = 1 голос):', opts: ['1 раунд', '3 раунда', '5 раундов', '7 раундов'], pts: 0 };
+      const qR = quizRef.push(qD); chatRef.push({ quizId: qR.key, quizData: qD, ts: Date.now() });
+    }
+    el('vote-draw-btn').onclick = startDrawVotePrompt;
+
 
     el('reroll-btn').onclick = () => { if (amIDrawer() && gameState.phase === 'pick' && spendPoints(200)) gameRef.update({ choices: randomWords(4), phaseEnds: Date.now() + 7000 }); };
     el('skip-turn-btn').onclick = () => { if (!amIDrawer() || gameState.phase !== 'pick') return; setMyPoints(myGlobalPts - 30); postSys('⏭ ' + myNick + ' пропустил ход (-30)'); if (adminMode) startNextTurn(); else gameRef.update({ skipReq: Date.now() }); };
@@ -869,6 +1068,8 @@
         scoresRef = db.ref('scores'); typingRef = db.ref('typing'); quizRef = db.ref('quizzes'); mgRef = db.ref('minigames');
         perksRef = db.ref('perks');
         perksRef.on('value', s => { playerPerks = s.val() || {}; });
+        statsRef = db.ref('stats');
+        statsRef.on('value', s => { allStats = s.val() || {}; });
         scoresRef.on('value', s => {
           globalScores = s.val() || {};
           if (globalScores[devKey] !== undefined) { myGlobalPts = globalScores[devKey]; localStorage.setItem('tr_pts', String(myGlobalPts)); }
@@ -914,6 +1115,8 @@
           allEntries.forEach(([k, u]) => { if (!u || !u.n || String(u.n) === 'undefined') onlineRef.child(k).remove(); });
           onlineList = allEntries.map(x => x[1]).filter(u => u && u.n && String(u.n) !== 'undefined' && !u.vanish);
           el('online-cnt').textContent = 'В сети: ' + onlineList.length; renderPlayersList(onlineList);
+          el('vote-draw-btn').style.display = (onlineList.length >= 2 && (!gameState || !gameState.active)) ? 'inline-block' : 'none';
+          if (el('right-drawer').classList.contains('open') && drawerMode === 'main') renderRightDrawer();
         });
         strokesRef.on('value', s => { const val = s.val(); if (!val || !amIDrawer()) { strokeHist = val || []; redoHist = []; redrawCanvas(strokeHist); } });
         gameRef.on('value', s => {
@@ -1001,7 +1204,157 @@
 
     
 
-             function buildMsgNode(key, d) {
+          function togglePick(key) {
+      const card = document.querySelector('[data-key="' + key + '"]');
+      if (picked.has(key)) { picked.delete(key); if (card) card.classList.remove('picked'); } else { picked.add(key); if (card) card.classList.add('picked'); }
+      if (picked.size > 0) { el('sel-cnt').textContent = 'Выбрано: ' + picked.size; el('sel-bar').style.display = 'flex'; el('sel-del').style.display = adminMode ? 'inline-block' : 'none'; } else stopPick();
+    }
+    function stopPick() { picked.clear(); document.querySelectorAll('.m.picked').forEach(x => x.classList.remove('picked')); el('sel-bar').style.display = 'none'; }
+    el('sel-cancel').onclick = stopPick;
+    el('sel-copy').onclick = () => { const out = []; picked.forEach(k => { const d = msgCache[k]; if (d) out.push(d.sys ? d.t : (d.n + ': ' + d.t)); }); navigator.clipboard.writeText(out.join('\n')); stopPick(); };
+    el('sel-del').onclick = () => { if (adminMode) { picked.forEach(k => chatRef.child(k).remove()); stopPick(); } };
+
+    const fmtDur = sec => { const h = Math.floor((sec || 0) / 3600), m = Math.floor(((sec || 0) % 3600) / 60); return h > 0 ? (h + 'ч ' + m + 'м') : (m + 'м'); };
+    function openProfile(targetNick, targetKey) {
+      let st = (low(targetNick) === low(myNick)) ? Object.assign({ nick: myNick, pts: myGlobalPts }, myStats) : null;
+      if (!st && targetKey && allStats[targetKey]) st = allStats[targetKey];
+      if (!st) st = Object.values(allStats).find(x => x && low(x.nick) === low(targetNick)) || Object.assign({ nick: targetNick, pts: getPointsFor(targetNick, targetKey) }, defaultStats());
+      const totWins = (st.winsPvp || 0) + (st.winsBot || 0);
+      const kd = (st.losses || 0) > 0 ? (totWins / st.losses).toFixed(2) : totWins.toFixed(2);
+      const w = el('prof-win');
+      w.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:19px;color:#c4b5fd;">👤 Профиль: ' + (st.nick || targetNick) + '</b><button onclick="el(\'prof-modal\').style.display=\'none\'" style="padding:4px 10px;font-size:13px;background:#333;">✕</button></div>' +
+        '<div class="st-row"><span>💰 Текущий баланс:</span><b style="color:#fde047;">' + (st.pts ?? 0) + '</b></div>' +
+        '<div class="st-row"><span>📈 Честно заработано всего:</span><b style="color:#4ade80;">' + (st.earned || 0) + '</b></div>' +
+        '<div class="st-row"><span>💸 Потрачено в магазине:</span><b>' + (st.spent || 0) + '</b></div>' +
+        '<div class="st-row"><span>📉 Проиграно в ставках:</span><b style="color:#f87171;">' + (st.lost || 0) + '</b></div>' +
+        '<div class="st-row"><span>⚔️ Побед (Игроки / Боты):</span><b>' + (st.winsPvp || 0) + ' / ' + (st.winsBot || 0) + '</b></div>' +
+        '<div class="st-row"><span>🏳️ Поражений / 📊 K/D:</span><b>' + (st.losses || 0) + ' / ' + kd + '</b></div>' +
+        '<div class="st-row"><span>🎨 Угадано слов / 🎡 Колесо:</span><b>' + (st.wordsGuessed || 0) + ' / ' + (st.wheelSpins || 0) + '</b></div>' +
+        '<div class="st-row"><span>💬 Сообщений / ⏱ В игре:</span><b>' + (st.msgs || 0) + ' / ' + fmtDur(st.playSec) + '</b></div>' +
+        '<div class="st-row"><span>👑 Время с админкой:</span><b style="color:#fbbf24;">' + fmtDur(st.admSec) + '</b></div>';
+      el('prof-modal').style.display = 'flex';
+    }
+    el('prof-modal').onclick = e => { if (e.target === el('prof-modal')) el('prof-modal').style.display = 'none'; };
+
+    const EMOJI_100 = "😀,😂,🤣,😊,😍,🥰,😘,😎,🤩,🥳,😏,😒,🙄,😬,😔,😢,😭,😤,😡,🤬,🤯,😱,😨,😰,🤔,🤫,🤭,🥱,😴,🤤,🤒,🤢,🤮,🤧,😇,🤠,🤡,👻,💀,👽,🤖,💩,😺,😸,😹,😻,😼,🙈,🙉,🙊,❤️,🧡,💛,💚,💙,💜,🖤,🤍,💔,❣️,💕,💞,💓,💗,💖,💘,💝,🔥,✨,💫,💥,💢,💦,💤,👍,👎,👊,✊,✌️,🤞,🤟,🤘,👌,🤌,🤏,👈,👉,👆,👇,☝️,✋,🤚,🖐,🖖,👋,🤙,💪,🙏,👑,💎".split(",");
+    EMOJI_100.forEach(em => {
+      const s = document.createElement('div'); s.className = 'emo-cell'; s.textContent = em;
+      s.onclick = () => { inputBox.value += em; inputBox.focus(); };
+      el('emo-panel').appendChild(s);
+    });
+    el('emo-btn').onclick = () => { const p = el('emo-panel'); p.style.display = p.style.display === 'grid' ? 'none' : 'grid'; };
+
+    function toggleDrawer(forceOpen) {
+      const dr = el('right-drawer'), tab = el('drawer-tab');
+      const open = forceOpen !== undefined ? forceOpen : !dr.classList.contains('open');
+      dr.classList.toggle('open', open); tab.classList.toggle('open', open);
+      document.body.classList.toggle('drawer-open', open);
+      tab.textContent = open ? '▶' : '◀';
+      if (open) { drawerMode = 'main'; renderRightDrawer(); }
+    }
+    el('drawer-tab').onclick = () => toggleDrawer();
+
+    function renderRightDrawer() {
+      const dr = el('right-drawer'); dr.innerHTML = '';
+      const addB = (lbl, fn, cls = '') => { const b = document.createElement('button'); b.className = 'dr-btn ' + cls; b.innerHTML = lbl; b.onclick = fn; dr.appendChild(b); return b; };
+      if (drawerMode === 'main') {
+        addB('<span>👤 Мой профиль</span><span>›</span>', () => openProfile(myNick, devKey));
+        addB('<span>🛍 Магазин Стиля</span><span>›</span>', () => openStyleShop());
+        addB('<span>🎮 Играть</span><span>›</span>', () => { drawerMode = 'games'; renderRightDrawer(); });
+        const whCls = ticketsGold > 0 ? 'wh-gold' : (ticketsReg > 0 ? 'wh-green' : 'wh-gray');
+        addB('<span>🎡 Колесо Удачи</span><span>' + (ticketsReg + ticketsGold) + '</span>', () => { drawerMode = 'wheel'; renderRightDrawer(); }, whCls);
+        addB('<span>👥 В сети (' + onlineList.length + ')</span><span>›</span>', () => { drawerMode = 'online'; renderRightDrawer(); });
+        if (adminMode) addB('<span>👑 Админ-центр</span><span>›</span>', () => { drawerMode = 'admin'; renderRightDrawer(); });
+      } else if (drawerMode === 'wheel') {
+        addB('← Назад', () => { drawerMode = 'main'; renderRightDrawer(); });
+        addB('<span>🎟 Обычная рулетка</span><span>' + ticketsReg + '</span>', () => { if (ticketsReg <= 0) return localNote('⚠️ Нет обычных билетов!'); wheelType = 'reg'; openWheelDock(); }, ticketsReg > 0 ? 'wh-green' : 'wh-gray');
+        addB('<span>🎫 Золотая рулетка</span><span>' + ticketsGold + '</span>', () => { if (ticketsGold <= 0) return localNote('⚠️ Нет золотых билетов!'); wheelType = 'gold'; openWheelDock(); }, ticketsGold > 0 ? 'wh-gold' : 'wh-gray');
+      } else if (drawerMode === 'games') {
+        addB('← Назад', () => { drawerMode = 'main'; renderRightDrawer(); });
+        [['🎨 Рисовалка (голосование)', 'draw'], ['❌⭕ Крестики-нолики', 'ttt'], ['♟ Шашки', 'checkers'], ['🚢 Морской бой 8×8', 'battleship'], ['🔫 Дуэль', 'duel'], ['🪙 50/50', 'coin']].forEach(([n, id]) => {
+          addB('<span>' + n + '</span><span>›</span>', () => {
+            drGame = id;
+            if (id === 'draw') { startDrawVotePrompt(); toggleDrawer(false); return; }
+            if (id === 'battleship') { launchMinigame('battleship', 'Флот 8×8', 0); toggleDrawer(false); return; }
+            drawerMode = 'opp'; renderRightDrawer();
+          });
+        });
+      } else if (drawerMode === 'opp') {
+        addB('← Назад к играм', () => { drawerMode = 'games'; renderRightDrawer(); });
+        addB('<span>🤖 Играть с Ботом</span><span>›</span>', () => { drOpp = 'bot'; drawerMode = 'bet'; renderRightDrawer(); });
+        onlineList.filter(u => low(u.n) !== low(myNick)).forEach(u => {
+          addB('<span>👤 ' + u.n + '</span><span>›</span>', () => { drOpp = u.n; drawerMode = 'bet'; renderRightDrawer(); });
+        });
+      } else if (drawerMode === 'bet') {
+        addB('← Назад', () => { drawerMode = 'opp'; renderRightDrawer(); });
+        const box = document.createElement('div'); box.style.cssText = 'display:flex;flex-direction:column;gap:8px;';
+        box.innerHTML = '<div style="font-size:14px;color:#c4b5fd;">Соперник: <b>' + drOpp + '</b></div><input id="dr-bet-in" type="number" value="100" min="0" placeholder="Ставка очков..."><button id="dr-go-btn" style="background:#10b981;">🚀 Начать игру</button>';
+        dr.appendChild(box);
+        el('dr-go-btn').onclick = () => { const b = Math.max(0, parseInt(el('dr-bet-in').value) || 0); inputBox.value = '.game ' + drGame + ' ' + drOpp + ' ' + b; send(); toggleDrawer(false); };
+      } else if (drawerMode === 'online') {
+        addB('← Назад', () => { drawerMode = 'main'; renderRightDrawer(); });
+        onlineList.forEach(u => {
+          addB('<span>👤 ' + u.n + '</span><span>Профиль</span>', () => openProfile(u.n, u.uid + '_' + u.fp));
+        });
+      } else if (drawerMode === 'admin') {
+        addB('← Назад', () => { drawerMode = 'main'; renderRightDrawer(); });
+        addB('👑 Надеть / Снять корону', () => { runAdminCmd('.king'); });
+        addB('🪩 Диско Уровень 5', () => { runAdminCmd('.disco 5'); });
+        addB('⏹ Выключить Диско', () => { runAdminCmd('.disco 0'); });
+        addB('👻 Невидимка вкл/выкл', () => { runAdminCmd('.vanish'); });
+        addB('📋 Муты и баны', () => { runAdminCmd('.spisok'); });
+      }
+    }
+    
+    function toggleMsgReaction(msgKey, emo) {
+      if (!chatRef || !myNick) return;
+      const ref = chatRef.child(msgKey).child('reacts').child(emo).child(devKey);
+      ref.once('value', s => { if (s.exists()) ref.remove(); else ref.set(myNick); });
+    }
+
+function showMenu(x, y, key, d) {
+      menu.innerHTML = ''; const tm = document.createElement('div'); tm.className = 'ctx-time'; tm.textContent = 'Время: ' + new Date(d.ts || Date.now()).toLocaleTimeString('ru-RU'); menu.appendChild(tm);
+      const add = (lbl, fn, red = false) => { const b = document.createElement('button'); b.className = 'ctx-btn' + (red ? ' ctx-adm' : ''); b.textContent = lbl; b.onclick = () => { menu.style.display = 'none'; fn(); }; menu.appendChild(b); };
+      if (!d.sys && !d.quizData && d.n) add('👤 Посмотреть профиль', () => openProfile(d.n, (d.uid || '') + '_' + (d.fp || '')));
+      if (!d.sys && !d.quizData && !String(key).startsWith('try_')) {
+        const rRow = document.createElement('div'); rRow.style.cssText = 'display:flex;gap:4px;padding:4px 6px;flex-wrap:wrap;';
+        ['❤️', '😂', '🔥', '👍', '🤯', '👏', '💀'].forEach(em => {
+          const rb = document.createElement('span'); rb.textContent = em; rb.style.cssText = 'font-size:18px;cursor:pointer;padding:2px 4px;border-radius:6px;';
+          rb.onclick = () => { menu.style.display = 'none'; toggleMsgReaction(key, em); }; rRow.appendChild(rb);
+        });
+        const more = document.createElement('span'); more.textContent = '➕50'; more.style.cssText = 'font-size:12px;background:#334155;padding:4px 7px;border-radius:6px;cursor:pointer;font-weight:bold;';
+        more.onclick = () => {
+          rRow.innerHTML = '';
+          EMOJI_100.slice(0, 50).forEach(em => {
+            const rb = document.createElement('span'); rb.textContent = em; rb.style.cssText = 'font-size:16px;cursor:pointer;padding:2px;';
+            rb.onclick = () => { menu.style.display = 'none'; toggleMsgReaction(key, em); }; rRow.appendChild(rb);
+          });
+        };
+        rRow.appendChild(more); menu.appendChild(rRow);
+      }
+      
+add('☑️ Выбрать', () => togglePick(key));
+      if (!d.sys && !d.quizData) {
+        add('↩ Ответить', () => startReply(d.n, d.t));
+        if (d.n !== myNick) add('✉️ Личное сообщение', () => startPm(d.n));
+        add('📋 Копировать текст', () => navigator.clipboard.writeText(d.t));
+        if (d.n === myNick && d.uid === dev.uid) add('✏️ Изменить', () => startEdit(key, d.t));
+      } else if (d.t) add('📋 Копировать', () => navigator.clipboard.writeText(d.t));
+      if (adminMode) {
+        if (d.t) add('📌 Закрепить', () => pinRef.set({ key: key, n: d.n || 'Система', t: d.t }), true);
+        add('🗑 Удалить', () => chatRef.child(key).remove(), true);
+        if (!d.sys && d.n) {
+          add('👢 Кик', () => { kicksRef.child(low(d.n)).set(Date.now()); postSys('👢 Администратор кикнул ' + d.n); }, true);
+          add('🔇 Мут', () => { inputBox.value = '.mute ' + d.n + ' '; inputBox.focus(); }, true);
+          add('🔨 Бан', () => { inputBox.value = '.ban ' + d.n + ' '; inputBox.focus(); }, true);
+        }
+      }
+      menu.style.display = 'flex'; const w = menu.offsetWidth || 220, h = menu.offsetHeight || 340;
+      menu.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, x)) + 'px'; menu.style.top = ((y + h > window.innerHeight - 8) ? Math.max(8, y - h) : Math.max(8, y)) + 'px';
+    }
+    window.addEventListener('click', e => { if (!menu.contains(e.target)) menu.style.display = 'none'; });
+       
+      function buildMsgNode(key, d) {
       if (d.quizData) return buildQuizNode(d.quizId, d.quizData, key);
       const card = document.createElement('div'); card.dataset.key = key;
       if (picked.has(key)) card.classList.add('picked');
@@ -1019,10 +1372,18 @@
         const frObj = cosm.frame ? SHOP_FRAMES.find(x => x.id === cosm.frame) : null;
         const msgAuraObj = activeMsgAura ? SHOP_AURAS.find(x => x.id === activeMsgAura || low(x.n).includes(low(activeMsgAura))) : null;
 
-        card.className += ' m' + (mine ? ' me' : '') + (d.to ? ' pm' : '') + (frObj ? (' ' + frObj.cls) : '') + (msgAuraObj ? (' ' + msgAuraObj.cls) : '');
+                card.className += ' m' + (mine ? ' me' : '') + (d.to ? ' pm' : '') + (frObj ? (' ' + frObj.cls) : '');
+                const topObj = cosm.top ? SHOP_TOPS.find(x => x.id === cosm.top) : null;
+        if (topObj) { card.classList.add('has-top'); card.innerHTML += '<div class="msg-svg-top">' + topObj.svg + '</div>'; }
+        const bubObj = cosm.bubble ? SHOP_BUBBLES.find(x => x.id === cosm.bubble) : null;
+        if (!activeMsgGrad && bubObj) {
+          card.classList.add('msg-grad-bg');
+          const bCols = bubObj.grad.split(',').map(s => s.trim());
+          card.style.backgroundImage = 'linear-gradient(90deg, ' + bCols.join(', ') + ', ' + bCols.at(0) + ')';
+        }
         if (frObj && frObj.badge) card.innerHTML += '<div class="msg-badge">' + frObj.badge + '</div>';
         if (msgAuraObj && msgAuraObj.orb) {
-          card.innerHTML += [0,1,2,3].map(n => '<span class="msg-orb m' + n + '">' + msgAuraObj.orb + '</span>').join('');
+          
         }
         if (activeMsgGrad) {
           const gCols = activeMsgGrad.split(',').map(resolveColorToken).filter(Boolean);
@@ -1058,8 +1419,35 @@
           if (st.i) body.style.fontStyle = 'italic'; if (st.u) body.style.textDecoration = 'underline'; paintText(body, st);
         } else if (cosm.textCol) paintText(body, { hex: cosm.textCol, spd: 15 });
         if (d.edited) { const mk = document.createElement('span'); mk.className = 'edited'; mk.textContent = '(изм.)'; body.appendChild(mk); }
-        col.appendChild(body); card.appendChild(col);
+        col.appendChild(body);
+        if (d.reacts) {
+          const rBar = document.createElement('div'); rBar.className = 'msg-reacts';
+          Object.entries(d.reacts).forEach(([em, users]) => {
+            const cnt = Object.keys(users || {}).length; if (!cnt) return;
+            const pill = document.createElement('span'); pill.className = 'r-pill' + (users[devKey] ? ' mine' : '');
+            pill.textContent = em + ' ' + cnt;
+            pill.onclick = e => { e.stopPropagation(); toggleMsgReaction(key, em); };
+            rBar.appendChild(pill);
+          });
+          if (rBar.children.length) col.appendChild(rBar);
+        }
+
+ card.appendChild(col);
       }
+      card.onclick = e => { if (picked.size > 0) { e.stopPropagation(); togglePick(key); } };
+      card.oncontextmenu = e => { e.preventDefault(); if (picked.size > 0) togglePick(key); else showMenu(e.clientX, e.clientY, key, d); };
+      let sx = 0, sy = 0, hold = null;
+      card.ontouchstart = e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; hold = setTimeout(() => { if (picked.size > 0) togglePick(key); else showMenu(sx, sy, key, d); }, 500); };
+      card.ontouchmove = e => { if (Math.abs(e.touches[0].clientX - sx) > 10 || Math.abs(e.touches[0].clientY - sy) > 10) clearTimeout(hold); };
+      card.ontouchend = () => clearTimeout(hold);
+      card.onclick = e => { if (picked.size > 0) { e.stopPropagation(); togglePick(key); } };
+      card.oncontextmenu = e => { e.preventDefault(); if (picked.size > 0) togglePick(key); else showMenu(e.clientX, e.clientY, key, d); };
+                  let tsx = 0, tsy = 0, thold = null;
+      card.ontouchstart = e => { tsx = e.touches[0].clientX; tsy = e.touches[0].clientY; thold = setTimeout(() => { if (picked.size > 0) togglePick(key); else showMenu(tsx, tsy, key, d); }, 500); };
+      card.ontouchmove = e => { if (Math.abs(e.touches[0].clientX - tsx) > 10 || Math.abs(e.touches[0].clientY - tsy) > 10) clearTimeout(thold); };
+      card.ontouchend = () => clearTimeout(thold);
+
+
       card.onclick = e => { if (picked.size > 0) { e.stopPropagation(); togglePick(key); } };
       card.oncontextmenu = e => { e.preventDefault(); if (picked.size > 0) togglePick(key); else showMenu(e.clientX, e.clientY, key, d); };
       return card;
@@ -1077,6 +1465,31 @@
         b.innerHTML = '<span>' + opt + '</span>' + ((q.mode === 'vote' && totalAns > 0) ? ('<span>' + cnt + ' (' + pct + '%)</span>') : (myAns === idx ? '<span>✔</span>' : ''));
         b.onclick = () => {
           if (myAns !== undefined) return;
+          if (q.mode === 'start_draw' || q.mode === 'cont_draw') {
+            quizRef.child(qid).child('answers').child(devKey).set(idx);
+            const nextAns = Object.assign({}, ansMap); nextAns[devKey] = idx;
+            const need = Math.max(2, Math.ceil(onlineList.length * 0.6));
+            if (Object.keys(nextAns).length >= need && !q.done) {
+              quizRef.child(qid).child('done').set(true);
+              if (q.mode === 'cont_draw') {
+                const yesCnt = Object.values(nextAns).filter(x => x === 0).length;
+                if (yesCnt >= Math.ceil(need / 2)) startDrawVotePrompt();
+              } else {
+                const counts = new Array(0, 0, 0, 0); Object.values(nextAns).forEach(v => counts[v]++);
+                const bestI = counts.indexOf(Math.max(...counts));
+                const rnd = new Array(1, 3, 5, 7).at(bestI) || 3;
+                const order = onlineList.filter(u => !u.vanish);
+                if (order.length >= 2) {
+                  const scores = {}; order.forEach(p => scores[p.n] = getPointsFor(p.n, p.uid + '_' + p.fp));
+                  strokesRef.remove();
+                  gameRef.set({ active: true, round: 1, maxRounds: rnd, turnIdx: 0, order: order, bots: new Array(), scores: scores, drawerNick: order[0].n, drawerUid: order[0].uid, phase: 'pick', choices: randomWords(5), word: '', revealed: new Array(), guessed: {}, votes: {}, phaseEnds: Date.now() + 7000 });
+                  postSys('🎨 Голосование прошло! Запуск «Рисовалки» на ' + rnd + ' раунд(ов)!');
+                }
+              }
+            }
+            return;
+          }
+
           quizRef.child(qid).child('answers').child(devKey).set(idx);
           const nextAns = Object.assign({}, ansMap); nextAns[devKey] = idx;
           box.replaceWith(buildQuizNode(qid, Object.assign({}, q, { answers: nextAns }), msgKey));
@@ -1105,6 +1518,7 @@ function drawMsg(key, d) {
       if (!adm && findActiveBan(raw)) return (el('err').textContent = 'Вы забанены!');
       myNick = raw; baseAdmin = adm; joinTs = Date.now(); localStorage.setItem('tr_nick', myNick);
       el('login').style.display = 'none'; syncAdminUi();
+      syncTicketsUi(); startOnlineSalary(); saveMyStats();
       if (onlineRef) {
         myPresRef = onlineRef.push({ n: myNick, av: myAvData, cosm: userCosm, uid: dev.uid, fp: dev.fp, mob: dev.mob, adm: adminMode, vanish: false });
         myPresRef.onDisconnect().remove();
@@ -1177,12 +1591,27 @@ inputBox.oninput = () => {
 
     let toastTimer = null;
     function showMgToast(txt) { const t = el('mg-toast'); t.textContent = txt; t.style.display = 'block'; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.style.display = 'none'; }, 1500); }
-    function bestTttMove(b) {
+        function bestTttMove(b) {
       const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-      for (const mk of ['⭕', '❌']) for (const l of lines) { const v = l.map(i => b[i]); if (v.filter(x => x === mk).length === 2 && v.includes('')) return l[v.indexOf('')]; }
-      if (b[4] === '') return 4;
-      const free = b.map((x, i) => x ? -1 : i).filter(i => i >= 0); return free[Math.floor(Math.random() * free.length)];
+      const win = (s, m) => lines.some(l => l.every(i => s[i] === m));
+      const mm = (s, depth, isMax) => {
+        if (win(s, '⭕')) return 10 - depth;
+        if (win(s, '❌')) return depth - 10;
+        if (!s.includes('')) return 0;
+        let best = isMax ? -99 : 99;
+        for (let i = 0; i < 9; i++) if (!s[i]) {
+          s[i] = isMax ? '⭕' : '❌';
+          const val = mm(s, depth + 1, !isMax);
+          s[i] = '';
+          best = isMax ? Math.max(best, val) : Math.min(best, val);
+        }
+        return best;
+      };
+      let bestScore = -99, move = 4;
+      for (let i = 0; i < 9; i++) if (!b[i]) { b[i] = '⭕'; const sc = mm(b, 0, false); b[i] = ''; if (sc > bestScore) { bestScore = sc; move = i; } }
+      return move;
     }
+
 
     function launchMinigame(type, oppNick, bet, onlineId = null, amHost = true) {
       const modal = el('mg-modal'), box = el('mg-win'), isBot = !onlineId;
@@ -1192,6 +1621,15 @@ inputBox.oninput = () => {
         if (finished) return; finished = true;
         if (onlineId) mgRef.child(onlineId).update({ status: 'done', winner: won ? myNick : oppNick });
         if (bet > 0) setMyPoints(myGlobalPts + (won ? bet : -bet));
+        if (won) {
+          if (isBot) myStats.winsBot = (myStats.winsBot || 0) + 1; else myStats.winsPvp = (myStats.winsPvp || 0) + 1;
+          if (bet > 0) myStats.earned = (myStats.earned || 0) + bet;
+        } else {
+          myStats.losses = (myStats.losses || 0) + 1;
+          if (bet > 0) myStats.lost = (myStats.lost || 0) + bet;
+        }
+        saveMyStats();
+
         postSys(custom || ('🎮 ' + titles[type] + ' | 🏆 Победитель: ' + (won ? myNick : oppNick) + (bet ? ' (+' + bet + ' 💰)' : '') + ' | 🏳️ Проигравший: ' + (won ? oppNick : myNick)));
         setTimeout(() => { modal.style.display = 'none'; if (onlineId) mgRef.child(onlineId).remove(); }, 1600);
       };
@@ -1265,7 +1703,19 @@ inputBox.oninput = () => {
           });
           const pool = allJ.length ? allJ : (forcedIdx === -1 ? allS : new Array());
           if (!pool.length) { if (forcedIdx === -1) return finishMg(true); drawC(gArr, true); return; }
-          const pk = pool.at(Math.floor(Math.random() * pool.length)), p = gArr.at(pk.f);
+                    const skill = bet >= 5000 ? 0.96 : (bet >= 3000 ? 0.8 : (bet >= 1000 ? 0.58 : (bet >= 500 ? 0.35 : 0.1)));
+          let pk = pool[Math.floor(Math.random() * pool.length)];
+          if (Math.random() < skill) {
+            let bestSc = -999;
+            pool.forEach(cand => {
+              const sim = gArr.slice(); sim[cand.f] = 0; if (cand.m.cap !== -1) sim[cand.m.cap] = 0;
+              sim[cand.m.to] = (Math.floor(cand.m.to / 8) === 7 && gArr[cand.f] === -1) ? -2 : gArr[cand.f];
+              let sc = (cand.m.cap !== -1 ? 25 : 0) + (Math.floor(cand.m.to / 8) === 7 ? 30 : 0);
+              if (hasJump(sim, 1)) sc -= 35;
+              if (sc > bestSc) { bestSc = sc; pk = cand; }
+            });
+                    }
+          const p = gArr.at(pk.f);
           gArr[pk.f] = 0; if (pk.m.cap !== -1) gArr[pk.m.cap] = 0;
           const newV = (Math.floor(pk.m.to / 8) === 7 && p === -1) ? -2 : p;
           gArr[pk.m.to] = newV;
@@ -1326,20 +1776,53 @@ inputBox.oninput = () => {
       
 
 
-} else if (type === 'battleship') {
-        const ships = new Set(); while (ships.size < 6) ships.add(Math.floor(Math.random() * 36));
-        const hits = new Set(), miss = new Set(); let shots = 14;
+}       else if (type === 'battleship') {
+        const grid = Array(64).fill(-1), ships = [];
+        const cfg = [{ len: 4, pts: 300 }, { len: 3, pts: 250 }, { len: 2, pts: 200 }, { len: 1, pts: 200 }];
+        cfg.forEach((sp, id) => {
+          let placed = false;
+          while (!placed) {
+            const hor = Math.random() < 0.5, r0 = Math.floor(Math.random() * (hor ? 8 : 9 - sp.len)), c0 = Math.floor(Math.random() * (hor ? 9 - sp.len : 8));
+            const cells = []; let ok = true;
+            for (let k = 0; k < sp.len; k++) {
+              const r = r0 + (hor ? 0 : k), c = c0 + (hor ? k : 0); cells.push(r * 8 + c);
+              for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const nr = r + dr, nc = c + dc; if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && grid[nr * 8 + nc] !== -1) ok = false; }
+            }
+            if (ok) { cells.forEach(i => grid[i] = id); ships.push({ len: sp.len, pts: sp.pts, cells: cells, hits: 0, sunk: false }); placed = true; }
+          }
+        });
+        const shot = Array(64).fill(0); let ammo = 28, wonPts = 0;
         const drawB = () => {
-          box.innerHTML = '<h3>🚢 Морской бой vs ' + oppNick + '</h3><div>Выстрелов: ' + shots + ' | Потоплено: ' + hits.size + '/6</div><div class="bs-grid" id="bs-g"></div>' + qBtn; bindQ();
-          for (let i = 0; i < 36; i++) {
-            const c = document.createElement('div'); c.className = 'bs-cell';
-            if (hits.has(i)) { c.textContent = '💥'; c.style.background = '#e11d48'; } else if (miss.has(i)) { c.textContent = '•'; c.style.opacity = '0.4'; }
-            c.onclick = () => { if (hits.has(i) || miss.has(i) || shots <= 0) return; shots--; if (ships.has(i)) hits.add(i); else miss.add(i); drawB(); if (hits.size >= 6) finishMg(true); else if (shots <= 0) finishMg(false); };
+          const sunkCnt = ships.filter(x => x.sunk).length;
+          box.innerHTML = '<h3>🚢 Морской бой 8×8</h3><div>Выстрелов: ' + ammo + ' | Кораблей: ' + sunkCnt + '/4 | Награда: ' + wonPts + ' 💰</div><div id="bs-g" style="display:grid;grid-template-columns:repeat(8,36px);gap:3px;"></div>' + qBtn; bindQ();
+          for (let i = 0; i < 64; i++) {
+            const c = document.createElement('div'); c.className = 'bs-cell'; c.style.cssText = 'width:36px;height:36px;font-size:16px;';
+            if (shot[i] === 2) { c.textContent = '💥'; c.style.background = '#e11d48'; }
+            else if (shot[i] === 1) { c.textContent = '•'; c.style.opacity = '0.45'; }
+            c.onclick = () => {
+              if (shot[i] !== 0 || ammo <= 0 || finished) return;
+              ammo--;
+              if (grid[i] !== -1) {
+                shot[i] = 2; const sh = ships[grid[i]]; sh.hits++;
+                if (sh.hits >= sh.len && !sh.sunk) {
+                  sh.sunk = true; wonPts += sh.pts;
+                  sh.cells.forEach(ci => { const r = Math.floor(ci / 8), col = ci % 8; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const nr = r + dr, nc = col + dc; if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && shot[nr * 8 + nc] === 0) shot[nr * 8 + nc] = 1; } });
+                }
+              } else shot[i] = 1;
+              drawB();
+              if (ships.every(x => x.sunk) || ammo <= 0) {
+                finished = true;
+                if (wonPts > 0) { setMyPoints(myGlobalPts + wonPts); myStats.earned = (myStats.earned || 0) + wonPts; saveMyStats(); }
+                postSys('🚢 ' + myNick + ' завершил Морской бой и заработал +' + wonPts + ' 💰!');
+                setTimeout(() => modal.style.display = 'none', 1600);
+              }
+            };
             el('bs-g').appendChild(c);
           }
-        }; drawB();
+        };
+        drawB();
       }
-    }
+   }
 
     let launchedMgIds = new Set(), shownInvIds = new Set();
     function renderActiveMinigames(all) {
@@ -1369,8 +1852,6 @@ inputBox.oninput = () => {
       if (mDisco) { const lvl = mDisco.at(1) !== undefined ? Math.min(5, Math.max(0, parseInt(mDisco.at(1)))) : (el('disco-overlay').style.display === 'block' ? 0 : 2); cfgRef.child('disco').set(lvl); localNote(lvl > 0 ? ('🪩 Диско уровень ' + lvl + '/5') : '🪩 Диско выключено'); return true; }
       const mStyle = raw.match(/^\.style\s+(.+)$/i);
       if (mStyle) { const v = mStyle.at(1).trim(); myMsgGrad = low(v) === 'off' ? '' : v; localNote(myMsgGrad ? ('🎨 Градиент рамки: ' + v) : '🎨 Градиент рамки выключен'); return true; }
-      const mAura = raw.match(/^\.aurasms\s+(.+)$/i);
-      if (mAura) { const v = mAura.at(1).trim(); if (low(v) === 'off') { myMsgAura = ''; localNote('✨ Аура сообщений выключена'); return true; } const f = SHOP_AURAS.find(x => low(x.n).includes(low(v))); if (!f) { localNote('⚠️ Аура не найдена'); return true; } myMsgAura = f.id; localNote('✨ Аура сообщений: ' + f.n); return true; }
       const mKick = raw.match(/^\.kick\s+(\S+)(?:\s+(.+))?$/i);
       if (mKick) { kicksRef.child(low(mKick.at(1))).set(Date.now()); postSys('👢 Администратор кикнул ' + mKick.at(1) + (mKick.at(2) ? (' — причина: ' + mKick.at(2)) : '')); return true; }
       const mKickBot = raw.match(/^\.kickbot\s+(.+)$/i); if (mKickBot) { kickBotFromGame(mKickBot.at(1).trim()); return true; }
@@ -1461,6 +1942,7 @@ inputBox.oninput = () => {
     function send() {
       const raw = inputBox.value.trim(); if (!raw || !myNick || !chatRef) return;
       sentHist.push(raw); if (sentHist.length > 50) sentHist.shift(); histIdx = sentHist.length;
+      myStats.msgs = (myStats.msgs || 0) + 1; saveMyStats();
       if (typingRef) typingRef.child(devKey).remove();
       if (amIDrawer() && gameState && gameState.phase === 'draw' && !adminMode) return;
       const mRen = raw.match(/^\.renick\s+(.+)$/i);
@@ -1483,7 +1965,9 @@ inputBox.oninput = () => {
       if (adminMode && raw.startsWith('.') && raw.length > 1) { if (!runAdminCmd(raw)) localNote('⚠️ Неизвестная команда!'); inputBox.value = ''; if (el('cmd-help')) el('cmd-help').style.display = 'none'; return; }
       if (!adminMode && findActiveMute(myNick)) return localNote('🔇 У вас мут!');
       if (gameState && gameState.active && gameState.phase === 'draw' && gameState.word && low(raw) === low(gameState.word)) {
-        if (!(gameState.guessed && gameState.guessed[myNick])) { const pts = calcSpeedPts(Math.floor((Date.now() - gameState.drawStart) / 1000)); gameRef.child('guessed').child(myNick).set(true); setMyPoints(myGlobalPts + pts); addPointsToTarget(gameState.drawerNick, 50); postSys('🎉 ' + myNick + ' угадал слово! (+' + pts + ')'); }
+        if (!(gameState.guessed && gameState.guessed[myNick])) { const pts = calcSpeedPts(Math.floor((Date.now() - gameState.drawStart) / 1000)); gameRef.child('guessed').child(myNick).set(true); setMyPoints(myGlobalPts + pts);
+          myStats.earned = (myStats.earned || 0) + pts; myStats.wordsGuessed = (myStats.wordsGuessed || 0) + 1; saveMyStats();
+ addPointsToTarget(gameState.drawerNick, 50); postSys('🎉 ' + myNick + ' угадал слово! (+' + pts + ')'); }
         inputBox.value = ''; return;
       }
       if (raw.length > 75) return localNote('⚠️ Лимит 75 символов!');
@@ -1511,5 +1995,5 @@ inputBox.oninput = () => {
   </script>
 </body>
 </html>
-<script>
+<script{{{{
     
